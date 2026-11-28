@@ -6,6 +6,7 @@ import jsQR from 'jsqr';
 import { centavosFromPesos, formatMXN, COMMON_TOPUP_AMOUNTS } from '@/lib/currency';
 import { useTenant } from '@/context/TenantContext';
 import { authedFetch } from '@/lib/authed-fetch';
+import { extractApiError } from '@/lib/client-safety';
 import { describeReadFailure, handleWriteFailure } from '@/lib/request-failure';
 import { LoyaltyOperation, toggleLoyaltyAction, rewardExpiryLabel, loyaltyResponseMessage, rewardVisitCostLabel, defaultLoyaltyActions } from '@/lib/loyalty-operation';
 import type { RewardPolicyFields, RedemptionConfirmation } from '@/types/api';
@@ -191,7 +192,7 @@ export default function ScanPage() {
         setSelectedActions(defaults);
         stopCamera();
       } else {
-        setResult({ success: false, message: data.error ?? 'Error al leer la tarjeta' });
+        setResult({ success: false, message: extractApiError(data, 'Error al leer la tarjeta') });
       }
     } catch (err) {
       // Preview only reads — nothing to have half-happened, so this one can say so.
@@ -296,7 +297,7 @@ export default function ScanPage() {
         setChargeAmount('');
         setChargeNote('');
       } else {
-        setResult({ success: false, message: data.error ?? 'Error al cobrar' });
+        setResult({ success: false, message: extractApiError(data, 'Error al cobrar') });
       }
     } catch (err) {
       setResult({
@@ -341,7 +342,7 @@ export default function ScanPage() {
         setTopupAmount('');
         setTopupNote('');
       } else {
-        setResult({ success: false, message: data.error ?? 'Error al recargar' });
+        setResult({ success: false, message: extractApiError(data, 'Error al recargar') });
       }
     } catch (err) {
       setResult({
@@ -398,7 +399,7 @@ export default function ScanPage() {
         setShowSeals(false);
         setSealsCount('1');
       } else {
-        setResult({ success: false, message: data.error ?? 'Error al agregar sellos' });
+        setResult({ success: false, message: extractApiError(data, 'Error al agregar sellos') });
       }
     } catch (err) {
       setResult({

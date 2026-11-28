@@ -8,6 +8,8 @@
  * If refresh fails, clears local auth state and redirects to admin-login.
  */
 
+import { safeStorageGet, safeStorageRemove, safeStorageSet } from './client-safety';
+
 let refreshInflight: Promise<string | null> | null = null;
 
 export async function refreshAccessToken(slug: string): Promise<string | null> {
@@ -18,7 +20,7 @@ export async function refreshAccessToken(slug: string): Promise<string | null> {
       if (!res.ok) return null;
       const { accessToken } = await res.json();
       if (typeof accessToken === 'string') {
-        localStorage.setItem('accessToken', accessToken);
+        safeStorageSet('accessToken', accessToken);
         return accessToken;
       }
       return null;
@@ -34,8 +36,8 @@ export async function refreshAccessToken(slug: string): Promise<string | null> {
 }
 
 function redirectToLogin(slug: string) {
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('userRole');
+  safeStorageRemove('accessToken');
+  safeStorageRemove('userRole');
   if (typeof window !== 'undefined') {
     window.location.href = `/${slug}/admin-login`;
   }
@@ -52,7 +54,7 @@ export async function authedFetch(
     return h;
   };
 
-  const token = localStorage.getItem('accessToken');
+  const token = safeStorageGet('accessToken');
   let res = await fetch(input, { ...init, headers: buildHeaders(token) });
   if (res.status !== 401) return res;
 

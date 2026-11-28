@@ -6,6 +6,7 @@ import type { RewardConfig, RewardConfigResponse } from '@/types/api';
 import { formatFullDateMX } from '@/lib/intl';
 import { Button, Input, Label, Surface, Eyebrow } from '@/components/ui';
 import { authedFetch } from '@/lib/authed-fetch';
+import { extractApiError, safeStorageGet } from '@/lib/client-safety';
 
 type TierForm = { visitsRequired: number; rewardName: string; rewardDescription: string; rewardCostMXN: string };
 
@@ -46,7 +47,7 @@ export default function RewardsPage() {
   const [resyncing, setResyncing] = useState(false);
   const [resyncMessage, setResyncMessage] = useState('');
 
-  useEffect(() => { setRole(localStorage.getItem('userRole')); loadConfig(); }, [slug]);
+  useEffect(() => { setRole(safeStorageGet('userRole')); loadConfig(); }, [slug]);
 
   async function loadConfig() {
     const res = await authedFetch(slug, `/api/${slug}/admin/reward-config`);
@@ -88,7 +89,7 @@ export default function RewardsPage() {
     });
     const data = await res.json();
     if (res.ok) { setMessage('Recompensa actualizada'); setMessageIsSuccess(true); await loadConfig(); }
-    else { setMessage(data.error); setMessageIsSuccess(false); }
+    else { setMessage(extractApiError(data, 'No se pudo actualizar la recompensa')); setMessageIsSuccess(false); }
     setSaving(false);
   }
 
@@ -106,7 +107,7 @@ export default function RewardsPage() {
         const g = data.google ?? { total: 0, refreshed: 0, failed: 0 };
         setResyncMessage(`Pases actualizados · Apple: ${data.apple?.total ?? 0} · Google: ${g.refreshed}/${g.total}${g.failed ? ` (${g.failed} con error)` : ''}`);
       } else {
-        setResyncMessage(data.error ?? 'No se pudieron actualizar los pases');
+        setResyncMessage(extractApiError(data, 'No se pudieron actualizar los pases'));
       }
     } catch {
       setResyncMessage('Error de conexión al actualizar los pases');

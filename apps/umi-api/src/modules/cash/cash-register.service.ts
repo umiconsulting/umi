@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   ForbiddenException,
   HttpException,
   Injectable,
@@ -60,13 +59,14 @@ export class CashRegisterService {
         'CUSTOMER',
         merchantId,
       );
-      // Already registered, but hand back a session so the page shows wallet
-      // buttons (same UX as umi-cash). Carried in the exception body.
-      throw new ConflictException({
+      // Already registered: return the existing customer session directly so the
+      // controller sends HTTP 409 without AllExceptionsFilter stripping accessToken.
+      return {
+        alreadyRegistered: true as const,
         error: 'Este teléfono ya está registrado',
         accessToken,
-        user: { id: existing.personId, name: existing.displayName, role: 'CUSTOMER' },
-      });
+        user: { id: existing.personId, name: existing.displayName, role: 'CUSTOMER' as const },
+      };
     }
 
     const personId = await this.repo.resolveContact(merchantId, input.phone, input.name);
@@ -90,11 +90,12 @@ export class CashRegisterService {
 
     const { accessToken } = await this.session.createSession(personId, 'CUSTOMER', merchantId);
     return {
+      alreadyRegistered: false as const,
       userId: personId,
       cardId: created.cardId,
       cardNumber: created.cardNumber,
       accessToken,
-      user: { id: personId, name: input.name, role: 'CUSTOMER' },
+      user: { id: personId, name: input.name, role: 'CUSTOMER' as const },
       message: `¡Bienvenido a ${merchantName}!`,
     };
   }

@@ -9,14 +9,15 @@ import { isTokenValid } from '@/lib/token';
 import type { CardState } from '@/types/api';
 import { rewardExpiryLabel, rewardVisitCostLabel } from '@/lib/loyalty-operation';
 import { profileFromWalletFields, progressLine } from '@/lib/reward-tiers';
+import { extractApiError, safeStorageGet } from '@/lib/client-safety';
 
 function useAuth() {
-  const [token, setToken] = useState<string | null>(null);
+  const [auth, setAuth] = useState<{ token: string | null; ready: boolean }>({ token: null, ready: false });
   useEffect(() => {
-    const stored = localStorage.getItem('accessToken');
-    setToken(isTokenValid(stored) ? stored : null);
+    const stored = safeStorageGet('accessToken');
+    setAuth({ token: isTokenValid(stored) ? stored : null, ready: true });
   }, []);
-  return token;
+  return auth;
 }
 
 /**
@@ -172,8 +173,8 @@ function WalletButtons({ token, slug }: { token: string; slug: string }) {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        const err = await res.json();
-        alert(err.error || 'Error al guardar en Apple Wallet');
+        const err = await res.json().catch(() => ({}));
+        alert(extractApiError(err, 'Error al guardar en Apple Wallet'));
         return;
       }
       const blob = await res.blob();
@@ -183,6 +184,8 @@ function WalletButtons({ token, slug }: { token: string; slug: string }) {
       a.download = `${slug}.pkpass`;
       a.click();
       URL.revokeObjectURL(url);
+    } catch {
+      alert('Error al guardar en Apple Wallet');
     } finally {
       setAppleLoading(false);
     }
@@ -195,8 +198,8 @@ function WalletButtons({ token, slug }: { token: string; slug: string }) {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        const err = await res.json();
-        alert(err.error || 'Error al guardar en Google Wallet');
+        const err = await res.json().catch(() => ({}));
+        alert(extractApiError(err, 'Error al guardar en Google Wallet'));
         return;
       }
       const { saveUrl } = await res.json();
@@ -205,6 +208,8 @@ function WalletButtons({ token, slug }: { token: string; slug: string }) {
         return;
       }
       window.location.href = saveUrl;
+    } catch {
+      alert('Error al guardar en Google Wallet');
     } finally {
       setGoogleLoading(false);
     }
@@ -238,12 +243,13 @@ function WalletButtons({ token, slug }: { token: string; slug: string }) {
 export default function CardPage() {
   const { slug } = useParams<{ slug: string }>();
   const tenant = useTenant();
-  const token = useAuth();
+  const { token, ready } = useAuth();
   const [card, setCard] = useState<CardState | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!ready) return;
     if (!token) {
       if (typeof window !== 'undefined') window.location.href = `/${slug}/register`;
       return;
@@ -265,7 +271,7 @@ export default function CardPage() {
       .finally(() => { clearTimeout(timeout); setLoading(false); });
 
     return () => { clearTimeout(timeout); controller.abort(); };
-  }, [token, slug]);
+  }, [ready, token, slug]);
 
   if (loading) {
     return (
