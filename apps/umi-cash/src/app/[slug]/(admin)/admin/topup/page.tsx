@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useTenant } from '@/context/TenantContext';
 import { COMMON_TOPUP_AMOUNTS, centavosFromPesos, formatMXN } from '@/lib/currency';
 import { authedFetch } from '@/lib/authed-fetch';
+import { extractApiError } from '@/lib/client-safety';
 
 interface CustomerSearchResult {
   id: string;
@@ -221,7 +222,7 @@ export default function TopUpPage() {
         setResult({ success: true, message: `Recarga exitosa: ${data.amountMXN}`, newBalanceMXN: data.newBalanceMXN, customer: data.customer });
         setCardId(''); setAmount(''); setNote(''); setSelectedCustomer(null);
       } else {
-        setResult({ success: false, message: data.error || 'Error al recargar' });
+        setResult({ success: false, message: extractApiError(data, 'Error al recargar') });
       }
     } catch {
       setResult({ success: false, message: 'Error de conexión' });

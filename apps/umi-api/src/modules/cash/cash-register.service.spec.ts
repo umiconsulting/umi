@@ -1,10 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  BadRequestException,
-  ConflictException,
-  ForbiddenException,
-  HttpException,
-} from '@nestjs/common';
+import { BadRequestException, ForbiddenException, HttpException } from '@nestjs/common';
 import { CashRegisterService } from './cash-register.service';
 
 function make() {
@@ -38,6 +33,8 @@ describe('CashRegisterService.register', () => {
   it('creates person + account + card and returns a 201 session payload', async () => {
     const r = await h.svc.register('t1', 'Kala', INPUT, 'ua/1.0');
     expect(h.repo.resolveContact).toHaveBeenCalledWith('t1', '9991234567', 'Ana López');
+    expect(r.alreadyRegistered).toBe(false);
+    if (r.alreadyRegistered) throw new Error('expected new registration');
     expect(r.userId).toBe('person-1');
     expect(r.cardId).toBe('card-1');
     expect(r.accessToken).toBe('acc');
@@ -85,15 +82,19 @@ describe('CashRegisterService.register', () => {
     );
   });
 
-  it('409 + session when the phone already has a card', async () => {
+  it('returns existing customer session with alreadyRegistered=true without creating a second card', async () => {
     h.repo.findExisting.mockResolvedValue({
       personId: 'p9',
       displayName: 'Existing',
       hasCard: true,
     });
-    await expect(h.svc.register('t1', 'Kala', INPUT, null)).rejects.toBeInstanceOf(
-      ConflictException,
-    );
+    const r = await h.svc.register('t1', 'Kala', INPUT, null);
+    expect(r).toEqual({
+      alreadyRegistered: true,
+      error: 'Este teléfono ya está registrado',
+      accessToken: 'acc',
+      user: { id: 'p9', name: 'Existing', role: 'CUSTOMER' },
+    });
     expect(h.session.createSession).toHaveBeenCalledWith('p9', 'CUSTOMER', 't1');
     expect(h.repo.createCard).not.toHaveBeenCalled();
   });
@@ -104,6 +105,8 @@ describe('CashRegisterService.register', () => {
       .mockResolvedValueOnce({ cardId: 'card-2', cardNumber: 'LYL-9999999999' });
     const r = await h.svc.register('t1', 'Kala', INPUT, null);
     expect(h.repo.createCard).toHaveBeenCalledTimes(2);
+    expect(r.alreadyRegistered).toBe(false);
+    if (r.alreadyRegistered) throw new Error('expected new registration');
     expect(r.cardId).toBe('card-2');
   });
 });
