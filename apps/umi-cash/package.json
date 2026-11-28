@@ -8,7 +8,9 @@
     "start": "next start",
     "test": "vitest run",
     "build:cloudflare": "opennextjs-cloudflare build",
-    "deploy:staging": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "deploy:dev": "NEXT_PUBLIC_APP_URL=https://umi-cash-dev.hola-8ae.workers.dev NEXT_PUBLIC_DASHBOARD_URL=https://umi-dashboard-dev.pages.dev opennextjs-cloudflare build && opennextjs-cloudflare deploy --env dev",
+    "deploy:staging": "NEXT_PUBLIC_APP_URL=https://umi-cash-staging.hola-8ae.workers.dev NEXT_PUBLIC_DASHBOARD_URL=https://staging-dashboard.umiconsulting.co opennextjs-cloudflare build && opennextjs-cloudflare deploy --env staging",
+    "deploy:production": "NEXT_PUBLIC_APP_URL=https://cash.umiconsulting.co NEXT_PUBLIC_DASHBOARD_URL=https://dashboard.umiconsulting.co opennextjs-cloudflare build && opennextjs-cloudflare deploy --env production",
     "preview:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
   },
   "dependencies": {

@@ -22,7 +22,7 @@ function resolveUmiposChannel(): 'production' | 'staging' {
   if (process.env.GITHUB_BASE_REF === 'main' || process.env.GITHUB_REF_NAME === 'main') {
     return 'production';
   }
-  if (process.env.GITHUB_REF_NAME === 'staging') {
+  if (process.env.GITHUB_REF_NAME === 'staging' || process.env.GITHUB_REF_NAME === 'dev') {
     return 'staging';
   }
   try {
@@ -30,7 +30,7 @@ function resolveUmiposChannel(): 'production' | 'staging' {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
-    if (branch === 'staging') {
+    if (branch === 'staging' || branch === 'dev') {
       return 'staging';
     }
   } catch {

@@ -12,6 +12,48 @@
   "observability": { "enabled": true },
   "vars": {
     "CASH_API_ORIGIN": "https://api-staging.umiconsulting.co",
-    "NEXT_PUBLIC_APP_URL": "https://umi-cash-staging.hola-8ae.workers.dev"
+    "NEXT_PUBLIC_APP_URL": "https://umi-cash-staging.hola-8ae.workers.dev",
+    "NEXT_PUBLIC_DASHBOARD_URL": "https://staging-dashboard.umiconsulting.co"
+  },
+  "env": {
+    "dev": {
+      "name": "umi-cash-dev",
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "umi-cash-dev" }],
+      "observability": { "enabled": true },
+      "vars": {
+        "CASH_API_ORIGIN": "https://api-staging.umiconsulting.co",
+        "NEXT_PUBLIC_APP_URL": "https://umi-cash-dev.hola-8ae.workers.dev",
+        "NEXT_PUBLIC_DASHBOARD_URL": "https://umi-dashboard-dev.pages.dev"
+      }
+    },
+    "staging": {
+      "name": "umi-cash-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "umi-cash-staging" }],
+      "observability": { "enabled": true },
+      "vars": {
+        "CASH_API_ORIGIN": "https://api-staging.umiconsulting.co",
+        "NEXT_PUBLIC_APP_URL": "https://umi-cash-staging.hola-8ae.workers.dev",
+        "NEXT_PUBLIC_DASHBOARD_URL": "https://staging-dashboard.umiconsulting.co"
+      }
+    },
+    "production": {
+      "name": "umi-cash",
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "umi-cash" }],
+      "observability": { "enabled": true },
+      "vars": {
+        "CASH_API_ORIGIN": "https://api.umiconsulting.co",
+        "NEXT_PUBLIC_APP_URL": "https://cash.umiconsulting.co",
+        "NEXT_PUBLIC_DASHBOARD_URL": "https://dashboard.umiconsulting.co"
+      }
+    }
   }
 }

@@ -11,10 +11,14 @@ if [[ "$BRANCH" == main ]]; then
   ENVIRONMENT=production
   API_BASE=https://api.umiconsulting.co
   PUBLIC_URL=https://dashboard.umiconsulting.co
-else
+elif [[ "$BRANCH" == staging ]]; then
   ENVIRONMENT=staging
   API_BASE=
   PUBLIC_URL=https://staging-dashboard.umiconsulting.co
+else
+  ENVIRONMENT=staging
+  API_BASE=
+  PUBLIC_URL=https://umi-dashboard-dev.pages.dev
 fi
 cat > apps/umi-dashboard/.env.production.local <<EOF
 VITE_UMI_ENVIRONMENT=$ENVIRONMENT

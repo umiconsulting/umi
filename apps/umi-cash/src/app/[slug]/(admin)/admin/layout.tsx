@@ -118,7 +118,7 @@ function resolveDashboardRedirect(slug: string, pathname: string): string {
   const base = (
     process.env.NEXT_PUBLIC_DASHBOARD_URL ||
     process.env.NEXT_PUBLIC_UMI_DASHBOARD_URL ||
-    'https://dash.umiconsulting.co'
+    'https://dashboard.umiconsulting.co'
   ).replace(/\/+$/, '');
   const sub = pathname
     .replace(new RegExp(`^/${slug}/admin/?`), '')

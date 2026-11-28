@@ -3,11 +3,11 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [staging, main]
+    branches: [dev, staging, main]
   workflow_dispatch:
     inputs:
       deploy:
-        description: Deploy after validation (staging or main only)
+        description: Deploy after validation (dev, staging, or main)
         type: boolean
         default: false
 
@@ -41,7 +41,11 @@ jobs:
           persist-credentials: false
           fetch-depth: ${{ github.event_name == 'push' && 0 || 1 }}
       - name: Find the last successful release on this branch
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main')
+        if: >-
+          github.event_name == 'push' &&
+          (github.ref == 'refs/heads/dev' ||
+           github.ref == 'refs/heads/staging' ||
+           github.ref == 'refs/heads/main')
         id: base
         env:
           GH_TOKEN: ${{ github.token }}
@@ -100,7 +104,7 @@ jobs:
 
   cash:
     needs: [changes]
-    if: needs.changes.outputs.cash == 'true'
+    if: needs.changes.outputs.cash == 'true' || inputs.deploy
     uses: ./.github/workflows/cash-ci.yml
 
   pos:
@@ -137,7 +141,7 @@ jobs:
             selected("api"; .changes.outputs.api == "true" or $redeploy == "true") and
             selected("dashboard"; .changes.outputs.dashboard == "true" or $redeploy == "true") and
             selected("landing"; .changes.outputs.landing == "true" or $redeploy == "true") and
-            selected("cash"; .changes.outputs.cash == "true") and
+            selected("cash"; .changes.outputs.cash == "true" or $redeploy == "true") and
             selected("pos"; .changes.outputs.pos == "true") and
             selected("offline-e2e"; .changes.outputs.offline_e2e == "true")
           ' <<< "$RESULTS"
@@ -192,14 +196,15 @@ jobs:
       (needs.changes.outputs.dashboard == 'true' || inputs.deploy) &&
       (github.ref != 'refs/heads/main' || vars.UMI_REWARD_RELEASE_HOLD != 'true') &&
       (((github.event_name == 'push' || inputs.deploy) &&
-        (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main')) ||
+        (github.ref == 'refs/heads/dev' ||
+         github.ref == 'refs/heads/staging' ||
+         github.ref == 'refs/heads/main')) ||
        (github.event_name == 'pull_request' && !github.event.pull_request.draft &&
         github.event.pull_request.head.repo.full_name == github.repository && github.head_ref != 'main'))
     uses: ./.github/workflows/deploy-dashboard.yml
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
-  # The landing Pages project is production. Only main may deploy it.
   deploy-landing:
     needs: [ready, changes]
     if: >-
@@ -208,18 +213,50 @@ jobs:
       needs.changes.result == 'success' &&
       (needs.changes.outputs.landing == 'true' || inputs.deploy) &&
       (github.event_name == 'push' || inputs.deploy) &&
-      github.ref == 'refs/heads/main'
+      (github.ref == 'refs/heads/dev' ||
+       github.ref == 'refs/heads/staging' ||
+       github.ref == 'refs/heads/main')
     uses: ./.github/workflows/deploy-landing.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  # Production Cash stays on Vercel until UMI_CASH_CF_PROD_ENABLED is set to 'true'.
+  deploy-cash:
+    needs: [ready, changes]
+    if: >-
+      always() && !cancelled() &&
+      needs.ready.result == 'success' &&
+      needs.changes.result == 'success' &&
+      (needs.changes.outputs.cash == 'true' || inputs.deploy) &&
+      (github.event_name == 'push' || inputs.deploy) &&
+      (github.ref == 'refs/heads/dev' ||
+       github.ref == 'refs/heads/staging' ||
+       (github.ref == 'refs/heads/main' &&
+        vars.UMI_REWARD_RELEASE_HOLD != 'true' &&
+        vars.UMI_CASH_CF_PROD_ENABLED == 'true'))
+    uses: ./.github/workflows/deploy-cash.yml
+    with:
+      environment: ${{ github.ref == 'refs/heads/main' && 'production' || github.ref == 'refs/heads/staging' && 'staging' || 'dev' }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
   release-complete:
     name: Release complete
     needs:
-      [ready, changes, deploy-api-staging, deploy-api-production, deploy-dashboard, deploy-landing]
+      [
+        ready,
+        changes,
+        deploy-api-staging,
+        deploy-api-production,
+        deploy-dashboard,
+        deploy-landing,
+        deploy-cash,
+      ]
     if: >-
       always() && !cancelled() && github.event_name == 'push' &&
-      (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main') &&
+      (github.ref == 'refs/heads/dev' ||
+       github.ref == 'refs/heads/staging' ||
+       github.ref == 'refs/heads/main') &&
       (github.ref != 'refs/heads/main' || vars.UMI_REWARD_RELEASE_HOLD != 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -228,13 +265,15 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
           RELEASE_BRANCH: ${{ github.ref_name }}
+          CASH_PROD_ENABLED: ${{ vars.UMI_CASH_CF_PROD_ENABLED == 'true' }}
         run: |
-          jq -e --arg branch "$RELEASE_BRANCH" '
+          jq -e --arg branch "$RELEASE_BRANCH" --arg cash_prod "$CASH_PROD_ENABLED" '
             def deployed($name; $selected):
               .[$name].result == (if $selected then "success" else "skipped" end);
             .ready.result == "success" and .changes.result == "success" and
             deployed("deploy-api-staging"; $branch == "staging" and .changes.outputs.api == "true") and
             deployed("deploy-api-production"; $branch == "main" and .changes.outputs.api == "true") and
             deployed("deploy-dashboard"; .changes.outputs.dashboard == "true") and
-            deployed("deploy-landing"; $branch == "main" and .changes.outputs.landing == "true")
+            deployed("deploy-landing"; .changes.outputs.landing == "true") and
+            deployed("deploy-cash"; .changes.outputs.cash == "true" and ($branch != "main" or $cash_prod == "true"))
           ' <<< "$RESULTS"
