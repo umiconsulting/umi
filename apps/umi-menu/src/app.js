@@ -34,7 +34,7 @@ function cartMarkup() {
           .map((modifier) => modifier.name) ?? [];
       const variantName = item?.variants?.find((variant) => variant.id === line.variantId)?.name;
       if (variantName) names.unshift(variantName);
-      return `<div class="cart-line">${item ? productPhoto(item) : ''}<div class="cart-line-content"><div class="cart-line-heading"><div class="line-title">${escapeHTML(item?.name ?? 'Producto no disponible')}</div><button class="cart-remove" type="button" data-remove-line="${index}" aria-label="Quitar ${escapeHTML(item?.name ?? 'producto')} del pedido" title="Quitar producto" ${pending || sending || checkingCart ? 'disabled' : ''}>${icon('x')}</button></div><div class="line-options">${escapeHTML(names.join(' · '))}</div>${line.note ? `<div class="line-options">${escapeHTML(line.note)}</div>` : ''}<button type="button" class="cart-edit text-btn" data-edit-line="${index}" ${pending || sending || checkingCart ? 'disabled' : ''} aria-label="Editar ${escapeHTML(item?.name ?? 'producto')}">Editar</button><div class="line-bottom"><div class="stepper"><button data-qty="${index}" data-delta="-1" aria-label="Quitar una unidad de ${escapeHTML(item?.name ?? 'producto')}" ${pending || sending || checkingCart ? 'disabled' : ''}>${icon('minus')}</button><span>${escapeHTML(line.quantity)}</span><button data-qty="${index}" data-delta="1" aria-label="Añadir una unidad de ${escapeHTML(item?.name ?? 'producto')}" ${pending || sending || checkingCart || line.quantity >= 50 ? 'disabled' : ''}>${icon('plus')}</button></div><span class="line-price">${escapeHTML(linePrice)}</span></div></div></div>`;
+      return `<div class="cart-line">${item ? productPhoto(item) : photoPlaceholder('neutral')}<div class="cart-line-content"><div class="cart-line-heading"><div class="line-title">${escapeHTML(item?.name ?? 'Producto no disponible')}</div><button class="cart-remove" type="button" data-remove-line="${index}" aria-label="Quitar ${escapeHTML(item?.name ?? 'producto')} del pedido" title="Quitar producto" ${pending || sending || checkingCart ? 'disabled' : ''}>${icon('x')}</button></div><div class="line-options">${escapeHTML(names.join(' · '))}</div>${line.note ? `<div class="line-options">${escapeHTML(line.note)}</div>` : ''}<button type="button" class="cart-edit text-btn" data-edit-line="${index}" ${!item || pending || sending || checkingCart ? 'disabled' : ''} aria-label="Editar ${escapeHTML(item?.name ?? 'producto')}">Editar</button><div class="line-bottom"><div class="stepper"><button data-qty="${index}" data-delta="-1" aria-label="Quitar una unidad de ${escapeHTML(item?.name ?? 'producto')}" ${pending || sending || checkingCart ? 'disabled' : ''}>${icon('minus')}</button><span>${escapeHTML(line.quantity)}</span><button data-qty="${index}" data-delta="1" aria-label="Añadir una unidad de ${escapeHTML(item?.name ?? 'producto')}" ${pending || sending || checkingCart || line.quantity >= 50 ? 'disabled' : ''}>${icon('plus')}</button></div><span class="line-price">${escapeHTML(linePrice)}</span></div></div></div>`;
     })
     .join('');
   return (
@@ -267,19 +267,29 @@ async function submitOrder() {
     notify('Abre el menú en un navegador actualizado con conexión segura para enviar el pedido.');
     return;
   }
-  await navigator.locks.request(storageKey, { ifAvailable: true }, async (lock) => {
-    if (!lock) {
-      notify('El pedido se comprueba en otra pestaña. Espera la confirmación.');
-      return;
-    }
-    readState();
-    if (!cart.length) {
-      closeDialogs();
-      renderCart();
-      return;
-    }
-    await sendPendingOrder();
-  });
+  try {
+    await navigator.locks.request(storageKey, { ifAvailable: true }, async (lock) => {
+      if (!lock) {
+        notify('El pedido se comprueba en otra pestaña. Espera la confirmación.');
+        return;
+      }
+      if (!readState()) {
+        $('#checkout-error').textContent =
+          'No pudimos leer el borrador guardado. Permite el almacenamiento del navegador y vuelve a intentar. Tu carrito sigue en esta pestaña.';
+        return;
+      }
+      if (!cart.length) {
+        closeDialogs();
+        renderCart();
+        return;
+      }
+      await sendPendingOrder();
+    });
+  } catch {
+    notify(
+      'No pudimos bloquear el envío de forma segura. Conserva esta pestaña y vuelve a intentar.',
+    );
+  }
 }
 async function sendPendingOrder() {
   if (!canOrder() || sending) return;
@@ -287,6 +297,8 @@ async function sendPendingOrder() {
   $('#place-order').disabled = true;
   $('#place-order').textContent = 'Comprobando envío…';
   $('#checkout-error').textContent = '';
+  const previousPending = pending;
+  let attempted = false;
   try {
     if (!pending) {
       cart.forEach((line) => MenuState.validateLine(items(), line));
@@ -305,6 +317,7 @@ async function sendPendingOrder() {
     }
     saveState(true);
     renderCart();
+    attempted = true;
     const result = await UmiMenuAPI.placeOrder(context, pending.body);
     receipt = result;
     receiptKey = result.trackingSupported ? pending.body.idempotencyKey : null;
@@ -319,7 +332,8 @@ async function sendPendingOrder() {
     showDialog('#status-dialog');
     refreshReceipt();
   } catch (error) {
-    if (
+    if (!attempted) pending = previousPending;
+    else if (
       error instanceof UmiMenuAPI.MenuApiError &&
       ((!error.uncertain && !pending?.uncertain) || error.definitive)
     )
@@ -367,13 +381,18 @@ function renderReceipt() {
 }
 async function refreshReceipt() {
   if (!receipt || !receiptKey || receiptLoading) return;
+  const orderId = receipt.orderId;
+  const key = receiptKey;
   receiptLoading = true;
   receiptError = '';
   renderReceipt();
   try {
-    receiptDetails = await UmiMenuAPI.loadOrderStatus(context, receipt.orderId, receiptKey);
+    const details = await UmiMenuAPI.loadOrderStatus(context, orderId, key);
+    if (receipt?.orderId !== orderId || receiptKey !== key) return;
+    receiptDetails = details;
     receiptCheckedAt = new Date().toISOString();
   } catch {
+    if (receipt?.orderId !== orderId || receiptKey !== key) return;
     receiptError =
       'No pudimos actualizar el estado. El último estado mostrado puede haber cambiado. Inténtalo de nuevo.';
   } finally {
@@ -535,8 +554,9 @@ $('#refresh-menu').onclick = loadCurrentMenu;
 loadCurrentMenu();
 
 window.addEventListener('storage', (event) => {
-  if (event.key !== storageKey || sending) return;
-  readState();
+  if ((event.key !== storageKey && event.key !== null) || sending) return;
+  if (!readState())
+    notify('No pudimos sincronizar el borrador. Se conserva el contenido de esta pestaña.');
   closeDialogs();
   renderCart();
 });

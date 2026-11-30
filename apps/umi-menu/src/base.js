@@ -135,11 +135,25 @@ function notify(message, action) {
 }
 function setDialogContent(target, markup) {
   const dialog = typeof target === 'string' ? $(target) : target;
+  const active = document.activeElement;
+  const hadFocus = dialog.open && dialog.contains(active);
+  const focusId = hadFocus ? active.id : '';
   const toast = $('#toast');
   const containsToast = toast && dialog.contains(toast);
   if (containsToast) document.body.append(toast);
   dialog.innerHTML = markup;
   if (containsToast && dialog.open && toast.classList.contains('show')) dialog.append(toast);
+  if (hadFocus) {
+    const replacement = focusId ? document.getElementById(focusId) : null;
+    const target =
+      replacement && dialog.contains(replacement) && !replacement.disabled
+        ? replacement
+        : dialog.querySelector('h2');
+    if (target) {
+      if (target.tagName === 'H2') target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
+  }
 }
 function showDialog(id) {
   if (!$(id).open) $(id).showModal();
@@ -177,31 +191,30 @@ function saveState(required = false) {
 }
 function readState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    cart = saved?.cart?.length ? UmiMenuAPI.parseCart(saved.cart) : [];
-    pending = saved?.pending
+    const raw = localStorage.getItem(storageKey);
+    if (raw === null) return true;
+    const saved = JSON.parse(raw);
+    const nextCart = saved?.cart?.length ? UmiMenuAPI.parseCart(saved.cart) : [];
+    const nextPending = saved?.pending
       ? {
           body: UmiMenuAPI.parsePending(saved.pending.body),
           uncertain: saved.pending.uncertain === true,
         }
       : null;
-    const lastOrderId = receipt?.orderId;
-    receipt = UmiMenuAPI.parseReceipt(saved?.receipt);
-    if (lastOrderId !== receipt?.orderId) {
+    const nextReceipt = UmiMenuAPI.parseReceipt(saved?.receipt);
+    if (receipt?.orderId !== nextReceipt?.orderId) {
       receiptDetails = null;
       receiptCheckedAt = null;
       receiptError = '';
     }
+    cart = nextPending ? structuredClone(nextPending.body.lines) : nextCart;
+    pending = nextPending;
+    receipt = nextReceipt;
     receiptKey = /^[a-f0-9-]{36}$/i.test(saved?.receiptKey ?? '') ? saved.receiptKey : null;
-    if (pending) cart = JSON.parse(JSON.stringify(pending.body.lines));
+    return true;
   } catch {
-    cart = [];
-    pending = null;
-    ((receipt = null),
-      (receiptKey = null),
-      (receiptDetails = null),
-      (receiptError = ''),
-      (receiptLoading = false));
+    // A failed read must not erase an in-memory draft or an uncertain submission.
+    return false;
   }
 }
 function renderContext() {

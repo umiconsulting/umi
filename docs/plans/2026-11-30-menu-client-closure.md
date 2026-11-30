@@ -56,3 +56,14 @@ Pago en línea, delivery, OTP y programas de fidelización no forman parte del a
 
 Todo queda en la rama del usuario. No se realiza integración, despliegue manual, activación de sucursales reales ni escrituras de pedidos en staging.
 Las capturas, los catálogos descargados, los scripts temporales y las credenciales quedan fuera del PR.
+
+## Revisión adicional de recuperación y accesibilidad
+
+- Se corrigen lectura parcial del almacenamiento, borrado del carrito al fallar la lectura y clasificación de intentos que no llegaron a la red.
+- Se ignoran respuestas tardías de otro recibo y se conserva el foco al actualizar un diálogo.
+- Un producto retirado conserva respaldo visual y opción de quitarlo.
+- Chromium comprueba lectura/escritura/JSON inválido, recarga con clave/cuerpo idénticos, dos pestañas con un POST activo y seguimiento retrasado.
+- Zoom nativo al 200 %: ancho CSS 1236 → 618, DPR 1 → 2, sin desbordamiento. Teclado y movimiento reducido comprobados en producto, carrito, confirmación y seguimiento.
+- Tres muestras locales con 64 productos: LCP 4.176/4.204/4.212 ms, mediana 4.204 ms; CLS 0,0046. Mismas condiciones locales documentadas arriba. No son métricas de campo.
+- Checklist remoto preparado: [validación final de staging](2026-11-30-menu-staging-checklist.md). Sus casillas permanecen pendientes hasta ejecutar el recorrido remoto.
+- Se conserva la única prueba del menú. Los recorridos temporales no se incorporan a la suite ni al PR.

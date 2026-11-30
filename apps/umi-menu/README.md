@@ -197,3 +197,13 @@ El build reduce JavaScript y CSS con esbuild, ya instalado. Los scripts comparte
 el build conserva esos nombres. El menú importa `@umi/contract/table-order`, sin modificar esquemas HTTP.
 La carga inicial reserva tarjetas y altura de categorías; usa `aria-busy` y un aviso accesible.
 Los bloques de carga no representan productos ni permiten pedidos.
+
+## Fallos de almacenamiento y varias pestañas
+
+El borrador se valida completo antes de sustituir el estado en memoria. Si no puede leerse,
+se conserva el carrito de la pestaña y se detiene el envío. Si no puede guardarse, el cliente no hace el POST.
+Un intento nuevo que no llegó a la red no se convierte en un envío incierto.
+Los envíos usan Web Locks entre pestañas del mismo origen y una clave de idempotencia estable.
+Una recarga no reenvía automáticamente; el usuario comprueba el mismo intento pendiente.
+Una respuesta tardía de seguimiento sólo actualiza el recibo cuyo identificador y comprobante coinciden.
+La comprobación local no sustituye la certificación del servidor ni cubre sincronización entre dispositivos.

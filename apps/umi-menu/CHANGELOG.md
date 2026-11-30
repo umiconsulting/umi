@@ -1,5 +1,15 @@
 # Bitácora de Umi Menu
 
+## 2026-11-30 — Recuperación y accesibilidad
+
+- Lectura atómica del borrador; un fallo de acceso o JSON inválido conserva el carrito en memoria.
+- Bloqueo del envío si no se puede leer o guardar el borrador; no se marca como enviado un intento que no llegó a la red.
+- Manejo de fallos del bloqueo entre pestañas y manejo de avisos de borrado de almacenamiento.
+- Las respuestas tardías de seguimiento no sustituyen el recibo de otro pedido.
+- Producto retirado del catálogo con respaldo visual, carrito conservado y opción de quitarlo.
+- Conservación del foco al actualizar el contenido de un diálogo abierto.
+- Verificación local de zoom nativo al 200 %, teclado, movimiento reducido, pestañas simultáneas y recarga tras respuesta perdida.
+
 ## 2026-11-30 — Estabilidad de carga
 
 - Reserva de espacio para catálogo y categorías antes de recibir los productos.
