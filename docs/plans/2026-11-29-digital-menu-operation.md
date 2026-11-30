@@ -53,3 +53,18 @@ El PR debe integrarse y desplegarse en staging para certificar el recorrido remo
 El usuario exige conservar todo en su rama; esta ejecución no integra ni despliega.
 El negocio debe publicar sus fotos, categorías, descripciones, contacto y horarios reales. No se inventa contenido.
 El piloto debe medir abandono y rendimiento en redes y dispositivos reales. La aceptación manual reduce preparación no confirmada; no garantiza recogida o pago.
+
+## Siguiente lote: caché y conexión (30 de noviembre)
+
+Prioridad: recuperación confiable antes de ampliar funciones. Se revisó la lista del 17 de noviembre.
+
+- El catálogo público exige revalidación y no admite caché compartida. Las respuestas de QR, pedidos, seguimiento y revisión del personal usan `no-store`, incluso al fallar una guarda.
+- El navegador informa desconexión y ofrece actualizar el menú al detectar reconexión. Conserva el carrito y el intento pendiente. No envía pedidos por el evento de reconexión ni cierra la personalización automáticamente.
+- La señal del navegador es orientativa; no bloquea acciones ni acredita que la API esté disponible.
+- Se conserva la única prueba del menú. Se verifica recuperación en Chromium y encabezados con Fastify inject fuera del repositorio.
+
+Base técnica: [MDN Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)
+y [MDN Navigator.onLine](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine), consultados el 30 de noviembre.
+No se añade caché offline ni se promete disponibilidad de red.
+
+Pendientes posteriores: medir carga y abandono del piloto, contenido real, idiomas y filtros alimentarios si el negocio registra los datos. Reordenar o recomendar productos requiere evidencia de uso y revalidación de precios. El pago en línea, delivery y OTP permanecen fuera del alcance acordado.

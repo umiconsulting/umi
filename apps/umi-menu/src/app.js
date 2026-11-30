@@ -423,6 +423,7 @@ async function loadCurrentMenu() {
     menu = await UmiMenuAPI.loadMenu(context);
     loading = false;
     $('#menu-status').innerHTML = '';
+    if (typeof connectionNotice !== 'undefined') connectionNotice.hidden = true;
     renderContext();
     renderCategories();
     if (context.kind !== 'table' && !menu.locationId) {
@@ -471,3 +472,34 @@ window.addEventListener('storage', (event) => {
   closeDialogs();
   renderCart();
 });
+
+// Connection hints never submit an order or treat the browser signal as API health.
+const connectionNotice = document.createElement('div');
+connectionNotice.id = 'connection-notice';
+connectionNotice.className = 'connection-notice';
+connectionNotice.setAttribute('role', 'status');
+connectionNotice.hidden = true;
+$('#menu-status').before(connectionNotice);
+function showConnectionHint(reconnected = false) {
+  connectionNotice.hidden = false;
+  connectionNotice.replaceChildren();
+  const message = document.createElement('p');
+  message.textContent = reconnected
+    ? 'La conexión parece haber vuelto. Actualiza el menú antes de continuar. Tu carrito se conserva.'
+    : 'Parece que no tienes conexión. Tu carrito se conserva en este navegador. Si intentaste enviar, comprueba el mismo envío al volver.';
+  connectionNotice.append(message);
+  if (reconnected) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = 'Actualizar menú';
+    button.onclick = () => {
+      if (sending || loading) return;
+      loadCurrentMenu();
+    };
+    connectionNotice.append(button);
+  }
+}
+window.addEventListener('offline', () => showConnectionHint());
+window.addEventListener('online', () => showConnectionHint(true));
+if (navigator.onLine === false) showConnectionHint();

@@ -10,7 +10,8 @@ import type { AppConfig } from './shared/config/config.schema';
 import { RESOURCE_LIMITS } from './shared/operations/resource-limits';
 import { validateConfig } from './shared/config/config.schema';
 import { JsonLogger } from './shared/logging/json.logger';
-import { menuCorsOptions } from './shared/http/menu-cors';
+import type { FastifyInstance } from 'fastify';
+import { menuCorsOptions, menuResponseCacheControl } from './shared/http/menu-cors';
 
 /**
  * Web process. Handles all HTTP ingress (health now; Twilio webhook, KDS,
@@ -42,6 +43,12 @@ async function bootstrap(): Promise<void> {
   // Cookie parsing/signing for the JWT auth cookies (D9). Reads `req.cookies`
   // and enables `reply.setCookie`/`clearCookie` used by AuthController.
   await app.register(fastifyCookie);
+
+  const menuHttp: FastifyInstance = app.getHttpAdapter().getInstance();
+  menuHttp.addHook('onRequest', async (request, reply) => {
+    const policy = menuResponseCacheControl(request.url);
+    if (policy) reply.header('Cache-Control', policy);
+  });
 
   app.useGlobalPipes(new ClassValidationPipe({ whitelist: true, transform: true }));
   app.enableShutdownHooks();

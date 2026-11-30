@@ -22,3 +22,17 @@ export function menuCorsOptions(url: string, privateOrigins: string[]) {
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
   };
 }
+
+/** Public catalog responses must be revalidated; QR and order data must not be stored. */
+export function menuResponseCacheControl(url: string): string | null {
+  const path = url.split('?')[0];
+  if (/^\/api\/public\/menu\/[^/]+\/?$/.test(path)) return 'no-cache, private';
+  if (
+    /^\/api\/public\/(?:menu|table-order)\//.test(path) ||
+    /^\/api\/merchants\/[^/]+\/orders\/(?:table-requests(?:\/|$)|[^/]+\/pickup-review\/?$)/.test(
+      path,
+    )
+  )
+    return 'no-store';
+  return null;
+}

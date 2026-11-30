@@ -732,3 +732,17 @@ h4 {
     padding-inline: 12px;
   }
 }
+
+.connection-notice {
+  margin-block: 0.75rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #edf1fa;
+  color: #243b74;
+}
+.connection-notice p {
+  margin: 0;
+}
+.connection-notice button {
+  margin-top: 0.75rem;
+}
