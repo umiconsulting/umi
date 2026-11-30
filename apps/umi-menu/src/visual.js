@@ -7,6 +7,7 @@ document.body.append(photoDialog);
 function enableProductPhoto(item) {
   if (!photo(item)) return;
   const image = $('#product-dialog .modal-photo img');
+  if (!image) return;
   const button = document.createElement('button');
   button.className = 'photo-enlarge';
   button.type = 'button';

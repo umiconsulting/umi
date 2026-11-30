@@ -770,3 +770,65 @@ h4 {
 .option-row > span {
   min-width: 0;
 }
+
+.cart-edit {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  margin-top: 0.25rem;
+}
+.skip-menu {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: white;
+  transform: translateY(-200%);
+}
+.skip-menu:focus {
+  transform: translateY(0);
+}
+
+/* Reserve the catalog before the API and fonts finish loading. */
+.menu-status.is-loading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.categories {
+  min-height: 50px;
+}
+#products {
+  min-height: 60vh;
+}
+.product-skeleton {
+  height: 240px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  background: var(--white);
+}
+.product-skeleton span {
+  display: block;
+  height: 55%;
+  border-radius: var(--radius);
+  background: var(--canvas);
+}
+.product-skeleton span + span {
+  width: 65%;
+  height: 1rem;
+  margin-top: 1.25rem;
+}
+@media (max-width: 600px) {
+  .product-skeleton {
+    height: 220px;
+  }
+}

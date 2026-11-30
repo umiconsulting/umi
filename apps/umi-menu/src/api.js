@@ -7,7 +7,7 @@ import {
   PublicOrderStatus,
   RequestTableService,
   TableServiceRequest,
-} from '@umi/contract';
+} from '@umi/contract/table-order';
 import { routes } from '@umi/contract/routes';
 
 const origin = __UMI_API_ORIGIN__;

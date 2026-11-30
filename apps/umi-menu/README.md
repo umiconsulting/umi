@@ -180,3 +180,20 @@ Si hay resultados fuera del filtro, un botón permite buscar en todo el menú si
 No se inventan ingredientes ni etiquetas del producto. Los textos largos se ajustan al ancho disponible;
 las descripciones completas conservan sus saltos de línea en el diálogo.
 Estas mejoras usan los contratos existentes y no requieren una versión nueva de la API.
+
+## Revisión y edición del carrito
+
+Cada línea permite editar presentación, extras, cantidad e indicaciones. Al guardar, la línea se sustituye;
+si coincide con otra, sus cantidades se combinan dentro del límite existente. Un envío pendiente bloquea la edición.
+Antes de abrir la confirmación de un pedido nuevo, el menú vuelve a leer el catálogo. Si cambia un precio,
+moneda o disponibilidad, conserva el carrito y pide revisarlo. Si falla la consulta, conserva el borrador sin enviar.
+Un reintento pendiente conserva su cuerpo y clave originales; no usa este paso para construir otro pedido.
+La consulta previa no reserva precios ni existencias: la API mantiene la validación final al recibir el pedido.
+Las fotos fallidas usan el respaldo ilustrativo y dejan de ofrecer ampliación durante esa visita.
+
+## Construcción y estabilidad visual
+
+El build reduce JavaScript y CSS con esbuild, ya instalado. Los scripts comparten nombres globales;
+el build conserva esos nombres. El menú importa `@umi/contract/table-order`, sin modificar esquemas HTTP.
+La carga inicial reserva tarjetas y altura de categorías; usa `aria-busy` y un aviso accesible.
+Los bloques de carga no representan productos ni permiten pedidos.

@@ -1773,6 +1773,7 @@
     <link rel="stylesheet" href="/mvp.css" />
   </head>
   <body>
+    <a class="skip-menu" href="#main-menu">Saltar al menú</a>
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
       <defs>
         <symbol id="i-bag" viewBox="0 0 24 24">
@@ -1871,14 +1872,20 @@
         </div>
       </div>
     </header>
-    <main class="wrap">
+    <main class="wrap" id="main-menu" tabindex="-1">
+      <noscript
+        ><p>
+          Activa JavaScript para consultar los productos y enviar pedidos. El personal puede
+          ayudarte.
+        </p></noscript
+      >
       <section class="welcome">
         <div><h1>MENU DIGITAL</h1></div>
         <button class="text-btn" id="refresh-menu" type="button" aria-label="Actualizar el menú">
           Actualizar
         </button>
       </section>
-      <div id="menu-status" class="menu-status" aria-live="polite"></div>
+      <div id="menu-status" class="menu-status is-loading" aria-live="polite"></div>
       <div class="layout">
         <section class="menu-main" aria-label="Menú">
           <div class="mobile-context" id="mobile-context"></div>
@@ -1906,7 +1913,16 @@
             <h2 id="category-title">Menú</h2>
             <span id="result-count" role="status" aria-live="polite" aria-atomic="true"></span>
           </div>
-          <div id="products" role="tabpanel" aria-labelledby="category-title"></div>
+          <div id="products" role="tabpanel" aria-labelledby="category-title" aria-busy="true">
+            <div class="product-grid loading-products" aria-hidden="true">
+              <div class="product-skeleton"><span></span><span></span></div>
+              <div class="product-skeleton"><span></span><span></span></div>
+              <div class="product-skeleton"><span></span><span></span></div>
+              <div class="product-skeleton"><span></span><span></span></div>
+              <div class="product-skeleton"><span></span><span></span></div>
+              <div class="product-skeleton"><span></span><span></span></div>
+            </div>
+          </div>
           <p class="menu-note">
             <span id="menu-currency">Si tienes una alergia, consulta al personal.</span>
           </p>

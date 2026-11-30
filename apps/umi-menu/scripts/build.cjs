@@ -1,6 +1,6 @@
-const { mkdirSync, copyFileSync, cpSync, rmSync, writeFileSync } = require('node:fs');
+const { mkdirSync, copyFileSync, cpSync, rmSync, writeFileSync, readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
-const { buildSync } = require('esbuild');
+const { buildSync, transformSync } = require('esbuild');
 const root = resolve(__dirname, '..');
 const out = resolve(root, 'dist');
 const apiOrigin = process.env.UMI_MENU_API_ORIGIN || 'https://api-staging.umiconsulting.co';
@@ -39,6 +39,31 @@ buildSync({
   define: { __UMI_API_ORIGIN__: JSON.stringify(url.origin) },
 });
 cpSync(resolve(root, 'public'), out, { recursive: true });
+// These scripts share globals. Keep their identifiers stable while reducing transfer size.
+for (const file of ['base.js', 'state.js', 'app.js', 'visual.js', 'navigation.js']) {
+  const target = resolve(out, file);
+  writeFileSync(
+    target,
+    transformSync(readFileSync(target, 'utf8'), {
+      loader: 'js',
+      target: 'es2020',
+      minifyWhitespace: true,
+      minifySyntax: true,
+      minifyIdentifiers: false,
+    }).code,
+  );
+}
+for (const file of ['mvp.css', 'files/menu-redesign.css']) {
+  const target = resolve(out, file);
+  writeFileSync(
+    target,
+    transformSync(readFileSync(target, 'utf8'), {
+      loader: 'css',
+      minify: true,
+    }).code,
+  );
+}
+
 writeFileSync(resolve(out, '_redirects'), '/* /index.html 200\n');
 writeFileSync(
   resolve(out, '_headers'),

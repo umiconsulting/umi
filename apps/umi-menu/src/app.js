@@ -1,4 +1,5 @@
 'use strict';
+let checkingCart = false;
 function cartMarkup() {
   if (loading || !menu)
     return '<div class="cart-empty"><h3>Consulta el menú</h3><p>Los productos se cargan desde el restaurante.</p></div>';
@@ -33,12 +34,12 @@ function cartMarkup() {
           .map((modifier) => modifier.name) ?? [];
       const variantName = item?.variants?.find((variant) => variant.id === line.variantId)?.name;
       if (variantName) names.unshift(variantName);
-      return `<div class="cart-line">${item ? productPhoto(item) : ''}<div class="cart-line-content"><div class="cart-line-heading"><div class="line-title">${escapeHTML(item?.name ?? 'Producto no disponible')}</div><button class="cart-remove" type="button" data-remove-line="${index}" aria-label="Quitar ${escapeHTML(item?.name ?? 'producto')} del pedido" title="Quitar producto" ${pending || sending ? 'disabled' : ''}>${icon('x')}</button></div><div class="line-options">${escapeHTML(names.join(' · '))}</div>${line.note ? `<div class="line-options">${escapeHTML(line.note)}</div>` : ''}<div class="line-bottom"><div class="stepper"><button data-qty="${index}" data-delta="-1" aria-label="Quitar una unidad de ${escapeHTML(item?.name ?? 'producto')}" ${pending || sending ? 'disabled' : ''}>${icon('minus')}</button><span>${escapeHTML(line.quantity)}</span><button data-qty="${index}" data-delta="1" aria-label="Añadir una unidad de ${escapeHTML(item?.name ?? 'producto')}" ${pending || sending || line.quantity >= 50 ? 'disabled' : ''}>${icon('plus')}</button></div><span class="line-price">${escapeHTML(linePrice)}</span></div></div></div>`;
+      return `<div class="cart-line">${item ? productPhoto(item) : ''}<div class="cart-line-content"><div class="cart-line-heading"><div class="line-title">${escapeHTML(item?.name ?? 'Producto no disponible')}</div><button class="cart-remove" type="button" data-remove-line="${index}" aria-label="Quitar ${escapeHTML(item?.name ?? 'producto')} del pedido" title="Quitar producto" ${pending || sending || checkingCart ? 'disabled' : ''}>${icon('x')}</button></div><div class="line-options">${escapeHTML(names.join(' · '))}</div>${line.note ? `<div class="line-options">${escapeHTML(line.note)}</div>` : ''}<button type="button" class="cart-edit text-btn" data-edit-line="${index}" ${pending || sending || checkingCart ? 'disabled' : ''} aria-label="Editar ${escapeHTML(item?.name ?? 'producto')}">Editar</button><div class="line-bottom"><div class="stepper"><button data-qty="${index}" data-delta="-1" aria-label="Quitar una unidad de ${escapeHTML(item?.name ?? 'producto')}" ${pending || sending || checkingCart ? 'disabled' : ''}>${icon('minus')}</button><span>${escapeHTML(line.quantity)}</span><button data-qty="${index}" data-delta="1" aria-label="Añadir una unidad de ${escapeHTML(item?.name ?? 'producto')}" ${pending || sending || checkingCart || line.quantity >= 50 ? 'disabled' : ''}>${icon('plus')}</button></div><span class="line-price">${escapeHTML(linePrice)}</span></div></div></div>`;
     })
     .join('');
   return (
     (cart.length
-      ? `<button class="cart-clear secondary" type="button" data-clear-cart ${pending || sending ? 'disabled' : ''}>Vaciar carrito</button>` +
+      ? `<button class="cart-clear secondary" type="button" data-clear-cart ${pending || sending || checkingCart ? 'disabled' : ''}>Vaciar carrito</button>` +
         lines +
         `<div class="subtotal"><span>Total estimado</span><strong>${valid ? money(sum) : 'Por revisar'}</strong></div>`
       : '<div class="cart-empty"><div class="bag-drawing">' +
@@ -47,13 +48,20 @@ function cartMarkup() {
     (pending
       ? '<p class="pending-notice" role="status">Hay un envío pendiente de comprobar. Reintenta el mismo pedido antes de cambiar productos.</p>'
       : '') +
-    `<button class="primary" data-checkout ${sending || (!pending && (!cart.length || !valid)) ? 'disabled' : ''}>${sending ? 'Comprobando envío…' : pending ? 'Comprobar envío pendiente' : 'Revisar mi pedido'} ${icon('arrow')}</button><p class="cart-footnote">${icon('card')}${context.kind === 'pickup' ? 'Pago al recoger. Tu solicitud necesita aceptación del personal.' : 'El pago se realiza con el personal del restaurante.'} El restaurante calcula el importe final.</p>`
+    `<button class="primary" data-checkout ${sending || checkingCart || (!pending && (!cart.length || !valid)) ? 'disabled' : ''}>${checkingCart ? 'Revisando catálogo…' : sending ? 'Comprobando envío…' : pending ? 'Comprobar envío pendiente' : 'Revisar mi pedido'} ${icon('arrow')}</button><p class="cart-footnote">${icon('card')}${context.kind === 'pickup' ? 'Pago al recoger. Tu solicitud necesita aceptación del personal.' : 'El pago se realiza con el personal del restaurante.'} El restaurante calcula el importe final.</p>`
   );
 }
 function bindCart(root) {
+  root.querySelectorAll('[data-edit-line]').forEach((button) => {
+    button.onclick = () => {
+      if (pending || sending || checkingCart) return;
+      const index = Number(button.dataset.editLine);
+      if (cart[index]) openProduct(cart[index].productId, index);
+    };
+  });
   root.querySelectorAll('[data-clear-cart]').forEach((button) => {
     button.onclick = () => {
-      if (pending || sending || !cart.length) return;
+      if (pending || sending || checkingCart || !cart.length) return;
       const removed = structuredClone(cart);
       cart = [];
       saveState();
@@ -84,7 +92,7 @@ function bindCart(root) {
   });
   root.querySelectorAll('[data-qty]').forEach((button) => {
     button.onclick = () => {
-      if (pending || sending) return;
+      if (pending || sending || checkingCart) return;
       const index = Number(button.dataset.qty),
         line = cart[index];
       line.quantity += Number(button.dataset.delta);
@@ -95,7 +103,7 @@ function bindCart(root) {
   });
   root.querySelectorAll('[data-remove-line]').forEach((button) => {
     button.onclick = () => {
-      if (pending || sending) return;
+      if (pending || sending || checkingCart) return;
       const index = Number(button.dataset.removeLine);
       const removed = cart[index];
       if (!removed) return;
@@ -187,8 +195,60 @@ function checkoutSummary() {
     })
     .join('')}</ul>`;
 }
-function openCheckout() {
-  if (!canOrder() || sending || !cart.length) return;
+async function openCheckout() {
+  if (!canOrder() || sending || checkingCart || !cart.length) return;
+  if (!pending) {
+    checkingCart = true;
+    renderCart();
+    try {
+      const latest = await UmiMenuAPI.loadMenu(context);
+      const previous = items();
+      const previousCurrency = menu.currency;
+      const oldPrices = cart.map((line) => {
+        try {
+          return MenuState.priceLine(previous, line);
+        } catch {
+          return null;
+        }
+      });
+      menu = latest;
+      renderContext();
+      renderCategories();
+      renderProducts();
+      const changed = cart
+        .map((line, index) => {
+          const item = items().find((item) => item.productId === line.productId);
+          try {
+            MenuState.validateLine(items(), line);
+          } catch (error) {
+            const name =
+              item?.name ??
+              previous.find((item) => item.productId === line.productId)?.name ??
+              'Producto';
+            throw new Error(`${name}: ${error.message}`);
+          }
+          return menu.currency !== previousCurrency ||
+            MenuState.priceLine(items(), line) !== oldPrices[index]
+            ? item.name
+            : null;
+        })
+        .filter(Boolean);
+      if (changed.length) {
+        notify(`Cambió el precio de: ${changed.join(', ')}. Revisa el carrito antes de confirmar.`);
+        return;
+      }
+      if (!canOrder() || !cart.length) {
+        notify('El restaurante no recibe pedidos ahora. Tu carrito se conserva.');
+        return;
+      }
+    } catch (error) {
+      notify(error.message || 'No pudimos revisar el catálogo. Tu carrito se conserva.');
+      return;
+    } finally {
+      checkingCart = false;
+      renderCart();
+    }
+  }
   try {
     if (!pending) cart.forEach((line) => MenuState.validateLine(items(), line));
   } catch (error) {
@@ -399,6 +459,9 @@ function renderInfo() {
   showDialog('#info-dialog');
 }
 function showLoadError(message) {
+  $('#menu-status').classList.remove('is-loading');
+  $('#products').setAttribute('aria-busy', 'false');
+  $('#products').innerHTML = '';
   $('#menu-status').innerHTML =
     `<p role="alert">${escapeHTML(message)}</p><button class="secondary" id="retry-menu">Volver a cargar el menú</button>`;
   $('#retry-menu').onclick = loadCurrentMenu;
@@ -408,7 +471,10 @@ async function loadCurrentMenu() {
   loading = true;
   closeDialogs();
   menu = null;
-  $('#products').innerHTML = '';
+  $('#products').innerHTML =
+    '<div class="product-grid loading-products" aria-hidden="true"><div class="product-skeleton"><span></span><span></span></div><div class="product-skeleton"><span></span><span></span></div><div class="product-skeleton"><span></span><span></span></div><div class="product-skeleton"><span></span><span></span></div><div class="product-skeleton"><span></span><span></span></div><div class="product-skeleton"><span></span><span></span></div></div>';
+  $('#products').setAttribute('aria-busy', 'true');
+  $('#menu-status').classList.add('is-loading');
   $('#products').removeAttribute('aria-labelledby');
   $('#products').setAttribute('aria-label', 'Productos del menú');
   $('.categories').innerHTML = '';
@@ -423,6 +489,8 @@ async function loadCurrentMenu() {
     menu = await UmiMenuAPI.loadMenu(context);
     loading = false;
     $('#menu-status').innerHTML = '';
+    $('#menu-status').classList.remove('is-loading');
+    $('#products').setAttribute('aria-busy', 'false');
     if (typeof connectionNotice !== 'undefined') connectionNotice.hidden = true;
     renderContext();
     renderCategories();

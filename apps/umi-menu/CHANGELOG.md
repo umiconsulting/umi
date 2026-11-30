@@ -1,5 +1,22 @@
 # Bitácora de Umi Menu
 
+## 2026-11-30 — Estabilidad de carga
+
+- Reserva de espacio para catálogo y categorías antes de recibir los productos.
+- Estado de carga accesible, sin desplazar el contenido al retirar el aviso.
+- Importación de contratos del menú desde una entrada específica del paquete compartido.
+- Compresión de sintaxis y espacios de JavaScript y CSS durante el build, con nombres globales conservados.
+- Mensaje de ayuda cuando JavaScript está desactivado.
+
+## 2026-11-30 — Carrito y recuperación
+
+- Edición de presentación, extras, cantidad e indicaciones desde cada línea del carrito.
+- Conservación de selecciones y combinación de líneas iguales al guardar; bloqueo durante envíos pendientes.
+- Consulta de catálogo antes de confirmar un pedido nuevo; revisión explícita de cambios y conservación ante fallos de red.
+- Fotos fallidas con respaldo ilustrativo y sin ampliación vacía.
+- Acceso por teclado para saltar al menú y retorno al carrito después de editar.
+- Precios de modificadores con signo correcto cuando restan al importe.
+
 ## 2026-11-30 — Búsqueda y lectura
 
 - Búsqueda por palabras en cualquier orden, sin distinguir acentos o mayúsculas.
