@@ -1,5 +1,13 @@
 # Bitácora de Umi Menu
 
+## 2026-11-30 — Búsqueda y lectura
+
+- Búsqueda por palabras en cualquier orden, sin distinguir acentos o mayúsculas.
+- Incluye nombres, descripciones, categorías y presentaciones disponibles del catálogo.
+- Acceso explícito a resultados en otras categorías sin borrar la búsqueda.
+- Conserva saltos de línea de descripciones y ajusta textos largos en personalización, carrito y fotos.
+- El campo de búsqueda identifica el panel de resultados y el teclado móvil usa acción de búsqueda.
+
 ## 2026-11-29 — Operación y rendimiento
 
 - Recogida con pago al recoger, límites de envío, vencimiento y aceptación desde Pedidos.

@@ -431,21 +431,44 @@ function addProductFromCard(id) {
 function renderProducts() {
   if (context?.kind !== 'table' && !menu?.locationId) return;
   const published = items().some((item) => item.category?.id);
-  const list = items().filter(
-    (item) =>
-      (category === 'all' || productCategory(item, published).id === category) &&
-      normalized(`${item.name} ${item.description ?? ''}`).includes(normalized(search)),
+  const terms = normalized(search).trim().split(/\s+/).filter(Boolean);
+  const matches = items().filter((item) => {
+    const text = normalized(
+      [
+        item.name,
+        item.description ?? '',
+        productCategory(item, published).name,
+        ...(item.variants ?? [])
+          .filter((variant) => variant.availability === 'enabled')
+          .map((variant) => variant.name),
+      ].join(' '),
+    );
+    return terms.every((term) => text.includes(term));
+  });
+  const list = matches.filter(
+    (item) => category === 'all' || productCategory(item, published).id === category,
   );
+  const elsewhere = matches.length - list.length;
+  const otherCategories =
+    category !== 'all' && terms.length && elsewhere
+      ? `<button class="secondary" id="search-all-categories">Buscar en todo el menú (${elsewhere} ${elsewhere === 1 ? 'producto más' : 'productos más'})</button>`
+      : '';
   $('#category-title').textContent = search
     ? 'Resultados de búsqueda'
     : (categories().find((group) => group.id === category)?.name ?? 'Menú');
   $('#result-count').textContent = `${list.length} ${list.length === 1 ? 'producto' : 'productos'}`;
   $('#products').innerHTML = list.length
-    ? `<div class="product-grid">${list.map(productCard).join('')}</div>`
+    ? `${otherCategories ? `<div class="search-scope">${otherCategories}</div>` : ''}<div class="product-grid">${list.map(productCard).join('')}</div>`
     : search.trim()
-      ? `<div class="empty-results"><h3>No encontramos «${escapeHTML(search.trim())}»</h3><p>Prueba otro nombre o borra la búsqueda para ver los productos de esta categoría.</p><button class="secondary" id="reset-search">Borrar búsqueda</button></div>`
+      ? `<div class="empty-results"><h3>No encontramos «${escapeHTML(search.trim())}»${category !== 'all' ? ' en esta categoría' : ''}</h3><p>Prueba otro nombre o borra la búsqueda para ver los productos de esta categoría.</p><div class="empty-results-actions">${otherCategories}<button class="secondary" id="reset-search">Borrar búsqueda</button></div></div>`
       : '<div class="empty-results"><h3>Sin productos disponibles</h3><p>Revisa otra categoría o consulta al personal.</p></div>';
   $('#reset-search')?.addEventListener('click', clearMenuSearch);
+  $('#search-all-categories')?.addEventListener('click', () => {
+    category = 'all';
+    renderCategories();
+    renderProducts();
+    $('#search').focus({ preventScroll: true });
+  });
   $('#products')
     .querySelectorAll('[data-product]')
     .forEach((card) => {
@@ -499,7 +522,7 @@ function openProduct(id) {
   const editable = canOrder() && !pending && !sending && item.availability === 'enabled';
   setDialogContent(
     '#product-dialog',
-    `<div class="modal-photo">${productPhoto(item, true)}<button class="icon-btn" data-close aria-label="Cerrar producto">${icon('x')}</button></div><div class="modal-body"><h2 id="product-dialog-title">${escapeHTML(item.name)}</h2><p class="description">${escapeHTML(item.description ?? '')}</p>${item.allergens.length ? `<p class="small">Alérgenos registrados: ${item.allergens.map((a) => escapeHTML(a.label ?? a.name ?? a.code)).join(', ')}. Consulta al personal.</p>` : '<p class="small muted">Consulta al personal si tienes una alergia.</p>'}${availabilityLabel(item) ? `<p>${escapeHTML(availabilityLabel(item))}</p>` : ''}${item.hasVariants ? variantChoices(item, editable) : ''}${item.optionGroups.map((group) => `<fieldset class="option-group" data-option-group="${group.id}" ${editable ? '' : 'disabled'}><legend>${escapeHTML(group.name)} <span class="optional">${group.minSelect ? `Mínimo ${group.minSelect}` : 'Opcional'}${group.maxSelect ? ` · Máximo ${group.maxSelect}` : ''}</span></legend>${group.minSelect === 0 && group.maxSelect === 1 ? `<label class="option-row"><input type="radio" name="group-${group.id}" checked><span>Sin extra</span></label>` : ''}${group.modifiers.map((modifier) => `<label class="option-row"><input type="${group.maxSelect === 1 ? 'radio' : 'checkbox'}" name="group-${group.id}" data-modifier="${modifier.id}"><span>${escapeHTML(modifier.name)}</span><span>${modifier.priceDelta.minorUnits ? `+${escapeHTML(money(modifier.priceDelta.minorUnits))}` : 'Incluida'}</span></label>`).join('')}</fieldset>`).join('')}${editable ? '<div class="note-field"><label class="field-label" for="product-note">Indicaciones <span class="optional">Opcional</span></label><textarea class="field" id="product-note" maxlength="500" placeholder="Por ejemplo: sin azúcar."></textarea></div>' : ''}<p class="small" id="product-error" role="status"></p></div><div class="modal-actions">${editable ? `<div class="stepper"><button type="button" id="product-minus" aria-label="Reducir cantidad">${icon('minus')}</button><span id="product-quantity">1</span><button type="button" id="product-plus" aria-label="Aumentar cantidad">${icon('plus')}</button></div><button class="primary" id="add-to-cart"><span>Agregar al pedido</span><span id="product-total"></span></button>` : `<p class="small">${pending ? 'Comprueba primero el envío pendiente.' : context?.kind === 'table' ? 'Consulta al personal para pedir este producto.' : 'Escanea el QR de tu mesa para hacer un pedido.'}</p>`}</div>`,
+    `<div class="modal-photo">${productPhoto(item, true)}<button class="icon-btn" data-close aria-label="Cerrar producto">${icon('x')}</button></div><div class="modal-body"><h2 id="product-dialog-title">${escapeHTML(item.name)}</h2><p class="description">${escapeHTML(item.description ?? '')}</p>${item.allergens.length ? `<p class="small">Alérgenos registrados: ${item.allergens.map((a) => escapeHTML(a.label ?? a.name ?? a.code)).join(', ')}. Consulta al personal.</p>` : '<p class="small muted">Consulta al personal si tienes una alergia.</p>'}${availabilityLabel(item) ? `<p>${escapeHTML(availabilityLabel(item))}</p>` : ''}${item.hasVariants ? variantChoices(item, editable) : ''}${item.optionGroups.map((group) => `<fieldset class="option-group" data-option-group="${group.id}" ${editable ? '' : 'disabled'}><legend>${escapeHTML(group.name)} <span class="optional">${group.minSelect ? `Mínimo ${group.minSelect}` : 'Opcional'}${group.maxSelect ? ` · Máximo ${group.maxSelect}` : ''}</span></legend>${group.minSelect === 0 && group.maxSelect === 1 ? `<label class="option-row"><input type="radio" name="group-${group.id}" checked><span>Sin extra</span></label>` : ''}${group.modifiers.map((modifier) => `<label class="option-row"><input type="${group.maxSelect === 1 ? 'radio' : 'checkbox'}" name="group-${group.id}" data-modifier="${modifier.id}"><span>${escapeHTML(modifier.name)}</span><span>${modifier.priceDelta.minorUnits ? `+${escapeHTML(money(modifier.priceDelta.minorUnits))}` : 'Incluida'}</span></label>`).join('')}</fieldset>`).join('')}${editable ? '<div class="note-field"><label class="field-label" for="product-note">Indicaciones <span class="optional">Opcional</span></label><textarea class="field" id="product-note" maxlength="500" placeholder="Por ejemplo: sin azúcar."></textarea></div>' : ''}<p class="small" id="product-error" role="status" tabindex="-1"></p></div><div class="modal-actions">${editable ? `<div class="stepper"><button type="button" id="product-minus" aria-label="Reducir cantidad">${icon('minus')}</button><span id="product-quantity">1</span><button type="button" id="product-plus" aria-label="Aumentar cantidad">${icon('plus')}</button></div><button class="primary" id="add-to-cart"><span>Agregar al pedido</span><span id="product-total"></span></button>` : `<p class="small">${pending ? 'Comprueba primero el envío pendiente.' : context?.kind === 'table' ? 'Consulta al personal para pedir este producto.' : 'Escanea el QR de tu mesa para hacer un pedido.'}</p>`}</div>`,
   );
   if (editable) {
     $('#product-minus').onclick = () => {
@@ -526,6 +549,7 @@ function openProduct(id) {
         notify('Agregado a tu pedido.');
       } catch (error) {
         $('#product-error').textContent = error.message;
+        $('#product-error').focus({ preventScroll: true });
       }
     };
     updateProductTotal();

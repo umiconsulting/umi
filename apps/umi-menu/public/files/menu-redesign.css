@@ -746,3 +746,27 @@ h4 {
 .connection-notice button {
   margin-top: 0.75rem;
 }
+
+.search-scope {
+  margin-bottom: 1rem;
+}
+.empty-results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.modal-body h2,
+.modal-body .description,
+.option-group legend,
+.line-options,
+.photo-viewer-top h2 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.modal-body .description {
+  white-space: pre-line;
+}
+.option-row > span {
+  min-width: 0;
+}

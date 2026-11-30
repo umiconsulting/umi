@@ -171,3 +171,12 @@ El personal marca la solicitud como atendida. Pedidos actualiza las consultas ca
 
 Las fuentes WOFF2 mantienen todos los caracteres y las métricas originales. Los fondos ilustrativos usan WebP.
 Se conservan los archivos originales y las licencias. Estas optimizaciones reducen bytes; no acreditan métricas de campo.
+
+## Búsqueda y lectura local
+
+La búsqueda usa palabras en cualquier orden e ignora mayúsculas y acentos. Consulta nombres,
+descripciones, categorías y presentaciones disponibles. El filtro de categoría se conserva.
+Si hay resultados fuera del filtro, un botón permite buscar en todo el menú sin borrar el texto.
+No se inventan ingredientes ni etiquetas del producto. Los textos largos se ajustan al ancho disponible;
+las descripciones completas conservan sus saltos de línea en el diálogo.
+Estas mejoras usan los contratos existentes y no requieren una versión nueva de la API.
