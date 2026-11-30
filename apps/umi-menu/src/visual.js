@@ -13,11 +13,13 @@ function enableProductPhoto(item) {
   button.setAttribute('aria-label', `Ampliar foto de ${item.name}`);
   image.replaceWith(button);
   button.append(image);
-  button.onclick = () => {
-    setDialogContent(
-      photoDialog,
-      `<div class="photo-viewer-top"><h2 id="photo-title">${escapeHTML(item.name)}</h2><button class="icon-btn" data-close aria-label="Cerrar foto ampliada">${icon('x')}</button></div>${productPhoto(item, true)}`,
-    );
-    photoDialog.showModal();
-  };
+  button.onclick = () => showProductPhoto(item);
+}
+function showProductPhoto(item) {
+  if (!item || !photo(item)) return;
+  setDialogContent(
+    photoDialog,
+    `<div class="photo-viewer-top"><h2 id="photo-title">${escapeHTML(item.name)}</h2><button class="icon-btn" data-close aria-label="Cerrar foto ampliada">${icon('x')}</button></div>${productPhoto(item, true)}`,
+  );
+  showDialog('#photo-dialog');
 }

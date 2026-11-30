@@ -1,3 +1,4 @@
+import { DAY_KEYS, parseOpenHours, windowsOn, timeToMinutes } from '../business-hours/open-hours';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import {
@@ -106,6 +107,7 @@ export class TableOrderService {
     return {
       merchantHandle: merchant.handle,
       merchantName: merchant.name,
+      profile: await this.publicProfile(merchant.id, selected?.id ?? null),
       currency: merchant.currency,
       paymentAtCounter: true,
       locations,
@@ -138,11 +140,49 @@ export class TableOrderService {
 
     return {
       merchantName: context.merchantName,
+      profile: await this.publicProfile(credential.merchantId, credential.locationId),
       locationName: context.locationName,
       tableLabel,
       currency: context.currency,
       paymentAtCounter: true,
       items: await this.menuItems(credential.merchantId, credential.locationId, context.currency),
+    };
+  }
+
+  private async publicProfile(merchantId: string, locationId: string | null) {
+    const row = await this.repo.publicProfile(merchantId, locationId);
+    if (!row) throw menuNotFound();
+    const hours = parseOpenHours(row.hours);
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: row.timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
+    const part = (type: string) => parts.find((p) => p.type === type)!.value;
+    const date = `${part('year')}-${part('month')}-${part('day')}`;
+    const dow = new Date(`${date}T12:00:00Z`).getUTCDay();
+    const windows = (value: ReturnType<typeof windowsOn>) =>
+      value === null
+        ? null
+        : value.slice(0, 20).map((w) => {
+            const time = (v: string) => {
+              const n = timeToMinutes(v)!;
+              return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+            };
+            return { open: time(w.open), close: time(w.close) };
+          });
+    return {
+      logoUrl: row.logoUrl?.startsWith('https://') ? row.logoUrl : null,
+      address: row.address,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      timezone: row.timezone,
+      weeklyHours: [1, 2, 3, 4, 5, 6, 0].map((day) => ({
+        day: DAY_KEYS[day],
+        windows: windows(windowsOn(hours, day)),
+      })),
+      today: { date, windows: windows(windowsOn(hours, dow, date)) },
     };
   }
 
@@ -176,7 +216,13 @@ export class TableOrderService {
       productId: item.id,
       name: item.name,
       description: item.description,
-      category: item.category ? { id: item.category.id, name: item.category.name } : null,
+      category: item.category
+        ? {
+            id: item.category.id,
+            name: item.category.name,
+            displayOrder: item.category.displayOrder,
+          }
+        : null,
       imageUrl: item.primaryMedia?.url?.startsWith('https://') ? item.primaryMedia.url : null,
       price: item.price,
       allergens: allergens.get(item.id) ?? [],

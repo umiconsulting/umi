@@ -79,6 +79,10 @@ La API anterior puede omitir fotos y categorías; la interfaz conserva el respal
 
 ## Funcionalidad y límites
 
+- El perfil público muestra logo, dirección, mapa y horarios de la sucursal cuando están registrados.
+- Los horarios incluyen la excepción del día; no se infiere disponibilidad para pedidos a partir del horario.
+- Las categorías conservan el orden comercial del catálogo. Las presentaciones muestran sus precios estimados.
+
 - Productos, categorías, fotografías HTTPS, precios y opciones provienen de la API.
 - La búsqueda ofrece un botón para borrar consultas sin resultados y anuncia el conteo de productos.
 - Sin foto real se usa un fondo ilustrativo difuminado y un icono según categoría o nombre. Los productos sin tipo reconocido usan una imagen genérica desenfocada.

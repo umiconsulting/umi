@@ -1,5 +1,13 @@
 # Bitácora de Umi Menu
 
+## 2026-11-29 — Consulta del restaurante y presentaciones
+
+- Logo, dirección, mapa y horarios efectivos de la sucursal desde la API.
+- Categorías en el orden comercial del catálogo.
+- Precio mínimo de presentación en la tarjeta y precios por presentación al reverso.
+- Acceso a foto ampliada desde el reverso, sin cambiar el tamaño de la tarjeta.
+- Compatibilidad con respuestas anteriores que omiten el perfil público.
+
 ## 2026-11-24 — Identificación de mesa
 
 - Icono y nombre de mesa centrados como un conjunto en la tarjeta.

@@ -257,9 +257,45 @@ function renderReceipt() {
     `<div class="dialog-top"><h2 id="status-dialog-title">Pedido recibido</h2><button class="icon-btn" data-close aria-label="Cerrar pedido recibido">${icon('x')}</button></div><div class="modal-body"><p class="order-number">${escapeHTML(receipt.reference)}</p><p>${escapeHTML(menu.merchantName)} · ${escapeHTML(menu.locationName)} · ${escapeHTML(menu.tableLabel)}</p><p>${receipt.unitCount} ${receipt.unitCount === 1 ? 'unidad' : 'unidades'} · ${escapeHTML(money(receipt.total.minorUnits, receipt.total.currency))}</p><p>El restaurante confirmó la recepción de este pedido. El pago se realiza con el personal del restaurante.</p><p class="small muted">Para conocer el avance, pedir la cuenta o hacer un cambio, consulta al personal.</p></div>`,
   );
 }
+function restaurantInfoMarkup() {
+  const profile = menu?.profile;
+  const name = escapeHTML(menu?.merchantName ?? 'Menú digital');
+  const location = escapeHTML(menu?.locationName ?? 'Consulta el enlace del restaurante.');
+  let content = `<div class="info-item">${icon('pin')}<div><strong>${name}</strong><p>${location}</p></div></div>`;
+  if (profile?.address)
+    content += `<address class="restaurant-address">${escapeHTML(profile.address)}</address>`;
+  const pin =
+    profile?.latitude != null && profile?.longitude != null
+      ? `${profile.latitude},${profile.longitude}`
+      : profile?.address;
+  if (pin)
+    content += `<a class="secondary restaurant-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pin)}" target="_blank" rel="noopener noreferrer">${icon('pin')} Cómo llegar</a>`;
+  const hours = (windows) =>
+    windows === null
+      ? 'Horario no registrado'
+      : !windows.length
+        ? 'Cerrado'
+        : windows
+            .map((w) => `${w.open}–${w.close}${w.close < w.open ? ' (día siguiente)' : ''}`)
+            .join(' · ');
+  if (profile?.weeklyHours?.some((day) => day.windows !== null)) {
+    const days = {
+      mon: 'Lunes',
+      tue: 'Martes',
+      wed: 'Miércoles',
+      thu: 'Jueves',
+      fri: 'Viernes',
+      sat: 'Sábado',
+      sun: 'Domingo',
+    };
+    content += `<section class="restaurant-hours"><h3>Horarios</h3><p class="small">Hoy: ${escapeHTML(hours(profile.today.windows))}</p><dl>${profile.weeklyHours.map((day) => `<div><dt>${days[day.day]}</dt><dd>${escapeHTML(hours(day.windows))}</dd></div>`).join('')}</dl><p class="small muted">Hora local del restaurante · ${escapeHTML(profile.timezone)}</p></section>`;
+  }
+  return content;
+}
 function renderInfo() {
   $('#info-dialog .modal-body').innerHTML =
-    `<div class="info-item">${icon('pin')}<div><strong>${escapeHTML(menu?.merchantName ?? 'Menú digital')}</strong><p>${escapeHTML(menu?.locationName ?? 'Consulta el enlace del restaurante.')}</p></div></div><div class="info-item">${icon('card')}<div><strong>${context?.kind === 'table' ? 'Paga en caja' : 'Consulta del menú'}</strong><p>${context?.kind === 'table' ? 'El restaurante calcula el importe final de tu pedido.' : 'Escanea el QR de tu mesa para hacer un pedido.'}</p></div></div>`;
+    restaurantInfoMarkup() +
+    `<div class="info-item">${icon('card')}<div><strong>${context?.kind === 'table' ? 'Pago con el personal' : 'Consulta del menú'}</strong><p>${context?.kind === 'table' ? 'El restaurante calcula el importe final de tu pedido.' : 'Escanea el QR de tu mesa para hacer un pedido.'}</p></div></div>`;
   $('#info-title').textContent = menu
     ? `Información de ${menu.merchantName}`
     : 'Información del menú';

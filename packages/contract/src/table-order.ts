@@ -52,6 +52,53 @@ export const TableOrderOptionGroup = z
   })
   .strict();
 
+/** Public business details only; omit private channel and operator contact data. */
+export const PublicMenuProfile = z
+  .object({
+    logoUrl: z.string().url().startsWith('https://').nullable(),
+    address: z.string().max(2000).nullable(),
+    latitude: z.number().min(-90).max(90).nullable(),
+    longitude: z.number().min(-180).max(180).nullable(),
+    timezone: z.string().min(1).max(100),
+    weeklyHours: z
+      .array(
+        z
+          .object({
+            day: z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']),
+            windows: z
+              .array(
+                z
+                  .object({
+                    open: z.string().regex(/^\d{2}:\d{2}$/),
+                    close: z.string().regex(/^\d{2}:\d{2}$/),
+                  })
+                  .strict(),
+              )
+              .max(20)
+              .nullable(),
+          })
+          .strict(),
+      )
+      .max(7),
+    today: z
+      .object({
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        windows: z
+          .array(
+            z
+              .object({
+                open: z.string().regex(/^\d{2}:\d{2}$/),
+                close: z.string().regex(/^\d{2}:\d{2}$/),
+              })
+              .strict(),
+          )
+          .max(20)
+          .nullable(),
+      })
+      .strict(),
+  })
+  .strict();
+
 export const TableOrderMenuItem = z
   .object({
     productId: Uuid,
@@ -59,7 +106,11 @@ export const TableOrderMenuItem = z
     description: z.string().max(2000).nullable(),
     /** Optional public display fields. Older API deployments may omit these. */
     category: z
-      .object({ id: Uuid, name: z.string().min(1).max(240) })
+      .object({
+        id: Uuid,
+        name: z.string().min(1).max(240),
+        displayOrder: z.number().int().optional(),
+      })
       .strict()
       .nullable()
       .optional(),
@@ -95,6 +146,7 @@ export const TableOrderMenuItem = z
 export const TableOrderMenu = z
   .object({
     merchantName: z.string().min(1).max(240),
+    profile: PublicMenuProfile.optional(),
     locationName: z.string().min(1).max(240),
     /** The floor plan's label for this table, as the guest reads it on the table. */
     tableLabel: z.string().min(1).max(120),
@@ -112,6 +164,7 @@ export const PublicMenuResponse = z
   .object({
     merchantHandle: z.string().min(2).max(63),
     merchantName: z.string().min(1).max(240),
+    profile: PublicMenuProfile.optional(),
     currency: Currency,
     paymentAtCounter: z.literal(true),
     locations: z.array(z.object({ id: Uuid, name: z.string().min(1).max(240) }).strict()).max(500),

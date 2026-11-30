@@ -68,6 +68,28 @@ export class TableOrderRepository {
     return rows[0] ?? null;
   }
 
+  async publicProfile(merchantId: string, locationId: string | null) {
+    const { rows } = await this.pg.tquery<{
+      logoUrl: string | null;
+      address: string | null;
+      latitude: number | null;
+      longitude: number | null;
+      timezone: string;
+      hours: unknown;
+    }>(
+      merchantId,
+      `SELECT m.logo_url AS "logoUrl", l.address,
+      l.lat::float8 AS latitude, l.lng::float8 AS longitude,
+      coalesce(l.timezone,m.timezone) AS timezone,
+      coalesce(l.open_hours,m.open_hours) AS hours
+      FROM merchant.merchant m LEFT JOIN merchant.location l
+        ON l.merchant_id=m.id AND l.id=$2::uuid AND l.status='active'
+      WHERE m.id=$1::uuid AND m.status='active'`,
+      [merchantId, locationId],
+    );
+    return rows[0] ?? null;
+  }
+
   async publicLocations(merchantId: string) {
     const { rows } = await this.pg.tquery<{ id: string; name: string }>(
       merchantId,

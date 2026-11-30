@@ -1188,3 +1188,78 @@ body {
   justify-content: center;
   align-items: center;
 }
+
+/* Public business identity and presentation prices. */
+.restaurant-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex: 0 0 44px;
+}
+.brand {
+  gap: 12px;
+}
+.restaurant-address {
+  font-style: normal;
+  margin: 16px 0;
+  line-height: 1.6;
+}
+.restaurant-map {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  min-height: 44px;
+}
+.restaurant-hours {
+  margin: 24px 0;
+}
+.restaurant-hours h3 {
+  margin-bottom: 12px;
+}
+.restaurant-hours dl {
+  margin: 16px 0;
+}
+.restaurant-hours dl > div,
+.presentation-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.restaurant-hours dt,
+.restaurant-hours dd {
+  margin: 0;
+  padding: 6px 0;
+}
+.restaurant-hours dd {
+  text-align: right;
+}
+.presentation-summary {
+  margin: 10px 0;
+  font-size: 13px;
+}
+.presentation-summary dt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.presentation-summary dd {
+  margin: 0;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.card-detail-photo {
+  position: relative;
+}
+.card-photo-zoom {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  background: var(--white);
+}
+.product-card-footer .menu-product-price {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

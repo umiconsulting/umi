@@ -187,6 +187,19 @@ function renderContext() {
     `<div class="row"><span class="context-icon">${icon('table')}</span><div><div class="context-title">${escapeHTML(label)}</div></div></div><p class="small muted">${escapeHTML(description)}</p>`;
   $('#mobile-context').textContent = label;
   $('.brand-name').textContent = menu?.merchantName ?? 'umi';
+  const brand = $('.brand');
+  brand.querySelector('.restaurant-logo')?.remove();
+  if (menu?.profile?.logoUrl) {
+    const image = document.createElement('img');
+    image.className = 'restaurant-logo';
+    image.src = menu.profile.logoUrl;
+    image.alt = '';
+    image.width = 48;
+    image.height = 48;
+    image.referrerPolicy = 'no-referrer';
+    image.onerror = () => image.remove();
+    brand.prepend(image);
+  }
   document.title = menu ? `${menu.merchantName} · Menú con Umi` : 'Menú con Umi';
   $('#navigation-table').textContent = label;
   $('#navigation-table').hidden = false;
@@ -210,7 +223,12 @@ function categories() {
   for (const item of items()) {
     const group = productCategory(item, published);
     const existing = groups.get(group.id);
-    groups.set(group.id, { id: group.id, name: group.name, count: (existing?.count ?? 0) + 1 });
+    groups.set(group.id, {
+      id: group.id,
+      name: group.name,
+      displayOrder: group.displayOrder ?? 0,
+      count: (existing?.count ?? 0) + 1,
+    });
   }
   const ordered = published
     ? [...groups.values()].sort((a, b) =>
@@ -218,7 +236,7 @@ function categories() {
           ? 1
           : b.id === 'uncategorized'
             ? -1
-            : a.name.localeCompare(b.name, 'es'),
+            : a.displayOrder - b.displayOrder || a.name.localeCompare(b.name, 'es'),
       )
     : menuTypeGroups.filter((group) => groups.has(group.id)).map((group) => groups.get(group.id));
   return [{ id: 'all', name: 'Todo el menú', count: items().length }, ...ordered];
@@ -297,6 +315,26 @@ function canAddProduct(item) {
 function productAddButton(item) {
   return `<button class="product-add icon-btn" type="button" data-add-product="${item.productId}" aria-label="Agregar ${escapeHTML(item.name)} al carrito" aria-haspopup="dialog" ${loading || !menu ? 'disabled' : ''}>${icon('plus')}</button>`;
 }
+function productPriceLabel(item) {
+  const choices = item.variants?.filter((variant) => variant.availability === 'enabled') ?? [];
+  if (!item.hasVariants || !choices.length) return money(item.price.minorUnits);
+  const prices = choices.map((variant) => item.price.minorUnits + variant.priceDelta.minorUnits);
+  const minimum = Math.min(...prices);
+  return `${new Set(prices).size > 1 ? 'Desde ' : ''}${money(minimum)}`;
+}
+function presentationSummary(item) {
+  const choices = item.variants?.filter((variant) => variant.availability === 'enabled') ?? [];
+  if (!item.hasVariants || !choices.length) return '';
+  return `<dl class="presentation-summary">${choices
+    .slice(0, 3)
+    .map(
+      (variant) =>
+        `<div><dt>${escapeHTML(variant.name)}</dt><dd>${escapeHTML(money(item.price.minorUnits + variant.priceDelta.minorUnits))}</dd></div>`,
+    )
+    .join(
+      '',
+    )}</dl>${choices.length > 3 ? `<p class="small muted">${choices.length} presentaciones en +</p>` : ''}`;
+}
 function productDetailsMarkup(item) {
   const name = escapeHTML(item.name);
   const groups = item.optionGroups
@@ -310,12 +348,12 @@ function productDetailsMarkup(item) {
   const allergy = item.allergens.length
     ? 'Alérgenos registrados. Revísalos en +.'
     : '¿Alergias? Consulta al personal.';
-  return `<div class="card-detail-photo">${productPhoto(item)}${photo(item) ? '' : '<span class="card-photo-caption">Imagen ilustrativa</span>'}</div><header class="card-detail-header"><div class="card-detail-identity"><span class="card-detail-label">${escapeHTML(item.category?.name ?? 'Detalles')}</span><h3>${name}</h3><p class="card-detail-price">${escapeHTML(money(item.price.minorUnits))}${item.hasVariants ? '<span>Precio base</span>' : ''}</p></div></header><div class="product-card-details" role="region" aria-label="Resumen de ${name}"><div class="product-card-summary">${item.description?.trim() ? `<section class="card-detail-section"><p class="card-description-preview">${escapeHTML(item.description)}</p></section>` : ''}${item.hasVariants ? `<p class="card-variant-count">${variantCount ? `${variantCount} ${variantCount === 1 ? 'presentación' : 'presentaciones'}` : 'Elige una presentación'}</p>` : ''}${groups ? `<section class="card-detail-section"><h4>Opciones</h4>${groups}</section>` : ''}</div><div class="card-allergen-note">${icon('info')}<p>${allergy}</p></div></div><div class="product-card-footer">${productAddButton(item)}</div>`;
+  return `<div class="card-detail-photo">${productPhoto(item)}${photo(item) ? `<button type="button" class="icon-btn card-photo-zoom" data-photo-product="${item.productId}" aria-label="Ampliar foto de ${name}">${icon('search')}</button>` : '<span class="card-photo-caption">Imagen ilustrativa</span>'}</div><header class="card-detail-header"><div class="card-detail-identity"><span class="card-detail-label">${escapeHTML(item.category?.name ?? 'Detalles')}</span><h3>${name}</h3><p class="card-detail-price">${escapeHTML(money(item.price.minorUnits))}${item.hasVariants ? '<span>Precio base</span>' : ''}</p></div></header><div class="product-card-details" role="region" aria-label="Resumen de ${name}"><div class="product-card-summary">${item.description?.trim() ? `<section class="card-detail-section"><p class="card-description-preview">${escapeHTML(item.description)}</p></section>` : ''}${presentationSummary(item)}${item.hasVariants && !item.variants?.length ? `<p class="card-variant-count">${variantCount ? `${variantCount} ${variantCount === 1 ? 'presentación' : 'presentaciones'}` : 'Elige una presentación'}</p>` : ''}${groups ? `<section class="card-detail-section"><h4>Opciones</h4>${groups}</section>` : ''}</div><div class="card-allergen-note">${icon('info')}<p>${allergy}</p></div></div><div class="product-card-footer">${productAddButton(item)}</div>`;
 }
 function productCard(item, index) {
   const name = escapeHTML(item.name);
   const availability = availabilityLabel(item);
-  return `<article class="menu-product product-card" data-product="${item.productId}" aria-label="${name}"><div class="product-card-inner"><div class="product-card-front"><button class="product-card-open" type="button" data-flip-product aria-expanded="false" aria-controls="details-${item.productId}" aria-label="Ver detalles de ${name}">${productPhoto(item, false, index < 2)}<span class="menu-product-name">${name}</span>${availability ? `<span class="small muted card-availability">${escapeHTML(availability)}</span>` : ''}</button><div class="product-card-footer"><span class="menu-product-price">${escapeHTML(money(item.price.minorUnits))}</span>${productAddButton(item)}</div></div><div class="product-card-back" id="details-${item.productId}" aria-hidden="true" role="group" tabindex="0" aria-label="Detalles de ${name}. Pulsa Enter o Escape para volver." inert>${productDetailsMarkup(item)}</div></div></article>`;
+  return `<article class="menu-product product-card" data-product="${item.productId}" aria-label="${name}"><div class="product-card-inner"><div class="product-card-front"><button class="product-card-open" type="button" data-flip-product aria-expanded="false" aria-controls="details-${item.productId}" aria-label="Ver detalles de ${name}">${productPhoto(item, false, index < 2)}<span class="menu-product-name">${name}</span>${availability ? `<span class="small muted card-availability">${escapeHTML(availability)}</span>` : ''}</button><div class="product-card-footer"><span class="menu-product-price">${escapeHTML(productPriceLabel(item))}</span>${productAddButton(item)}</div></div><div class="product-card-back" id="details-${item.productId}" aria-hidden="true" role="group" tabindex="0" aria-label="Detalles de ${name}. Pulsa Enter o Escape para volver." inert>${productDetailsMarkup(item)}</div></div></article>`;
 }
 function flipProductCard(card, flipped) {
   card.classList.toggle('is-flipped', flipped);
@@ -372,6 +410,11 @@ function renderProducts() {
         if (!event.target.closest('button,input,textarea,select,a,label'))
           flipProductCard(card, false);
       };
+      card
+        .querySelector('[data-photo-product]')
+        ?.addEventListener('click', () =>
+          showProductPhoto(items().find((item) => item.productId === card.dataset.product)),
+        );
       card.querySelectorAll('[data-add-product]').forEach((button) => {
         button.onclick = () => addProductFromCard(button.dataset.addProduct);
       });

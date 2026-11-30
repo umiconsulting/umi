@@ -1,6 +1,6 @@
 {
   "apiMajorVersion": 1,
-  "contentHash": "04fdd46ccdc00db47687057b2213db14b05fb6c088a40f966caee3050eb87afa",
+  "contentHash": "ec2acc73e6350f23a848bb9c98f5e3f277b8b7b3fb7cd06ed1e6eb1a58506d9e",
   "contractVersion": "2.58.0",
   "definitions": {
     "AcknowledgeDeviceCredentialRequest": {
@@ -78428,6 +78428,9 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "displayOrder": {
+                        "type": "integer"
+                      },
                       "id": {
                         "format": "uuid",
                         "type": "string"
@@ -78723,6 +78726,171 @@
         "paymentAtCounter": {
           "const": true,
           "type": "boolean"
+        },
+        "profile": {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "latitude": {
+              "anyOf": [
+                {
+                  "maximum": 90,
+                  "minimum": -90,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "logoUrl": {
+              "anyOf": [
+                {
+                  "format": "uri",
+                  "pattern": "^https\\:\\/\\/",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "longitude": {
+              "anyOf": [
+                {
+                  "maximum": 180,
+                  "minimum": -180,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timezone": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "today": {
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                "windows": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "close": {
+                            "pattern": "^\\d{2}:\\d{2}$",
+                            "type": "string"
+                          },
+                          "open": {
+                            "pattern": "^\\d{2}:\\d{2}$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "open",
+                          "close"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 20,
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "date",
+                "windows"
+              ],
+              "type": "object"
+            },
+            "weeklyHours": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "day": {
+                    "enum": [
+                      "mon",
+                      "tue",
+                      "wed",
+                      "thu",
+                      "fri",
+                      "sat",
+                      "sun"
+                    ],
+                    "type": "string"
+                  },
+                  "windows": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "close": {
+                              "pattern": "^\\d{2}:\\d{2}$",
+                              "type": "string"
+                            },
+                            "open": {
+                              "pattern": "^\\d{2}:\\d{2}$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 20,
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "day",
+                  "windows"
+                ],
+                "type": "object"
+              },
+              "maxItems": 7,
+              "type": "array"
+            }
+          },
+          "required": [
+            "logoUrl",
+            "address",
+            "latitude",
+            "longitude",
+            "timezone",
+            "weeklyHours",
+            "today"
+          ],
+          "type": "object"
         }
       },
       "required": [
@@ -105510,6 +105678,9 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "displayOrder": {
+                        "type": "integer"
+                      },
                       "id": {
                         "format": "uuid",
                         "type": "string"
@@ -105760,6 +105931,171 @@
           "const": true,
           "type": "boolean"
         },
+        "profile": {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "latitude": {
+              "anyOf": [
+                {
+                  "maximum": 90,
+                  "minimum": -90,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "logoUrl": {
+              "anyOf": [
+                {
+                  "format": "uri",
+                  "pattern": "^https\\:\\/\\/",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "longitude": {
+              "anyOf": [
+                {
+                  "maximum": 180,
+                  "minimum": -180,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timezone": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "today": {
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                "windows": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "close": {
+                            "pattern": "^\\d{2}:\\d{2}$",
+                            "type": "string"
+                          },
+                          "open": {
+                            "pattern": "^\\d{2}:\\d{2}$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "open",
+                          "close"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 20,
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "date",
+                "windows"
+              ],
+              "type": "object"
+            },
+            "weeklyHours": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "day": {
+                    "enum": [
+                      "mon",
+                      "tue",
+                      "wed",
+                      "thu",
+                      "fri",
+                      "sat",
+                      "sun"
+                    ],
+                    "type": "string"
+                  },
+                  "windows": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "close": {
+                              "pattern": "^\\d{2}:\\d{2}$",
+                              "type": "string"
+                            },
+                            "open": {
+                              "pattern": "^\\d{2}:\\d{2}$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 20,
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "day",
+                  "windows"
+                ],
+                "type": "object"
+              },
+              "maxItems": 7,
+              "type": "array"
+            }
+          },
+          "required": [
+            "logoUrl",
+            "address",
+            "latitude",
+            "longitude",
+            "timezone",
+            "weeklyHours",
+            "today"
+          ],
+          "type": "object"
+        },
         "tableLabel": {
           "maxLength": 120,
           "minLength": 1,
@@ -105817,6 +106153,9 @@
             {
               "additionalProperties": false,
               "properties": {
+                "displayOrder": {
+                  "type": "integer"
+                },
                 "id": {
                   "format": "uuid",
                   "type": "string"
