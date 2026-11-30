@@ -35,16 +35,16 @@ Captura: `fauna-inicio-mobile.png`.
 
 ## Comparación
 
-| Área | Fauna, navegador público | Umi, código y revisión local |
-| --- | --- | --- |
-| Identidad | Logo y lenguaje visual propio | Nombre del negocio; paleta Umi |
-| Contenido | Fotos reales parciales y descripciones | Soporta fotos y descripción; staging devuelve respaldo ilustrativo |
-| Categorías | Orden comercial y salto a secciones | Filtros persistentes; orden alfabético publicado |
-| Presentaciones | Precios por tamaño visibles en pizzas | Modal de variantes; falta exponer precio antes de abrir |
-| Información del lugar | Dirección, horarios, contacto | Nombre y sucursal; perfil público pendiente |
-| Especialización | Carta de cervezas con atributos y filtros | Un catálogo genérico |
-| Búsqueda | No observada en la carta pública | Nombre y descripción, sin diferencias de acentos |
-| Pedido | Flujo de mesa NO VERIFICADO | Carrito, selección, revisión, reintento e integración API/POS/KDS |
+| Área                  | Fauna, navegador público                  | Umi, código y revisión local                                       |
+| --------------------- | ----------------------------------------- | ------------------------------------------------------------------ |
+| Identidad             | Logo y lenguaje visual propio             | Nombre del negocio; paleta Umi                                     |
+| Contenido             | Fotos reales parciales y descripciones    | Soporta fotos y descripción; staging devuelve respaldo ilustrativo |
+| Categorías            | Orden comercial y salto a secciones       | Filtros persistentes; orden alfabético publicado                   |
+| Presentaciones        | Precios por tamaño visibles en pizzas     | Modal de variantes; falta exponer precio antes de abrir            |
+| Información del lugar | Dirección, horarios, contacto             | Nombre y sucursal; perfil público pendiente                        |
+| Especialización       | Carta de cervezas con atributos y filtros | Un catálogo genérico                                               |
+| Búsqueda              | No observada en la carta pública          | Nombre y descripción, sin diferencias de acentos                   |
+| Pedido                | Flujo de mesa NO VERIFICADO               | Carrito, selección, revisión, reintento e integración API/POS/KDS  |
 
 **Hecho observado.** Umi local mostró 64 productos de ONCA. Los productos con variantes aún muestran opciones no disponibles contra la revisión desplegada. Esta comparación no certifica un backend nuevo desplegado.
 Capturas: `umi-menu-mobile.png`, `umi-menu-desktop.png`.
@@ -66,14 +66,14 @@ Fuentes Umi: `apps/umi-menu/src/base.js:195`, `apps/umi-menu/src/app.js:163`, `a
 
 ## Rutas y fallos
 
-| Ruta/herramienta | Resultado |
-| --- | --- |
-| Lectura web, `/` y `/menu` | Error interno de acceso |
-| curl, `/` | HTTP 200 |
-| Chromium, `/`, `/menu`, `/cervezas`, `/contacto`, `/eventos` | Acceso correcto |
-| CDP 9222 | Fallo de conexión por service worker anterior; no se cerraron páginas del usuario |
-| Chromium, espera networkidle en portada | Timeout; DOM y capturas funcionaron con domcontentloaded |
-| Idioma en móvil | Control no visible; comprobado después en escritorio |
+| Ruta/herramienta                                             | Resultado                                                                         |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Lectura web, `/` y `/menu`                                   | Error interno de acceso                                                           |
+| curl, `/`                                                    | HTTP 200                                                                          |
+| Chromium, `/`, `/menu`, `/cervezas`, `/contacto`, `/eventos` | Acceso correcto                                                                   |
+| CDP 9222                                                     | Fallo de conexión por service worker anterior; no se cerraron páginas del usuario |
+| Chromium, espera networkidle en portada                      | Timeout; DOM y capturas funcionaron con domcontentloaded                          |
+| Idioma en móvil                                              | Control no visible; comprobado después en escritorio                              |
 
 La skill `product-feature-review` referida por AGENTS no existe en las ubicaciones examinadas. Se aplicaron las instrucciones presentes de investigación y del módulo.
 No se buscaron reseñas ni otros competidores: la petición es una comparación directa de dos menús.

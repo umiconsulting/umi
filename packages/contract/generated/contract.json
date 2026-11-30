@@ -1,6 +1,6 @@
 {
   "apiMajorVersion": 1,
-  "contentHash": "3212233f66867a3c86ca9f0e9f377cfcda1f76cdc0eabb869cfa23a5e89796ba",
+  "contentHash": "8ca0b5f2f6c1b3a7a0ad2b69e270d259034a966a29d551f61506037f3ce197bf",
   "contractVersion": "2.58.0",
   "definitions": {
     "AcknowledgeDeviceCredentialRequest": {
@@ -844,6 +844,15 @@
             "TABLE_NOT_IN_PLAN",
             "TABLE_ALREADY_OCCUPIED",
             "TABLE_NOT_OCCUPIED",
+            "PICKUP_ALREADY_REVIEWED",
+            "PICKUP_CONTACT_LIMIT",
+            "PICKUP_CONTACT_REQUIRED",
+            "PICKUP_EXPIRED",
+            "PICKUP_LIMIT",
+            "PICKUP_PRICE_CHANGED",
+            "PICKUP_REFERENCE_CONFLICT",
+            "PICKUP_REVIEW_REQUIRED",
+            "PICKUP_UNAVAILABLE",
             "TABLE_NOT_GROUPED",
             "TABLE_CAPACITY_EXCEEDED",
             "FLOOR_PLAN_NOT_PUBLISHED",
@@ -1093,6 +1102,15 @@
                 "TABLE_NOT_IN_PLAN",
                 "TABLE_ALREADY_OCCUPIED",
                 "TABLE_NOT_OCCUPIED",
+                "PICKUP_ALREADY_REVIEWED",
+                "PICKUP_CONTACT_LIMIT",
+                "PICKUP_CONTACT_REQUIRED",
+                "PICKUP_EXPIRED",
+                "PICKUP_LIMIT",
+                "PICKUP_PRICE_CHANGED",
+                "PICKUP_REFERENCE_CONFLICT",
+                "PICKUP_REVIEW_REQUIRED",
+                "PICKUP_UNAVAILABLE",
                 "TABLE_NOT_GROUPED",
                 "TABLE_CAPACITY_EXCEEDED",
                 "FLOOR_PLAN_NOT_PUBLISHED",
@@ -112837,6 +112855,42 @@
       "public": true,
       "retryable": false
     },
+    "PICKUP_ALREADY_REVIEWED": {
+      "public": true,
+      "retryable": false
+    },
+    "PICKUP_CONTACT_LIMIT": {
+      "public": true,
+      "retryable": false
+    },
+    "PICKUP_CONTACT_REQUIRED": {
+      "public": true,
+      "retryable": false
+    },
+    "PICKUP_EXPIRED": {
+      "public": true,
+      "retryable": false
+    },
+    "PICKUP_LIMIT": {
+      "public": true,
+      "retryable": false
+    },
+    "PICKUP_PRICE_CHANGED": {
+      "public": true,
+      "retryable": false
+    },
+    "PICKUP_REFERENCE_CONFLICT": {
+      "public": true,
+      "retryable": false
+    },
+    "PICKUP_REVIEW_REQUIRED": {
+      "public": true,
+      "retryable": false
+    },
+    "PICKUP_UNAVAILABLE": {
+      "public": true,
+      "retryable": false
+    },
     "PIN_LOCKED": {
       "public": true,
       "retryable": false
@@ -115146,6 +115200,11 @@
       "approval": false,
       "auth": "session",
       "errors": [
+        "PICKUP_ALREADY_REVIEWED",
+        "PICKUP_CONTACT_REQUIRED",
+        "PICKUP_EXPIRED",
+        "PICKUP_UNAVAILABLE",
+        "PICKUP_PRICE_CHANGED",
         "RESOURCE_NOT_FOUND",
         "VALIDATION_FAILED",
         "FORBIDDEN"
@@ -115280,6 +115339,10 @@
       "approval": false,
       "auth": "public",
       "errors": [
+        "PICKUP_UNAVAILABLE",
+        "PICKUP_LIMIT",
+        "PICKUP_CONTACT_LIMIT",
+        "PICKUP_REFERENCE_CONFLICT",
         "RESOURCE_NOT_FOUND",
         "VALIDATION_FAILED",
         "RATE_LIMITED"
