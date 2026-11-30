@@ -1,5 +1,15 @@
 # Bitácora de Umi Menu
 
+## 2026-11-29 — Operación y rendimiento
+
+- Recogida con pago al recoger, límites de envío, vencimiento y aceptación desde Pedidos.
+- Bloqueo de cocina y POS hasta la aceptación; confirmación de contacto y nueva validación del precio.
+- Seguimiento privado y desglose del pedido desde el recibo.
+- Solicitudes de ayuda y cuenta por mesa ocupada, con atención desde Pedidos.
+- Configuración de funciones, teléfono e Instagram públicos por sucursal.
+- Fuentes WOFF2 y fondos WebP, sin cambiar tipografía ni licencias.
+- Regresión de consulta sin QR cubierta dentro de la única prueba del menú.
+
 ## 2026-11-29 — Consulta del restaurante y presentaciones
 
 - Logo, dirección, mapa y horarios efectivos de la sucursal desde la API.

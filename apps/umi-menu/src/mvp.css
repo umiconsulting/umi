@@ -606,13 +606,13 @@ textarea:focus-visible {
   pointer-events: none;
 }
 .placeholder-food::before {
-  background-image: url('/files/sandwich.jpg');
+  background-image: url('/files/sandwich.webp');
 }
 .placeholder-drink::before {
-  background-image: url('/files/coffee.jpg');
+  background-image: url('/files/coffee.webp');
 }
 .placeholder-dessert::before {
-  background-image: url('/files/cake.jpg');
+  background-image: url('/files/cake.webp');
 }
 .menu-photo-placeholder .icon {
   position: relative;
@@ -728,7 +728,7 @@ textarea:focus-visible {
   }
 }
 .placeholder-neutral::before {
-  background-image: url('/files/toast.jpg');
+  background-image: url('/files/toast.webp');
 }
 
 .cart-line {
@@ -1262,4 +1262,16 @@ body {
 .product-card-footer .menu-product-price {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.table-service-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.restaurant-contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

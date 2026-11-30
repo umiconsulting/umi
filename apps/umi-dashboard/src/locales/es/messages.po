@@ -12119,3 +12119,75 @@ msgstr "{0}: sin ventas en el periodo."
 #: src/screens/overview.jsx
 msgid "La comparación con el periodo anterior no está disponible."
 msgstr "La comparación con el periodo anterior no está disponible."
+
+#: src/screens/orders.jsx
+msgid "Solicitud para recoger"
+msgstr "Solicitud para recoger"
+
+#: src/screens/orders.jsx
+msgid "Todavía no se envía a cocina. El teléfono lo escribió el cliente; no está verificado."
+msgstr "Todavía no se envía a cocina. El teléfono lo escribió el cliente; no está verificado."
+
+#: src/screens/orders.jsx
+msgid "Contacté al cliente y confirmó el pedido y el pago al recoger."
+msgstr "Contacté al cliente y confirmó el pedido y el pago al recoger."
+
+#: src/screens/orders.jsx
+msgid "Aceptar y enviar a cocina"
+msgstr "Aceptar y enviar a cocina"
+
+#: src/screens/orders.jsx
+msgid "Rechazar solicitud"
+msgstr "Rechazar solicitud"
+
+#: src/screens/orders.jsx
+msgid "La solicitud venció. Recházala; el cliente debe enviar otra."
+msgstr "La solicitud venció. Recházala; el cliente debe enviar otra."
+
+#: src/screens/settings.jsx
+msgid "Pedidos para recoger desde el menú"
+msgstr "Pedidos para recoger desde el menú"
+
+#: src/screens/settings.jsx
+msgid "Pago al recoger. El personal confirma el contacto y acepta cada solicitud en Pedidos antes de enviarla a cocina."
+msgstr "Pago al recoger. El personal confirma el contacto y acepta cada solicitud en Pedidos antes de enviarla a cocina."
+
+#: src/screens/orders.jsx
+msgid "No pudimos cargar las solicitudes de mesa. Actualiza para reintentar."
+msgstr "No pudimos cargar las solicitudes de mesa. Actualiza para reintentar."
+
+#: src/screens/orders.jsx
+msgid "Solicitudes de mesa"
+msgstr "Solicitudes de mesa"
+
+#: src/screens/orders.jsx
+msgid "Pide la cuenta"
+msgstr "Pide la cuenta"
+
+#: src/screens/orders.jsx
+msgid "Solicita ayuda"
+msgstr "Solicita ayuda"
+
+#: src/screens/orders.jsx
+msgid "Marcar como atendida"
+msgstr "Marcar como atendida"
+
+#: src/screens/settings.jsx
+msgid "Solicitudes de ayuda y cuenta desde la mesa"
+msgstr "Solicitudes de ayuda y cuenta desde la mesa"
+
+#: src/screens/settings.jsx
+msgid "El personal debe atender estas solicitudes desde Pedidos."
+msgstr "El personal debe atender estas solicitudes desde Pedidos."
+
+#: src/screens/settings.jsx
+msgid "Teléfono público del restaurante"
+msgstr "Teléfono público del restaurante"
+
+#: src/screens/settings.jsx
+msgid "Este número será visible en el menú digital."
+msgstr "Este número será visible en el menú digital."
+
+#: src/screens/settings.jsx
+msgid "Instagram público del restaurante"
+msgstr "Instagram público del restaurante"

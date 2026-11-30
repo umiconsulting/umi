@@ -55,6 +55,12 @@ export const TableOrderOptionGroup = z
 /** Public business details only; omit private channel and operator contact data. */
 export const PublicMenuProfile = z
   .object({
+    phone: z
+      .string()
+      .regex(/^\+[1-9][0-9]{6,14}$/)
+      .nullable()
+      .optional(),
+    instagramUrl: z.string().url().startsWith('https://www.instagram.com/').nullable().optional(),
     logoUrl: z.string().url().startsWith('https://').nullable(),
     address: z.string().max(2000).nullable(),
     latitude: z.number().min(-90).max(90).nullable(),
@@ -150,6 +156,7 @@ export const TableOrderMenu = z
     locationName: z.string().min(1).max(240),
     /** The floor plan's label for this table, as the guest reads it on the table. */
     tableLabel: z.string().min(1).max(120),
+    serviceRequestsSupported: z.boolean().optional(),
     currency: Currency,
     /** The order is placed here and paid at the counter. Stated by the server, so no
      * client has to invent the sentence and none can leave it out. */
@@ -158,11 +165,22 @@ export const TableOrderMenu = z
   })
   .strict();
 
+export const PublicPickupPolicy = z
+  .object({
+    enabled: z.boolean(),
+    availableNow: z.boolean(),
+    paymentOnCollection: z.literal(true),
+    requiresStaffAcceptance: z.literal(true),
+    maxUnits: z.number().int().positive(),
+  })
+  .strict();
+
 export const PublicMenuQuery = z.object({ locationId: Uuid.optional() }).strict();
 
 export const PublicMenuResponse = z
   .object({
     merchantHandle: z.string().min(2).max(63),
+    pickup: PublicPickupPolicy.optional(),
     merchantName: z.string().min(1).max(240),
     profile: PublicMenuProfile.optional(),
     currency: Currency,
@@ -256,6 +274,45 @@ export const TableOrderPlaced = z
      * must not read either value as "this request was the first".
      */
     created: z.boolean(),
+    trackingSupported: z.boolean().optional(),
+    requiresStaffAcceptance: z.boolean().optional(),
+    reviewExpiresAt: Timestamp.optional(),
+  })
+  .strict();
+
+export const PlacePickupOrderRequest = PlaceTableOrderRequest.extend({
+  locationId: Uuid,
+  guestName: z.string().trim().min(2).max(160),
+  guestPhone: PlaceTableOrderRequest.shape.guestPhone.removeDefault().unwrap(),
+}).strict();
+
+export const PublicOrderStatusRequest = z.object({ receiptKey: Uuid }).strict();
+export const PublicPickupOrderStatusRequest = PublicOrderStatusRequest.extend({
+  locationId: Uuid,
+}).strict();
+export const PublicOrderStatus = z
+  .object({
+    orderId: Uuid,
+    reference: z.string().min(1).max(160),
+    status: z.enum(['placed', 'preparing', 'ready', 'completed', 'canceled', 'expired']),
+    requiresStaffAcceptance: z.boolean(),
+    fulfillmentType: z.enum(['pickup', 'dine_in']),
+    total: CatalogMoney,
+    lines: z
+      .array(
+        z
+          .object({
+            name: z.string(),
+            variantName: z.string().nullable(),
+            quantity: z.number(),
+            total: CatalogMoney,
+            note: z.string().nullable(),
+            modifiers: z.array(z.string()),
+          })
+          .strict(),
+      )
+      .max(50),
+    updatedAt: Timestamp,
   })
   .strict();
 
@@ -321,7 +378,53 @@ export type TableOrderCredentialQuery = z.infer<typeof TableOrderCredentialQuery
 export type TableOrderCredential = z.infer<typeof TableOrderCredential>;
 export type TableOrderCredentialList = z.infer<typeof TableOrderCredentialList>;
 
+export const ReviewPickupOrderRequest = z
+  .object({
+    idempotencyKey: Uuid,
+    decision: z.enum(['accept', 'reject']),
+    contactConfirmed: z.boolean(),
+  })
+  .strict();
+export type ReviewPickupOrderRequest = z.infer<typeof ReviewPickupOrderRequest>;
+export const ReviewPickupOrderResult = z
+  .object({
+    orderId: Uuid,
+    status: z.enum(['placed', 'preparing', 'ready', 'completed', 'canceled']),
+  })
+  .strict();
+export const RequestTableService = z
+  .object({ idempotencyKey: Uuid, kind: z.enum(['help', 'bill']) })
+  .strict();
+export const TableServiceRequest = z
+  .object({
+    id: Uuid,
+    kind: z.enum(['help', 'bill']),
+    status: z.enum(['pending', 'resolved']),
+    createdAt: Timestamp,
+  })
+  .strict();
+export const TableServiceRequestList = z
+  .object({
+    requests: z
+      .array(TableServiceRequest.extend({ tableLabel: z.string(), locationId: Uuid }).strict())
+      .max(100),
+  })
+  .strict();
+export const ResolveTableService = z.object({ idempotencyKey: Uuid }).strict();
+
 export const tableOrderModels = {
+  RequestTableService,
+  TableServiceRequest,
+  TableServiceRequestList,
+  ResolveTableService,
+  PublicMenuProfile,
+  PublicPickupPolicy,
+  PlacePickupOrderRequest,
+  PublicOrderStatusRequest,
+  PublicPickupOrderStatusRequest,
+  PublicOrderStatus,
+  ReviewPickupOrderRequest,
+  ReviewPickupOrderResult,
   TableOrderModifier,
   TableOrderOptionGroup,
   TableOrderMenuItem,
@@ -338,3 +441,7 @@ export const tableOrderModels = {
   TableOrderCredential,
   TableOrderCredentialList,
 };
+
+export type PlacePickupOrderRequest = z.infer<typeof PlacePickupOrderRequest>;
+export type PublicOrderStatusRequest = z.infer<typeof PublicOrderStatusRequest>;
+export type PublicOrderStatus = z.infer<typeof PublicOrderStatus>;

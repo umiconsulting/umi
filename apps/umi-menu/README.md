@@ -47,7 +47,8 @@ Las rutas privadas conservan su lista de orígenes permitidos.
 
 El token determina negocio, sucursal y mesa. El navegador envía productos, cantidades, opciones y notas.
 La API calcula los precios y confirma el pedido. El carrito muestra un importe estimado.
-El recibo muestra el importe confirmado. No afirma aceptación de cocina ni seguimiento en tiempo real.
+El recibo muestra el importe confirmado. El seguimiento consulta estados reales con un comprobante privado.
+El QR compartido no permite consultar los pedidos de otros visitantes.
 
 La consulta pública reutiliza el catálogo existente. Una sucursal ajena o inactiva devuelve 404.
 Sin sucursal explícita, sólo se selecciona automáticamente cuando hay exactamente una activa.
@@ -98,8 +99,11 @@ La API anterior puede omitir fotos y categorías; la interfaz conserva el respal
 - Una API anterior sin variantes abre el modal y explica que faltan las presentaciones; no se inventan opciones ni precios.
 - Sin QR válido, el menú permite consultar productos y sucursales.
 - Las respuestas inválidas o los errores muestran una recuperación explícita; no hay catálogo de ejemplo como respaldo.
-- No hay recogida, programación, promociones, cocina simulada, solicitud de cuenta ni panel público de personal.
-- El pago se realiza en caja. No se incorpora registro obligatorio, reparto ni pago web.
+- La recogida se habilita por sucursal. Exige nombre y teléfono; el personal confirma el contacto y acepta desde Pedidos.
+- Una recogida pendiente no entra en cocina ni en el POS. El teléfono escrito por el visitante no está verificado.
+- Las solicitudes de ayuda y cuenta se habilitan por sucursal y aparecen en Pedidos. Solo funcionan para una mesa ocupada.
+- No hay programación, promociones ni cocina simulada. No se incorpora un panel público de personal.
+- El pago se realiza con el personal o al recoger. No se incorpora registro obligatorio, reparto ni pago web.
 
 El carrito y el último recibo usan `localStorage`, separado por un hash del contexto.
 No se guarda el token en la clave. El almacenamiento antiguo de la demo se ignora.
@@ -146,3 +150,24 @@ Las fotografías ilustrativas históricas permanecen como recursos; el catálogo
 El tema procede del prototipo aprobado `menu-v6.html`.
 La revisión editorial anterior usó Unslop de Damir Sokolovsky, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 La skill no se distribuye con el módulo.
+
+## Recogida y atención de mesa
+
+La migración `069_public_menu_orders.sql` añade las relaciones operativas y los campos públicos de contacto.
+Aplica la migración con `db/migrate.sh` antes de desplegar la API nueva. Despliega los clientes compatibles antes de habilitar funciones.
+La recogida y las solicitudes de mesa empiezan deshabilitadas. Se habilitan desde Ajustes → Sucursales.
+El teléfono y el Instagram públicos se registran expresamente; no se copian contactos de clientes, empleados o canales privados.
+
+La recogida admite hasta 20 unidades, una solicitud pendiente por teléfono y sucursal, y tres solicitudes por hora y contacto.
+El límite por IP es cinco envíos cada 15 minutos. La solicitud vence tras 15 minutos sin aceptación.
+El horario efectivo de la sucursal gobierna la disponibilidad; la recepción termina 30 minutos antes de cerrar.
+El personal necesita `kitchen.prepare` para aceptar o rechazar desde Pedidos. La API vuelve a validar selección y precio antes de aceptar.
+Si el precio o la disponibilidad cambian, el personal debe rechazar la solicitud; el cliente debe revisar el menú y enviar otra.
+La aceptación y la proyección KDS se confirman en una transacción. No se crea un pago ni se considera cobrada la solicitud.
+
+El recibo conserva una clave privada del navegador. El estado y el desglose se consultan sin exponer teléfono ni historial de otros pedidos.
+Las solicitudes de ayuda o cuenta se agrupan por mesa, comensales actuales y tipo. Repetir no genera otra solicitud pendiente.
+El personal marca la solicitud como atendida. Pedidos actualiza las consultas cada 30 segundos mientras la página está visible.
+
+Las fuentes WOFF2 mantienen todos los caracteres y las métricas originales. Los fondos ilustrativos usan WebP.
+Se conservan los archivos originales y las licencias. Estas optimizaciones reducen bytes; no acreditan métricas de campo.

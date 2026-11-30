@@ -2,13 +2,15 @@
 function cartMarkup() {
   if (loading || !menu)
     return '<div class="cart-empty"><h3>Consulta el menú</h3><p>Los productos se cargan desde el restaurante.</p></div>';
-  if (context.kind !== 'table')
+  if (context.kind !== 'table' && context.kind !== 'pickup')
     return (
       '<div class="cart-empty"><div class="bag-drawing">' +
       icon('table') +
       '</div><h3>Consulta el menú</h3><p>Para pedir, escanea el QR de tu mesa. El personal puede ayudarte.</p></div>'
     );
-  let valid = true,
+  if (context.kind === 'pickup' && !menu.pickup?.availableNow && !pending)
+    return '<div class="cart-empty"><h3>Recogida no disponible ahora</h3><p>Consulta los horarios del restaurante. Tu carrito se conserva.</p></div>';
+  let valid = canOrder(),
     sum = 0;
   const lines = cart
     .map((line, index) => {
@@ -45,7 +47,7 @@ function cartMarkup() {
     (pending
       ? '<p class="pending-notice" role="status">Hay un envío pendiente de comprobar. Reintenta el mismo pedido antes de cambiar productos.</p>'
       : '') +
-    `<button class="primary" data-checkout ${sending || (!pending && (!cart.length || !valid)) ? 'disabled' : ''}>${sending ? 'Comprobando envío…' : pending ? 'Comprobar envío pendiente' : 'Revisar mi pedido'} ${icon('arrow')}</button><p class="cart-footnote">${icon('card')}El pago se realiza con el personal del restaurante. El restaurante calcula el importe final.</p>`
+    `<button class="primary" data-checkout ${sending || (!pending && (!cart.length || !valid)) ? 'disabled' : ''}>${sending ? 'Comprobando envío…' : pending ? 'Comprobar envío pendiente' : 'Revisar mi pedido'} ${icon('arrow')}</button><p class="cart-footnote">${icon('card')}${context.kind === 'pickup' ? 'Pago al recoger. Tu solicitud necesita aceptación del personal.' : 'El pago se realiza con el personal del restaurante.'} El restaurante calcula el importe final.</p>`
   );
 }
 function bindCart(root) {
@@ -126,6 +128,7 @@ function bindCart(root) {
   root.querySelectorAll('[data-view-order]').forEach((button) => {
     button.onclick = () => {
       renderReceipt();
+      refreshReceipt();
       showDialog('#status-dialog');
     };
   });
@@ -144,7 +147,9 @@ function renderCart() {
   bindCart($('#cart-content'));
   $('#mobile-count').textContent = quantity();
   $('#mobile-label').textContent =
-    context?.kind === 'table' ? 'Ver mi pedido' : 'Información del menú';
+    context?.kind === 'table' || context?.kind === 'pickup'
+      ? 'Ver mi pedido'
+      : 'Información del menú';
   let sum = 0;
   try {
     sum = cart.reduce((total, line) => total + MenuState.priceLine(items(), line), 0);
@@ -192,7 +197,7 @@ function openCheckout() {
   }
   setDialogContent(
     '#checkout-dialog',
-    `<div class="dialog-top"><h2 id="checkout-dialog-title">${pending ? 'Comprobar envío pendiente' : 'Confirmar pedido'}</h2><button class="icon-btn" data-close aria-label="Cerrar confirmación">${icon('x')}</button></div><div class="modal-body"><p>${escapeHTML(menu.merchantName)} · ${escapeHTML(menu.locationName)} · ${escapeHTML(menu.tableLabel)}</p><p>${pending ? 'Se enviará exactamente la misma solicitud, con la misma clave de envío. El restaurante devuelve la confirmación si ya recibió el pedido.' : 'El importe del carrito es una estimación. El restaurante verifica disponibilidad, opciones y precios al recibir el pedido. El pago se realiza con el personal del restaurante.'}</p>${checkoutSummary()}<p class="small muted">Revisa los productos y cierra esta ventana si necesitas cambiar tu pedido.</p><p id="checkout-error" role="alert"></p><button class="primary" id="place-order">${pending ? 'Comprobar el mismo envío' : 'Enviar pedido a mi mesa'}</button></div>`,
+    `<div class="dialog-top"><h2 id="checkout-dialog-title">${pending ? 'Comprobar envío pendiente' : 'Confirmar pedido'}</h2><button class="icon-btn" data-close aria-label="Cerrar confirmación">${icon('x')}</button></div><div class="modal-body"><p>${escapeHTML(menu.merchantName)} · ${escapeHTML(menu.locationName)} · ${escapeHTML(context.kind === 'pickup' ? 'Para recoger' : menu.tableLabel)}</p><p>${pending ? 'Se enviará exactamente la misma solicitud, con la misma clave de envío. El restaurante devuelve la confirmación si ya recibió el pedido.' : 'El importe del carrito es una estimación. El restaurante verifica disponibilidad, opciones y precios al recibir el pedido. El pago se realiza con el personal del restaurante.'}</p>${checkoutSummary()}<p class="small muted">Revisa los productos y cierra esta ventana si necesitas cambiar tu pedido.</p>${context.kind === 'pickup' && !pending ? '<div class="note-field"><label class="field-label" for="pickup-name">Nombre de quien recoge</label><input class="field" id="pickup-name" autocomplete="name" maxlength="160" required><label class="field-label" for="pickup-phone">Teléfono con código de país</label><input class="field" id="pickup-phone" type="tel" autocomplete="tel" placeholder="+52 667 123 4567" maxlength="24" required><p class="small muted">El personal te contactará para confirmar. Espera la aceptación antes de ir al restaurante.</p></div>' : ''}<p id="checkout-error" role="alert"></p><button class="primary" id="place-order">${pending ? 'Comprobar el mismo envío' : context.kind === 'pickup' ? 'Solicitar pedido para recoger' : 'Enviar pedido a mi mesa'}</button></div>`,
   );
   $('#place-order').onclick = submitOrder;
   showDialog('#checkout-dialog');
@@ -225,25 +230,50 @@ async function sendPendingOrder() {
   try {
     if (!pending) {
       cart.forEach((line) => MenuState.validateLine(items(), line));
-      pending = { body: MenuState.pendingRequest(cart, crypto.randomUUID()) };
+      const body = MenuState.pendingRequest(cart, crypto.randomUUID());
+      if (context.kind === 'pickup') {
+        if (quantity() > menu.pickup.maxUnits)
+          throw new Error(`Puedes solicitar hasta ${menu.pickup.maxUnits} unidades.`);
+        const name = $('#pickup-name').value.trim();
+        const phone = $('#pickup-phone').value.replace(/[\s()-]/g, '');
+        if (name.length < 2) throw new Error('Escribe el nombre de quien recoge.');
+        body.locationId = menu.locationId;
+        body.guestName = name;
+        body.guestPhone = /^\d{10}$/.test(phone) ? `+52${phone}` : phone;
+      }
+      pending = { body: UmiMenuAPI.parsePending(body) };
     }
     saveState(true);
     renderCart();
     const result = await UmiMenuAPI.placeOrder(context, pending.body);
     receipt = result;
+    receiptKey = result.trackingSupported ? pending.body.idempotencyKey : null;
+    receiptDetails = null;
+    receiptCheckedAt = null;
+    receiptError = '';
     pending = null;
     cart = [];
     saveState();
     closeDialogs();
     renderReceipt();
     showDialog('#status-dialog');
+    refreshReceipt();
   } catch (error) {
-    if (error instanceof UmiMenuAPI.MenuApiError && !error.uncertain && !pending?.uncertain)
+    if (
+      error instanceof UmiMenuAPI.MenuApiError &&
+      ((!error.uncertain && !pending?.uncertain) || error.definitive)
+    )
       pending = null;
     else if (pending) pending.uncertain = true;
     saveState();
     $('#checkout-error').textContent = error.message;
-    $('#place-order').textContent = pending ? 'Comprobar el mismo envío' : 'Volver a enviar';
+    $('#place-order').textContent = pending
+      ? 'Comprobar el mismo envío'
+      : context.kind === 'pickup'
+        ? 'Revisar de nuevo'
+        : 'Volver a enviar';
+    if (context.kind === 'pickup' && !pending)
+      $('#place-order').onclick = $('#pickup-name') ? submitOrder : openCheckout;
   } finally {
     sending = false;
     $('#place-order') && ($('#place-order').disabled = false);
@@ -252,10 +282,44 @@ async function sendPendingOrder() {
 }
 function renderReceipt() {
   if (!receipt || !menu) return;
+  const labels = {
+    placed: receiptDetails?.requiresStaffAcceptance ? 'Pendiente de aceptación' : 'Pedido recibido',
+    preparing: 'En preparación',
+    ready: 'Pedido listo',
+    completed: 'Pedido completado',
+    canceled: 'Pedido cancelado',
+    expired: 'Solicitud vencida',
+  };
+  const title = receiptDetails
+    ? labels[receiptDetails.status]
+    : receipt.requiresStaffAcceptance
+      ? 'Pendiente de aceptación'
+      : 'Pedido recibido';
+  const total = receiptDetails?.total ?? receipt.total;
+  const detail = receiptDetails
+    ? `<ul class="checkout-summary">${receiptDetails.lines.map((line) => `<li><div><strong>${line.quantity} × ${escapeHTML(line.name)}</strong>${line.variantName ? `<p>${escapeHTML(line.variantName)}</p>` : ''}${line.modifiers.length ? `<p>${escapeHTML(line.modifiers.join(' · '))}</p>` : ''}${line.note ? `<p>${escapeHTML(line.note)}</p>` : ''}</div><span>${escapeHTML(money(line.total.minorUnits, line.total.currency))}</span></li>`).join('')}</ul>`
+    : '';
   setDialogContent(
     '#status-dialog',
-    `<div class="dialog-top"><h2 id="status-dialog-title">Pedido recibido</h2><button class="icon-btn" data-close aria-label="Cerrar pedido recibido">${icon('x')}</button></div><div class="modal-body"><p class="order-number">${escapeHTML(receipt.reference)}</p><p>${escapeHTML(menu.merchantName)} · ${escapeHTML(menu.locationName)} · ${escapeHTML(menu.tableLabel)}</p><p>${receipt.unitCount} ${receipt.unitCount === 1 ? 'unidad' : 'unidades'} · ${escapeHTML(money(receipt.total.minorUnits, receipt.total.currency))}</p><p>El restaurante confirmó la recepción de este pedido. El pago se realiza con el personal del restaurante.</p><p class="small muted">Para conocer el avance, pedir la cuenta o hacer un cambio, consulta al personal.</p></div>`,
+    `<div class="dialog-top"><h2 id="status-dialog-title">${title}</h2><button class="icon-btn" data-close aria-label="Cerrar pedido recibido">${icon('x')}</button></div><div class="modal-body"><p class="order-number">${escapeHTML(receipt.reference)}</p><p>${escapeHTML(menu.merchantName)} · ${escapeHTML(menu.locationName)} · ${context.kind === 'pickup' ? 'Para recoger' : escapeHTML(menu.tableLabel)}</p><p>${receipt.unitCount} ${receipt.unitCount === 1 ? 'unidad' : 'unidades'} · ${escapeHTML(money(total.minorUnits, total.currency))}</p>${detail}${receipt.reviewExpiresAt && !receiptDetails?.status?.match(/^(preparing|ready|completed|canceled)$/) ? `<p class="small">Sin aceptación antes de ${escapeHTML(new Intl.DateTimeFormat('es-MX', { timeStyle: 'short' }).format(new Date(receipt.reviewExpiresAt)))}, la solicitud vence.</p>` : ''}<p>${context.kind === 'pickup' ? 'Pago al recoger. Si está pendiente, el personal debe contactar contigo y aceptar la solicitud antes de prepararla. No acudas hasta recibir la aceptación.' : 'El pago se realiza con el personal del restaurante.'}</p>${receiptDetails ? `<p class="small muted">Estado consultado al restaurante: ${escapeHTML(new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(receiptCheckedAt)))}</p>` : ''}${receiptKey ? `<button type="button" class="secondary" id="refresh-order" ${receiptLoading ? 'disabled' : ''}>${receiptLoading ? 'Consultando…' : 'Actualizar estado'}</button>` : '<p class="small muted">Para conocer el avance o hacer un cambio, consulta al personal.</p>'}${receiptError ? `<p role="alert">${escapeHTML(receiptError)}</p>` : ''}</div>`,
   );
+  $('#refresh-order')?.addEventListener('click', refreshReceipt);
+}
+async function refreshReceipt() {
+  if (!receipt || !receiptKey || receiptLoading) return;
+  receiptLoading = true;
+  receiptError = '';
+  renderReceipt();
+  try {
+    receiptDetails = await UmiMenuAPI.loadOrderStatus(context, receipt.orderId, receiptKey);
+    receiptCheckedAt = new Date().toISOString();
+  } catch {
+    receiptError =
+      'No pudimos actualizar el estado. El último estado mostrado puede haber cambiado. Inténtalo de nuevo.';
+  } finally {
+    receiptLoading = false;
+    renderReceipt();
+  }
 }
 function restaurantInfoMarkup() {
   const profile = menu?.profile;
@@ -278,6 +342,10 @@ function restaurantInfoMarkup() {
         : windows
             .map((w) => `${w.open}–${w.close}${w.close < w.open ? ' (día siguiente)' : ''}`)
             .join(' · ');
+  if (profile?.phone)
+    content += `<p class="restaurant-contact"><a href="tel:${escapeHTML(profile.phone)}">Llamar al restaurante · ${escapeHTML(profile.phone)}</a></p>`;
+  if (profile?.instagramUrl)
+    content += `<p class="restaurant-contact"><a href="${escapeHTML(profile.instagramUrl)}" target="_blank" rel="noopener noreferrer">Instagram del restaurante</a></p>`;
   if (profile?.weeklyHours?.some((day) => day.windows !== null)) {
     const days = {
       mon: 'Lunes',
@@ -296,6 +364,35 @@ function renderInfo() {
   $('#info-dialog .modal-body').innerHTML =
     restaurantInfoMarkup() +
     `<div class="info-item">${icon('card')}<div><strong>${context?.kind === 'table' ? 'Pago con el personal' : 'Consulta del menú'}</strong><p>${context?.kind === 'table' ? 'El restaurante calcula el importe final de tu pedido.' : 'Escanea el QR de tu mesa para hacer un pedido.'}</p></div></div>`;
+  if (context?.kind === 'table' && menu?.serviceRequestsSupported) {
+    const actions = document.createElement('div');
+    actions.className = 'table-service-actions';
+    for (const [kind, label] of [
+      ['help', 'Solicitar ayuda'],
+      ['bill', 'Pedir la cuenta'],
+    ]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'secondary';
+      button.textContent = label;
+      button.onclick = async () => {
+        actions.querySelectorAll('button').forEach((b) => (b.disabled = true));
+        try {
+          await UmiMenuAPI.requestTableService(context, {
+            idempotencyKey: crypto.randomUUID(),
+            kind,
+          });
+          notify('Solicitud recibida. El personal la verá en Pedidos.');
+        } catch (error) {
+          notify(error.message);
+        } finally {
+          actions.querySelectorAll('button').forEach((b) => (b.disabled = false));
+        }
+      };
+      actions.append(button);
+    }
+    $('#info-dialog .modal-body').append(actions);
+  }
   $('#info-title').textContent = menu
     ? `Información de ${menu.merchantName}`
     : 'Información del menú';
@@ -328,7 +425,7 @@ async function loadCurrentMenu() {
     $('#menu-status').innerHTML = '';
     renderContext();
     renderCategories();
-    if (context.kind === 'browse' && !menu.locationId) {
+    if (context.kind !== 'table' && !menu.locationId) {
       $('#products').innerHTML = menu.locations.length
         ? `<div class="empty-results"><h3>Elige una sucursal</h3><p>Consulta sus productos y precios.</p><div class="location-choices">${menu.locations.map((branch) => `<button class="secondary" data-location="${branch.id}">${escapeHTML(branch.name)}</button>`).join('')}</div></div>`
         : '<div class="empty-results"><h3>Sin sucursales disponibles</h3><p>Consulta al restaurante.</p></div>';
@@ -359,7 +456,7 @@ $('#search').oninput = (event) => {
 $('#clear-search').onclick = clearMenuSearch;
 $('#info-button').onclick = renderInfo;
 $('#mobile-cart-button').onclick = () => {
-  if (context?.kind !== 'table') renderInfo();
+  if (context?.kind !== 'table' && context?.kind !== 'pickup') renderInfo();
   else {
     renderCartDialog();
     showDialog('#cart-dialog');

@@ -1,6 +1,6 @@
 {
   "apiMajorVersion": 1,
-  "contentHash": "ec2acc73e6350f23a848bb9c98f5e3f277b8b7b3fb7cd06ed1e6eb1a58506d9e",
+  "contentHash": "3212233f66867a3c86ca9f0e9f377cfcda1f76cdc0eabb869cfa23a5e89796ba",
   "contractVersion": "2.58.0",
   "definitions": {
     "AcknowledgeDeviceCredentialRequest": {
@@ -71920,6 +71920,120 @@
       ],
       "type": "object"
     },
+    "PlacePickupOrderRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "guestName": {
+          "maxLength": 160,
+          "minLength": 2,
+          "type": "string"
+        },
+        "guestPhone": {
+          "maxLength": 20,
+          "minLength": 7,
+          "type": "string"
+        },
+        "idempotencyKey": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "modifiers": {
+                "default": [],
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "modifierId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "maximum": 20,
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "modifierId",
+                    "quantity"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "maxLength": 500,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "productId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "quantity": {
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "variantId": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "productId",
+              "quantity"
+            ],
+            "type": "object"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "type": "array"
+        },
+        "locationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "idempotencyKey",
+        "lines",
+        "guestName",
+        "guestPhone",
+        "locationId"
+      ],
+      "type": "object"
+    },
     "PlaceTableOrderRequest": {
       "additionalProperties": false,
       "properties": {
@@ -78369,6 +78483,194 @@
       ],
       "type": "string"
     },
+    "PublicMenuProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instagramUrl": {
+          "anyOf": [
+            {
+              "format": "uri",
+              "pattern": "^https\\:\\/\\/\\w\\w\\w\\.instagram\\.com\\/",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "latitude": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": -90,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "logoUrl": {
+          "anyOf": [
+            {
+              "format": "uri",
+              "pattern": "^https\\:\\/\\/",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "longitude": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": -180,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "pattern": "^\\+[1-9][0-9]{6,14}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timezone": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "today": {
+          "additionalProperties": false,
+          "properties": {
+            "date": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            "windows": {
+              "anyOf": [
+                {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "close": {
+                        "pattern": "^\\d{2}:\\d{2}$",
+                        "type": "string"
+                      },
+                      "open": {
+                        "pattern": "^\\d{2}:\\d{2}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "open",
+                      "close"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 20,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "date",
+            "windows"
+          ],
+          "type": "object"
+        },
+        "weeklyHours": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "day": {
+                "enum": [
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri",
+                  "sat",
+                  "sun"
+                ],
+                "type": "string"
+              },
+              "windows": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "close": {
+                          "pattern": "^\\d{2}:\\d{2}$",
+                          "type": "string"
+                        },
+                        "open": {
+                          "pattern": "^\\d{2}:\\d{2}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "close"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 20,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "day",
+              "windows"
+            ],
+            "type": "object"
+          },
+          "maxItems": 7,
+          "type": "array"
+        }
+      },
+      "required": [
+        "logoUrl",
+        "address",
+        "latitude",
+        "longitude",
+        "timezone",
+        "weeklyHours",
+        "today"
+      ],
+      "type": "object"
+    },
     "PublicMenuQuery": {
       "additionalProperties": false,
       "properties": {
@@ -78727,6 +79029,37 @@
           "const": true,
           "type": "boolean"
         },
+        "pickup": {
+          "additionalProperties": false,
+          "properties": {
+            "availableNow": {
+              "type": "boolean"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "maxUnits": {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            "paymentOnCollection": {
+              "const": true,
+              "type": "boolean"
+            },
+            "requiresStaffAcceptance": {
+              "const": true,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled",
+            "availableNow",
+            "paymentOnCollection",
+            "requiresStaffAcceptance",
+            "maxUnits"
+          ],
+          "type": "object"
+        },
         "profile": {
           "additionalProperties": false,
           "properties": {
@@ -78734,6 +79067,18 @@
               "anyOf": [
                 {
                   "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "instagramUrl": {
+              "anyOf": [
+                {
+                  "format": "uri",
+                  "pattern": "^https\\:\\/\\/\\w\\w\\w\\.instagram\\.com\\/",
                   "type": "string"
                 },
                 {
@@ -78771,6 +79116,17 @@
                   "maximum": 180,
                   "minimum": -180,
                   "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "phone": {
+              "anyOf": [
+                {
+                  "pattern": "^\\+[1-9][0-9]{6,14}$",
+                  "type": "string"
                 },
                 {
                   "type": "null"
@@ -78902,6 +79258,196 @@
         "locationId",
         "locationName",
         "items"
+      ],
+      "type": "object"
+    },
+    "PublicOrderStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "fulfillmentType": {
+          "enum": [
+            "pickup",
+            "dine_in"
+          ],
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "modifiers": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "name": {
+                "type": "string"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quantity": {
+                "type": "number"
+              },
+              "total": {
+                "additionalProperties": false,
+                "properties": {
+                  "currency": {
+                    "pattern": "^[A-Z]{3}$",
+                    "type": "string"
+                  },
+                  "minorUnits": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "minorUnits",
+                  "currency"
+                ],
+                "type": "object"
+              },
+              "variantName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "variantName",
+              "quantity",
+              "total",
+              "note",
+              "modifiers"
+            ],
+            "type": "object"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "orderId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "reference": {
+          "maxLength": 160,
+          "minLength": 1,
+          "type": "string"
+        },
+        "requiresStaffAcceptance": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "placed",
+            "preparing",
+            "ready",
+            "completed",
+            "canceled",
+            "expired"
+          ],
+          "type": "string"
+        },
+        "total": {
+          "additionalProperties": false,
+          "properties": {
+            "currency": {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            "minorUnits": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "minorUnits",
+            "currency"
+          ],
+          "type": "object"
+        },
+        "updatedAt": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "orderId",
+        "reference",
+        "status",
+        "requiresStaffAcceptance",
+        "fulfillmentType",
+        "total",
+        "lines",
+        "updatedAt"
+      ],
+      "type": "object"
+    },
+    "PublicOrderStatusRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "receiptKey": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "receiptKey"
+      ],
+      "type": "object"
+    },
+    "PublicPickupOrderStatusRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "locationId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "receiptKey": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "receiptKey",
+        "locationId"
+      ],
+      "type": "object"
+    },
+    "PublicPickupPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "availableNow": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "maxUnits": {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        "paymentOnCollection": {
+          "const": true,
+          "type": "boolean"
+        },
+        "requiresStaffAcceptance": {
+          "const": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled",
+        "availableNow",
+        "paymentOnCollection",
+        "requiresStaffAcceptance",
+        "maxUnits"
       ],
       "type": "object"
     },
@@ -90806,6 +91352,27 @@
       ],
       "type": "object"
     },
+    "RequestTableService": {
+      "additionalProperties": false,
+      "properties": {
+        "idempotencyKey": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "help",
+            "bill"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotencyKey",
+        "kind"
+      ],
+      "type": "object"
+    },
     "ReservationLine": {
       "additionalProperties": false,
       "properties": {
@@ -91134,6 +91701,19 @@
       },
       "required": [
         "resolution"
+      ],
+      "type": "object"
+    },
+    "ResolveTableService": {
+      "additionalProperties": false,
+      "properties": {
+        "idempotencyKey": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotencyKey"
       ],
       "type": "object"
     },
@@ -91481,6 +92061,55 @@
         "operatorSessionId",
         "idempotencyKey",
         "expectedVersion"
+      ],
+      "type": "object"
+    },
+    "ReviewPickupOrderRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "contactConfirmed": {
+          "type": "boolean"
+        },
+        "decision": {
+          "enum": [
+            "accept",
+            "reject"
+          ],
+          "type": "string"
+        },
+        "idempotencyKey": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotencyKey",
+        "decision",
+        "contactConfirmed"
+      ],
+      "type": "object"
+    },
+    "ReviewPickupOrderResult": {
+      "additionalProperties": false,
+      "properties": {
+        "orderId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "placed",
+            "preparing",
+            "ready",
+            "completed",
+            "canceled"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "orderId",
+        "status"
       ],
       "type": "object"
     },
@@ -105945,6 +106574,18 @@
                 }
               ]
             },
+            "instagramUrl": {
+              "anyOf": [
+                {
+                  "format": "uri",
+                  "pattern": "^https\\:\\/\\/\\w\\w\\w\\.instagram\\.com\\/",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "latitude": {
               "anyOf": [
                 {
@@ -105975,6 +106616,17 @@
                   "maximum": 180,
                   "minimum": -180,
                   "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "phone": {
+              "anyOf": [
+                {
+                  "pattern": "^\\+[1-9][0-9]{6,14}$",
+                  "type": "string"
                 },
                 {
                   "type": "null"
@@ -106095,6 +106747,9 @@
             "today"
           ],
           "type": "object"
+        },
+        "serviceRequestsSupported": {
+          "type": "boolean"
         },
         "tableLabel": {
           "maxLength": 120,
@@ -106546,6 +107201,13 @@
           "minLength": 1,
           "type": "string"
         },
+        "requiresStaffAcceptance": {
+          "type": "boolean"
+        },
+        "reviewExpiresAt": {
+          "format": "date-time",
+          "type": "string"
+        },
         "status": {
           "const": "placed",
           "type": "string"
@@ -106568,6 +107230,9 @@
           ],
           "type": "object"
         },
+        "trackingSupported": {
+          "type": "boolean"
+        },
         "unitCount": {
           "exclusiveMinimum": 0,
           "type": "integer"
@@ -106581,6 +107246,96 @@
         "unitCount",
         "placedAt",
         "created"
+      ],
+      "type": "object"
+    },
+    "TableServiceRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "createdAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "help",
+            "bill"
+          ],
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "resolved"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "createdAt"
+      ],
+      "type": "object"
+    },
+    "TableServiceRequestList": {
+      "additionalProperties": false,
+      "properties": {
+        "requests": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "createdAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "help",
+                  "bill"
+                ],
+                "type": "string"
+              },
+              "locationId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "pending",
+                  "resolved"
+                ],
+                "type": "string"
+              },
+              "tableLabel": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "status",
+              "createdAt",
+              "tableLabel",
+              "locationId"
+            ],
+            "type": "object"
+          },
+          "maxItems": 100,
+          "type": "array"
+        }
+      },
+      "required": [
+        "requests"
       ],
       "type": "object"
     },
@@ -112788,6 +113543,22 @@
       "request": "SalesAnalysisOptionsQuery",
       "response": "SalesAnalysisOptions"
     },
+    "GET /api/merchants/:merchantId/orders/table-requests": {
+      "approval": false,
+      "auth": "session",
+      "errors": [
+        "RESOURCE_NOT_FOUND",
+        "VALIDATION_FAILED"
+      ],
+      "idempotent": true,
+      "locationContext": true,
+      "merchantContext": true,
+      "offline": false,
+      "permission": "kitchen.read",
+      "pin": false,
+      "request": null,
+      "response": "TableServiceRequestList"
+    },
     "GET /api/merchants/:merchantId/prep-list": {
       "approval": false,
       "auth": "session",
@@ -114371,6 +115142,39 @@
       "request": "PointStoreCreateRequest",
       "response": "PointStore"
     },
+    "POST /api/merchants/:merchantId/orders/:orderId/pickup-review": {
+      "approval": false,
+      "auth": "session",
+      "errors": [
+        "RESOURCE_NOT_FOUND",
+        "VALIDATION_FAILED",
+        "FORBIDDEN"
+      ],
+      "idempotent": true,
+      "locationContext": true,
+      "merchantContext": true,
+      "offline": false,
+      "permission": "kitchen.prepare",
+      "pin": false,
+      "request": "ReviewPickupOrderRequest",
+      "response": "ReviewPickupOrderResult"
+    },
+    "POST /api/merchants/:merchantId/orders/table-requests/:requestId/resolve": {
+      "approval": false,
+      "auth": "session",
+      "errors": [
+        "RESOURCE_NOT_FOUND",
+        "VALIDATION_FAILED"
+      ],
+      "idempotent": true,
+      "locationContext": true,
+      "merchantContext": true,
+      "offline": false,
+      "permission": "kitchen.prepare",
+      "pin": false,
+      "request": "ResolveTableService",
+      "response": "TableServiceRequest"
+    },
     "POST /api/merchants/:merchantId/purchase-orders": {
       "approval": false,
       "auth": "session",
@@ -114472,6 +115276,40 @@
       "request": "CreateSupplierRequest",
       "response": "SupplierResult"
     },
+    "POST /api/public/menu/:handle/orders": {
+      "approval": false,
+      "auth": "public",
+      "errors": [
+        "RESOURCE_NOT_FOUND",
+        "VALIDATION_FAILED",
+        "RATE_LIMITED"
+      ],
+      "idempotent": true,
+      "locationContext": true,
+      "merchantContext": true,
+      "offline": false,
+      "permission": null,
+      "pin": false,
+      "request": "PlacePickupOrderRequest",
+      "response": "TableOrderPlaced"
+    },
+    "POST /api/public/menu/:handle/orders/:orderId/status": {
+      "approval": false,
+      "auth": "public",
+      "errors": [
+        "RESOURCE_NOT_FOUND",
+        "VALIDATION_FAILED",
+        "RATE_LIMITED"
+      ],
+      "idempotent": true,
+      "locationContext": true,
+      "merchantContext": true,
+      "offline": false,
+      "permission": null,
+      "pin": false,
+      "request": "PublicPickupOrderStatusRequest",
+      "response": "PublicOrderStatus"
+    },
     "POST /api/public/table-order/:token/orders": {
       "approval": false,
       "auth": "public",
@@ -114491,6 +115329,39 @@
       "pin": false,
       "request": "PlaceTableOrderRequest",
       "response": "TableOrderPlaced"
+    },
+    "POST /api/public/table-order/:token/orders/:orderId/status": {
+      "approval": false,
+      "auth": "public",
+      "errors": [
+        "RESOURCE_NOT_FOUND",
+        "VALIDATION_FAILED",
+        "RATE_LIMITED"
+      ],
+      "idempotent": true,
+      "locationContext": true,
+      "merchantContext": true,
+      "offline": false,
+      "permission": null,
+      "pin": false,
+      "request": "PublicOrderStatusRequest",
+      "response": "PublicOrderStatus"
+    },
+    "POST /api/public/table-order/:token/service-requests": {
+      "approval": false,
+      "auth": "public",
+      "errors": [
+        "RESOURCE_NOT_FOUND",
+        "VALIDATION_FAILED"
+      ],
+      "idempotent": true,
+      "locationContext": true,
+      "merchantContext": true,
+      "offline": false,
+      "permission": null,
+      "pin": false,
+      "request": "RequestTableService",
+      "response": "TableServiceRequest"
     },
     "POST /api/v1/auth/pos/global-logout": {
       "approval": false,

@@ -1,3 +1,6 @@
+import { TableServiceRequestsService } from './table-service-requests.service';
+import { PickupReviewController } from './pickup-review.controller';
+import { PublicMenuOrdersService } from './public-menu-orders.service';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { IntegrityModule } from '../integrity/integrity.module';
@@ -21,8 +24,18 @@ import { PublicMenuController } from './public-menu.controller';
  */
 @Module({
   imports: [AuthModule, IntegrityModule, PosCartModule, PosCatalogModule],
-  controllers: [TableOrderController, TableOrderCredentialController, PublicMenuController],
-  providers: [TableOrderRepository, TableOrderService],
+  controllers: [
+    PickupReviewController,
+    TableOrderController,
+    TableOrderCredentialController,
+    PublicMenuController,
+  ],
+  providers: [
+    TableOrderRepository,
+    TableOrderService,
+    PublicMenuOrdersService,
+    TableServiceRequestsService,
+  ],
   exports: [TableOrderService],
 })
 export class TableOrderModule {}

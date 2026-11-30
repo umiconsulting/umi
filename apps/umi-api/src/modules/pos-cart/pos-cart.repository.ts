@@ -1329,6 +1329,7 @@ export class PosCartRepository {
       `SELECT source FROM merchant.customer_order
         WHERE id=$1::uuid AND merchant_id=$2::uuid
           AND source NOT IN ('pos','dashboard')
+          AND NOT EXISTS (SELECT 1 FROM merchant.menu_pickup_order p WHERE p.order_id=customer_order.id AND p.merchant_id=customer_order.merchant_id AND p.accepted_at IS NULL)
           AND status IN ('placed','preparing','ready')`,
       [originOrderId, merchantId],
     );
@@ -1449,6 +1450,7 @@ export class PosCartRepository {
            ) cnt ON true
            WHERE o.merchant_id=$1::uuid
              AND o.source NOT IN ('pos','dashboard')
+             AND NOT EXISTS (SELECT 1 FROM merchant.menu_pickup_order p WHERE p.order_id=o.id AND p.merchant_id=o.merchant_id AND p.accepted_at IS NULL)
              AND o.status IN ('placed','preparing','ready')
              AND (o.location_id=$2::uuid OR o.location_id IS NULL)
            ORDER BY coalesce(o.placed_at,o.created_at) DESC
@@ -1509,6 +1511,7 @@ export class PosCartRepository {
            ) cnt ON true
            WHERE o.merchant_id=$1::uuid AND o.id=$3::uuid
              AND o.source NOT IN ('pos','dashboard')
+             AND NOT EXISTS (SELECT 1 FROM merchant.menu_pickup_order p WHERE p.order_id=o.id AND p.merchant_id=o.merchant_id AND p.accepted_at IS NULL)
              AND o.status IN ('placed','preparing','ready')
              AND (o.location_id=$2::uuid OR o.location_id IS NULL)`,
           [merchantId, locationId, orderId],

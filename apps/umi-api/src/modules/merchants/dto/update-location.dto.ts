@@ -1,6 +1,8 @@
 import {
   ArrayMaxSize,
   IsLatitude,
+  IsBoolean,
+  Matches,
   IsLongitude,
   ArrayUnique,
   IsArray,
@@ -16,6 +18,24 @@ export const LOCATION_STATUSES = ['active', 'closed'] as const;
 export type LocationStatus = (typeof LOCATION_STATUSES)[number];
 
 export class UpdateLocationDto {
+  @IsOptional()
+  @IsBoolean()
+  menuTableServiceEnabled?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\+[1-9][0-9]{6,14}$/)
+  publicPhone?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-Za-z0-9._]{1,30}$/)
+  publicInstagramHandle?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  menuPickupEnabled?: boolean;
+
   @IsOptional()
   @IsString()
   name?: string;

@@ -2,13 +2,16 @@
  * Cookie-authenticated API routes retain their configured origin allowlist. */
 export function menuCorsOptions(url: string, privateOrigins: string[]) {
   const path = url.split('?')[0];
-  const browse = /^\/api\/public\/menu\/[^/]+\/?$/.test(path);
-  const table = /^\/api\/public\/table-order\/[^/]+(?:\/orders)?\/?$/.test(path);
+  const browse = /^\/api\/public\/menu\/[^/]+(?:\/orders(?:\/[^/]+\/status)?)?\/?$/.test(path);
+  const table =
+    /^\/api\/public\/table-order\/[^/]+(?:\/orders(?:\/[^/]+\/status)?|\/service-requests)?\/?$/.test(
+      path,
+    );
   if (browse || table) {
     return {
       origin: '*',
       credentials: false,
-      methods: table ? ['GET', 'HEAD', 'POST', 'OPTIONS'] : ['GET', 'HEAD', 'OPTIONS'],
+      methods: ['GET', 'HEAD', 'POST', 'OPTIONS'],
       allowedHeaders: ['Content-Type'],
       exposedHeaders: ['Retry-After'],
     };

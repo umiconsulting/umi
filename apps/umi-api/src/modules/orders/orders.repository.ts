@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { PgService } from '../../shared/database/pg.service';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -56,7 +56,9 @@ export class OrdersRepository {
            o.pickup_person AS "pickupPerson",
            o.cancel_reason AS "cancelReason",
            c.name AS "customerName",
-           phone.normalized_value AS "customerPhone",
+           coalesce(pickup.guest_phone,phone.normalized_value) AS "customerPhone",
+           (pickup.order_id IS NOT NULL AND pickup.accepted_at IS NULL AND o.status='placed') AS "pickupReviewRequired",
+           pickup.expires_at AS "pickupExpiresAt",
            ot.gross AS "grossCents",
            ot.discount AS "discountCents",
            ot.total AS "totalCents",
@@ -69,6 +71,7 @@ export class OrdersRepository {
            COALESCE(discounts.discounts, '[]'::jsonb) AS discounts,
            COALESCE(refunds.refunded, 0) AS "refundedCents"
          FROM merchant.customer_order o
+         LEFT JOIN merchant.menu_pickup_order pickup ON pickup.order_id=o.id AND pickup.merchant_id=o.merchant_id
          LEFT JOIN merchant.customer c
            ON c.id = o.customer_id AND c.merchant_id = o.merchant_id
          LEFT JOIN merchant.order_total ot ON ot.order_id = o.id
@@ -190,6 +193,11 @@ export class OrdersRepository {
   /** Set the commercial status and append the spine event, in one transaction. */
   async setStatus(merchantId: string, orderId: string, target: string): Promise<boolean> {
     return this.pg.withMerchant(async (c) => {
+      const pickup = await c.query(
+        'SELECT p.order_id FROM merchant.menu_pickup_order p JOIN merchant.customer_order o ON o.id=p.order_id AND o.merchant_id=p.merchant_id WHERE p.merchant_id=$1::uuid AND p.order_id=$2::uuid AND p.accepted_at IS NULL FOR UPDATE OF o,p',
+        [merchantId, orderId],
+      );
+      if (pickup.rowCount) throw new ConflictException({ code: 'PICKUP_REVIEW_REQUIRED' });
       const res = await c.query(
         `UPDATE merchant.customer_order
             SET status = $3, updated_at = now()

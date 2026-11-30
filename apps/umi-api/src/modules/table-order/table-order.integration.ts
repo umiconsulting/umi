@@ -1,3 +1,5 @@
+import { TableServiceRequestsService } from './table-service-requests.service';
+import { PublicMenuOrdersService } from './public-menu-orders.service';
 import { randomUUID } from 'node:crypto';
 import type { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -567,6 +569,14 @@ describe('table-order intake · §8I, "a QR order appears in the POS cart and on
     const moduleRef = await Test.createTestingModule({
       controllers: [TableOrderController],
       providers: [
+        {
+          provide: PublicMenuOrdersService,
+          useValue: new PublicMenuOrdersService(credentials, orders, pg, integrity),
+        },
+        {
+          provide: TableServiceRequestsService,
+          useValue: new TableServiceRequestsService(credentials, pg, integrity),
+        },
         { provide: TableOrderService, useValue: orders },
         { provide: TableOrderRepository, useValue: credentials },
         TableOrderCredentialGuard,

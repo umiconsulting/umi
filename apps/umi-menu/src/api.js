@@ -3,15 +3,20 @@ import {
   TableOrderPlaced,
   PlaceTableOrderRequest,
   PublicMenuResponse,
+  PlacePickupOrderRequest,
+  PublicOrderStatus,
+  RequestTableService,
+  TableServiceRequest,
 } from '@umi/contract';
 import { routes } from '@umi/contract/routes';
 
 const origin = __UMI_API_ORIGIN__;
 export class MenuApiError extends Error {
-  constructor(message, status = 0, uncertain = false) {
+  constructor(message, status = 0, uncertain = false, definitive = false) {
     super(message);
     this.status = status;
     this.uncertain = uncertain;
+    this.definitive = definitive;
   }
 }
 
@@ -37,7 +42,11 @@ export function resolveContext(url) {
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(locationId)
   )
     throw new MenuApiError('La sucursal del enlace no es válida.');
-  return { kind: 'browse', handle: browse[1], locationId };
+  return {
+    kind: url.searchParams.get('pickup') === '1' ? 'pickup' : 'browse',
+    handle: browse[1],
+    locationId,
+  };
 }
 
 async function request(path, schema, body) {
@@ -57,6 +66,16 @@ async function request(path, schema, body) {
       signal: controller.signal,
     });
     if (!response.ok) {
+      const payload = await response.json().catch(() => null);
+      const code = payload?.code ?? payload?.error?.code;
+      const known = {
+        PICKUP_UNAVAILABLE:
+          'No hay pedidos para recoger en este horario. Revisa los horarios del restaurante.',
+        PICKUP_CONTACT_LIMIT:
+          'Ya hay una solicitud pendiente o alcanzaste el límite de solicitudes. Consulta al restaurante.',
+        PICKUP_LIMIT: 'El pedido supera el límite de unidades para recoger.',
+      };
+      if (known[code]) throw new MenuApiError(known[code], response.status, false, true);
       const message =
         response.status === 429
           ? 'Hay muchas solicitudes. Espera un momento y vuelve a intentar.'
@@ -106,6 +125,12 @@ export function loadMenu(context) {
       );
 }
 export function placeOrder(context, body) {
+  if (context.kind === 'pickup')
+    return request(
+      routes.publicMenu.pickup(context.handle),
+      TableOrderPlaced,
+      PlacePickupOrderRequest.parse(body),
+    );
   if (context.kind !== 'table') throw new MenuApiError('Para pedir, escanea el QR de tu mesa.');
   return request(
     routes.tableOrder.place(context.token),
@@ -115,14 +140,46 @@ export function placeOrder(context, body) {
 }
 export async function contextKey(context) {
   const value =
-    context.kind === 'table' ? context.token : `${context.handle}:${context.locationId ?? ''}`;
+    context.kind === 'table'
+      ? context.token
+      : `${context.kind}:${context.handle}:${context.locationId ?? ''}`;
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return `umi-menu-live-v1:${context.kind}:${Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')}`;
 }
-export const parsePending = (body) => PlaceTableOrderRequest.parse(body);
+export const parsePending = (body) => {
+  const result = (body?.locationId ? PlacePickupOrderRequest : PlaceTableOrderRequest).safeParse(
+    body,
+  );
+  if (!result.success)
+    throw new MenuApiError(
+      body?.locationId
+        ? 'Revisa el nombre, el teléfono con código de país y los productos del pedido.'
+        : 'Revisa los productos y las opciones del pedido.',
+    );
+  return result.data;
+};
 export const parseReceipt = (value) => {
   const result = TableOrderPlaced.safeParse(value);
   return result.success ? result.data : null;
 };
 
 export const parseCart = (value) => PlaceTableOrderRequest.shape.lines.parse(value);
+
+export function loadOrderStatus(context, orderId, receiptKey) {
+  return context.kind === 'table'
+    ? request(routes.tableOrder.status(context.token, orderId), PublicOrderStatus, { receiptKey })
+    : request(routes.publicMenu.status(context.handle, orderId), PublicOrderStatus, {
+        receiptKey,
+        locationId: context.locationId,
+      });
+}
+
+export function requestTableService(context, body) {
+  if (context.kind !== 'table')
+    throw new MenuApiError('Escanea el QR de tu mesa para solicitar atención.');
+  return request(
+    routes.tableOrder.serviceRequest(context.token),
+    TableServiceRequest,
+    RequestTableService.parse(body),
+  );
+}

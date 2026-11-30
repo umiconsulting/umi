@@ -36,6 +36,10 @@ export interface LocationRow {
  * a geocoder's answer.
  */
 export interface LocationProfileRow extends LocationRow {
+  publicPhone?: string | null;
+  publicInstagramHandle?: string | null;
+  menuPickupEnabled?: boolean;
+  menuTableServiceEnabled?: boolean;
   aliases: string[];
   descriptor: string | null;
   address: string | null;
@@ -45,6 +49,10 @@ export interface LocationProfileRow extends LocationRow {
 
 /** What `updateLocation` accepts. Absent = untouched; null = cleared. */
 export interface LocationPatch {
+  publicPhone?: string | null;
+  publicInstagramHandle?: string | null;
+  menuPickupEnabled?: boolean;
+  menuTableServiceEnabled?: boolean;
   name?: string;
   timezone?: string;
   status?: string;
@@ -603,10 +611,14 @@ export class MerchantsRepository {
              address = CASE WHEN $9::boolean THEN $10 ELSE address END,
              lat = CASE WHEN $11::boolean THEN $12::numeric ELSE lat END,
              lng = CASE WHEN $13::boolean THEN $14::numeric ELSE lng END,
+             menu_pickup_enabled = COALESCE($15::boolean,menu_pickup_enabled),
+             public_phone = CASE WHEN $16::boolean THEN $17 ELSE public_phone END,
+             public_instagram_handle = CASE WHEN $18::boolean THEN $19 ELSE public_instagram_handle END,
+             menu_table_service_enabled = COALESCE($20::boolean,menu_table_service_enabled),
              updated_at = now()
          WHERE id = $2::uuid AND merchant_id = $1::uuid
          RETURNING id::text, name, timezone, status, aliases, descriptor,
-                   address, lat::float8 AS latitude, lng::float8 AS longitude`,
+                   address, lat::float8 AS latitude, lng::float8 AS longitude, menu_pickup_enabled AS "menuPickupEnabled", public_phone AS "publicPhone", public_instagram_handle AS "publicInstagramHandle", menu_table_service_enabled AS "menuTableServiceEnabled"`,
         [
           merchantId,
           locationId,
@@ -622,6 +634,12 @@ export class MerchantsRepository {
           patch.latitude ?? null,
           has('longitude'),
           patch.longitude ?? null,
+          patch.menuPickupEnabled ?? null,
+          has('publicPhone'),
+          patch.publicPhone ?? null,
+          has('publicInstagramHandle'),
+          patch.publicInstagramHandle ?? null,
+          patch.menuTableServiceEnabled ?? null,
         ],
       ),
     );
@@ -647,7 +665,7 @@ export class MerchantsRepository {
         `INSERT INTO merchant.location (merchant_id, name, address, lat, lng, timezone)
          VALUES ($1::uuid, $2, $3, $4::numeric, $5::numeric, $6)
          RETURNING id::text, name, timezone, status, aliases, descriptor,
-                   address, lat::float8 AS latitude, lng::float8 AS longitude`,
+                   address, lat::float8 AS latitude, lng::float8 AS longitude, menu_pickup_enabled AS "menuPickupEnabled", public_phone AS "publicPhone", public_instagram_handle AS "publicInstagramHandle", menu_table_service_enabled AS "menuTableServiceEnabled"`,
         [
           merchantId,
           input.name,
@@ -683,7 +701,7 @@ export class MerchantsRepository {
     const { rows } = await this.pg.withMerchant((c) =>
       c.query<LocationProfileRow>(
         `SELECT id::text, name, NULL::text AS timezone, status, aliases, descriptor,
-                address, lat::float8 AS latitude, lng::float8 AS longitude
+                address, lat::float8 AS latitude, lng::float8 AS longitude, menu_pickup_enabled AS "menuPickupEnabled", public_phone AS "publicPhone", public_instagram_handle AS "publicInstagramHandle", menu_table_service_enabled AS "menuTableServiceEnabled"
          FROM merchant.location
          WHERE merchant_id = $1::uuid
          ORDER BY created_at ASC, id ASC`,

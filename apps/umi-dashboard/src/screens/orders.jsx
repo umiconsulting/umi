@@ -1,11 +1,17 @@
-import React, { useState } from 'react';
+import { useMerchant } from '@/lib/merchant-context.jsx';
+import React, { useState, useRef, useEffect } from 'react';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { I } from '@/icons.jsx';
 import { formatMoneyUnits, formatDateTime } from '@/lib/format.js';
 import { RegionHead } from '@/shell.jsx';
 import { Segmented } from '@/components/segmented.jsx';
-import { useOrdersData } from '@/data.jsx';
+import {
+  useOrdersData,
+  reviewPickupOrder,
+  useTableServiceRequests,
+  resolveTableServiceRequest,
+} from '@/data.jsx';
 
 // Screen 6 — Pedidos / Commercial Orders
 // Data: merchant.customer_order (order-writer). Every channel writes here: POS
@@ -78,6 +84,12 @@ const OrdersScreen = () => {
   const [channel, setChannel] = useState('');
   const [refresh, setRefresh] = useState(0);
   const [selected, setSelected] = useState(null);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!document.hidden) setRefresh((v) => v + 1);
+    }, 30000);
+    return () => clearInterval(timer);
+  }, []);
   const { data: orders, loading } = useOrdersData(filter, refresh, channel);
 
   const displayed = orders || [];
@@ -134,6 +146,8 @@ const OrdersScreen = () => {
           </button>
         }
       />
+
+      <TableRequestsPanel refresh={refresh} onRefresh={() => setRefresh((v) => v + 1)} />
 
       {/* One status control — per-status counts and the group shortcuts, merged */}
       <div
@@ -278,10 +292,106 @@ const OrdersScreen = () => {
         )}
       </div>
 
-      {selected && <OrderDetail order={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <OrderDetail
+          order={selected}
+          onClose={() => setSelected(null)}
+          onReviewed={() => {
+            setSelected(null);
+            setRefresh((v) => v + 1);
+          }}
+        />
+      )}
     </div>
   );
 };
+
+function TableRequestsPanel({ refresh, onRefresh }) {
+  const { data, error } = useTableServiceRequests(refresh);
+  const { capabilities } = useMerchant();
+  const permissions = capabilities?.membership?.permissions ?? [];
+  const canResolve = permissions.includes('*') || permissions.includes('kitchen.prepare');
+  const [busy, setBusy] = useState(null);
+  const [message, setMessage] = useState('');
+  const keys = useRef(new Map());
+  async function resolve(requestId) {
+    if (busy) return;
+    setBusy(requestId);
+    setMessage('');
+    if (!keys.current.has(requestId)) keys.current.set(requestId, crypto.randomUUID());
+    try {
+      await resolveTableServiceRequest(requestId, { idempotencyKey: keys.current.get(requestId) });
+      keys.current.delete(requestId);
+      onRefresh();
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(null);
+    }
+  }
+  if (error)
+    return (
+      <p role="status">
+        <Trans>No pudimos cargar las solicitudes de mesa. Actualiza para reintentar.</Trans>
+      </p>
+    );
+  if (!data?.requests?.length) return null;
+  return (
+    <section
+      style={{
+        margin: '16px 0',
+        padding: 16,
+        border: '1px solid var(--line-soft)',
+        borderRadius: 8,
+      }}
+    >
+      <h3>
+        <Trans>Solicitudes de mesa</Trans>
+      </h3>
+      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        {data.requests.map((request) => (
+          <li
+            key={request.id}
+            style={{
+              display: 'flex',
+              gap: 16,
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '12px 0',
+              borderBottom: '1px solid var(--line-soft)',
+            }}
+          >
+            <div>
+              <strong>{request.tableLabel}</strong>
+              <span>
+                {' '}
+                ·{' '}
+                {request.kind === 'bill' ? (
+                  <Trans>Pide la cuenta</Trans>
+                ) : (
+                  <Trans>Solicita ayuda</Trans>
+                )}
+              </span>
+              <p style={{ fontSize: 12, color: 'var(--ink-3)' }}>
+                {formatDateTime(request.createdAt)}
+              </p>
+            </div>
+            {canResolve && (
+              <button
+                className="btn btn-secondary btn-sm"
+                disabled={Boolean(busy)}
+                onClick={() => resolve(request.id)}
+              >
+                <Trans>Marcar como atendida</Trans>
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {message && <p role="alert">{message}</p>}
+    </section>
+  );
+}
 
 const OrderRow = ({ order, onSelect }) => {
   const { t, i18n } = useLingui();
@@ -428,7 +538,34 @@ const OrderRow = ({ order, onSelect }) => {
   );
 };
 
-const OrderDetail = ({ order, onClose }) => {
+const OrderDetail = ({ order, onClose, onReviewed }) => {
+  const { capabilities } = useMerchant();
+  const permissions = capabilities?.membership?.permissions ?? [];
+  const canReview = permissions.includes('*') || permissions.includes('kitchen.prepare');
+  const [contactConfirmed, setContactConfirmed] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const [reviewError, setReviewError] = useState('');
+  const reviewAttempt = useRef(null);
+  async function review(decision) {
+    if (reviewing) return;
+    if (!reviewAttempt.current || reviewAttempt.current.decision !== decision)
+      reviewAttempt.current = {
+        idempotencyKey: crypto.randomUUID(),
+        decision,
+        contactConfirmed: decision === 'accept' && contactConfirmed,
+      };
+    setReviewing(true);
+    setReviewError('');
+    try {
+      await reviewPickupOrder(order.order_id, reviewAttempt.current);
+      onReviewed();
+    } catch (error) {
+      setReviewError(error.message);
+    } finally {
+      setReviewing(false);
+    }
+  }
+
   const { t, i18n } = useLingui();
   const items = order.items || [];
   const liveItems = items.filter((i) => !i.voided);
@@ -635,8 +772,68 @@ const OrderDetail = ({ order, onClose }) => {
         </div>
         {/* No status control here: the status is advanced from the kitchen (Cocina/KDS).
             The owner's order view is read-only for the lifecycle. */}
+        {order.pickup_review_required && (
+          <section style={{ padding: 24, borderTop: '1px solid var(--line-soft)' }}>
+            <h3>
+              <Trans>Solicitud para recoger</Trans>
+            </h3>
+            <p>
+              <Trans>
+                Todavía no se envía a cocina. El teléfono lo escribió el cliente; no está
+                verificado.
+              </Trans>
+            </p>
+            <p>{order.customer_phone}</p>
+            {canReview && (
+              <>
+                <label style={{ display: 'flex', gap: 10, alignItems: 'start', margin: '16px 0' }}>
+                  <input
+                    type="checkbox"
+                    checked={contactConfirmed}
+                    disabled={reviewing}
+                    onChange={(e) => {
+                      setContactConfirmed(e.target.checked);
+                      reviewAttempt.current = null;
+                    }}
+                  />
+                  <Trans>Contacté al cliente y confirmó el pedido y el pago al recoger.</Trans>
+                </label>
+                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                  <button
+                    className="btn btn-primary"
+                    disabled={
+                      reviewing ||
+                      !contactConfirmed ||
+                      new Date(order.pickup_expires_at) <= new Date()
+                    }
+                    onClick={() => review('accept')}
+                  >
+                    <Trans>Aceptar y enviar a cocina</Trans>
+                  </button>
+                  <button
+                    className="btn btn-ghost"
+                    disabled={reviewing}
+                    onClick={() => review('reject')}
+                  >
+                    <Trans>Rechazar solicitud</Trans>
+                  </button>
+                </div>
+              </>
+            )}
+            {new Date(order.pickup_expires_at) <= new Date() && (
+              <p role="status">
+                <Trans>La solicitud venció. Recházala; el cliente debe enviar otra.</Trans>
+              </p>
+            )}
+            {reviewError && (
+              <p role="alert" style={{ color: 'var(--danger)' }}>
+                {reviewError}
+              </p>
+            )}
+          </section>
+        )}
         <div className="sheet-foot">
-          <button className="btn btn-ghost" onClick={onClose}>
+          <button className="btn btn-ghost" onClick={onClose} disabled={reviewing}>
             <Trans>Cerrar</Trans>
           </button>
         </div>

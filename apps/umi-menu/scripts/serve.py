@@ -15,7 +15,7 @@ if UPSTREAM:
         raise ValueError('UMI_MENU_PROXY_API_ORIGIN must be an HTTPS origin.')
 
 PUBLIC_READ = re.compile(r'^/api/public/(?:menu/[a-zA-Z0-9-]{1,80}|table-order/[A-Za-z0-9_-]{20,120})/?$')
-PUBLIC_ORDER = re.compile(r'^/api/public/table-order/[A-Za-z0-9_-]{20,120}/orders/?$')
+PUBLIC_ORDER = re.compile(r'^/api/public/(?:table-order/[A-Za-z0-9_-]{20,120}|menu/[a-zA-Z0-9-]{1,80})/(?:orders(?:/[0-9a-fA-F-]{36}/status)?|service-requests)/?$')
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):

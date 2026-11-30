@@ -11,7 +11,12 @@ let menu = null,
   storageKey = null,
   cart = [],
   pending = null,
-  receipt = null;
+  receipt = null,
+  receiptKey = null,
+  receiptDetails = null,
+  receiptError = '',
+  receiptLoading = false,
+  receiptCheckedAt = null;
 let category = 'all',
   search = '',
   selectedProduct = null,
@@ -23,7 +28,11 @@ const money = (minorUnits, currency = menu?.currency ?? 'MXN') =>
   `${new Intl.NumberFormat('es-MX', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(minorUnits / 100)} ${currency}`;
 const items = () => menu?.items ?? [];
 const quantity = () => cart.reduce((sum, line) => sum + line.quantity, 0);
-const canOrder = () => !loading && Boolean(menu) && context?.kind === 'table';
+const canOrder = () =>
+  !loading &&
+  Boolean(menu) &&
+  (context?.kind === 'table' ||
+    (context?.kind === 'pickup' && (menu?.pickup?.availableNow || Boolean(pending))));
 const photo = (item) => {
   try {
     return item.imageUrl && new URL(item.imageUrl).protocol === 'https:' ? item.imageUrl : null;
@@ -148,7 +157,7 @@ document.addEventListener('click', (event) => {
 function saveState(required = false) {
   try {
     if (!storageKey) throw new Error();
-    localStorage.setItem(storageKey, JSON.stringify({ cart, pending, receipt }));
+    localStorage.setItem(storageKey, JSON.stringify({ cart, pending, receipt, receiptKey }));
     return true;
   } catch {
     if (required)
@@ -169,23 +178,58 @@ function readState() {
           uncertain: saved.pending.uncertain === true,
         }
       : null;
+    const lastOrderId = receipt?.orderId;
     receipt = UmiMenuAPI.parseReceipt(saved?.receipt);
+    if (lastOrderId !== receipt?.orderId) {
+      receiptDetails = null;
+      receiptCheckedAt = null;
+      receiptError = '';
+    }
+    receiptKey = /^[a-f0-9-]{36}$/i.test(saved?.receiptKey ?? '') ? saved.receiptKey : null;
     if (pending) cart = JSON.parse(JSON.stringify(pending.body.lines));
   } catch {
     cart = [];
     pending = null;
-    receipt = null;
+    ((receipt = null),
+      (receiptKey = null),
+      (receiptDetails = null),
+      (receiptError = ''),
+      (receiptLoading = false));
   }
 }
 function renderContext() {
-  const label = context?.kind === 'table' && menu ? menu.tableLabel : 'Consulta del menú';
+  const label =
+    context?.kind === 'table' && menu
+      ? menu.tableLabel
+      : context?.kind === 'pickup'
+        ? 'Para recoger'
+        : 'Consulta del menú';
   const description =
     context?.kind === 'table'
       ? 'El restaurante confirma tu pedido al enviarlo.'
-      : 'Para pedir desde la mesa, escanea su QR. Puedes consultar el menú sin hacer un pedido.';
+      : context?.kind === 'pickup'
+        ? 'Pago al recoger. El personal debe aceptar tu solicitud antes de prepararla.'
+        : 'Para pedir desde la mesa, escanea su QR. Puedes consultar el menú sin hacer un pedido.';
   $('#fulfillment').innerHTML =
     `<div class="row"><span class="context-icon">${icon('table')}</span><div><div class="context-title">${escapeHTML(label)}</div></div></div><p class="small muted">${escapeHTML(description)}</p>`;
   $('#mobile-context').textContent = label;
+  $('#pickup-start')?.remove();
+  if (context?.kind === 'browse' && menu?.locationId && menu?.pickup?.enabled) {
+    const button = document.createElement('button');
+    button.id = 'pickup-start';
+    button.className = 'secondary';
+    button.textContent = menu.pickup.availableNow
+      ? 'Ordena y recoge'
+      : 'Recogida no disponible ahora';
+    button.disabled = !menu.pickup.availableNow;
+    button.onclick = () => {
+      const url = new URL(location.href);
+      url.searchParams.set('locationId', menu.locationId);
+      url.searchParams.set('pickup', '1');
+      location.assign(url.pathname + url.search);
+    };
+    $('.welcome').after(button);
+  }
   $('.brand-name').textContent = menu?.merchantName ?? 'umi';
   const brand = $('.brand');
   brand.querySelector('.restaurant-logo')?.remove();
@@ -385,7 +429,7 @@ function addProductFromCard(id) {
   openProduct(id);
 }
 function renderProducts() {
-  if (context?.kind === 'browse' && !menu?.locationId) return;
+  if (context?.kind !== 'table' && !menu?.locationId) return;
   const published = items().some((item) => item.category?.id);
   const list = items().filter(
     (item) =>

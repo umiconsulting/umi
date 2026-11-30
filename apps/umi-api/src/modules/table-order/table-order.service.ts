@@ -1,3 +1,4 @@
+import { pickupAvailableNow, PICKUP_MAX_UNITS } from './public-menu-policy';
 import { DAY_KEYS, parseOpenHours, windowsOn, timeToMinutes } from '../business-hours/open-hours';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
@@ -113,6 +114,15 @@ export class TableOrderService {
       locations,
       locationId: selected?.id ?? null,
       locationName: selected?.name ?? null,
+      pickup: selected
+        ? await this.pickupPolicy(merchant.id, selected.id)
+        : {
+            enabled: false,
+            availableNow: false,
+            paymentOnCollection: true,
+            requiresStaffAcceptance: true,
+            maxUnits: PICKUP_MAX_UNITS,
+          },
       items: selected ? await this.menuItems(merchant.id, selected.id, merchant.currency) : [],
     };
   }
@@ -143,9 +153,23 @@ export class TableOrderService {
       profile: await this.publicProfile(credential.merchantId, credential.locationId),
       locationName: context.locationName,
       tableLabel,
+      serviceRequestsSupported:
+        (await this.repo.publicProfile(credential.merchantId, credential.locationId))
+          ?.serviceEnabled ?? false,
       currency: context.currency,
       paymentAtCounter: true,
       items: await this.menuItems(credential.merchantId, credential.locationId, context.currency),
+    };
+  }
+
+  private async pickupPolicy(merchantId: string, locationId: string) {
+    const row = await this.repo.publicProfile(merchantId, locationId);
+    return {
+      enabled: row?.pickupEnabled ?? false,
+      availableNow: row ? pickupAvailableNow(row) : false,
+      paymentOnCollection: true as const,
+      requiresStaffAcceptance: true as const,
+      maxUnits: PICKUP_MAX_UNITS,
     };
   }
 
@@ -173,6 +197,10 @@ export class TableOrderService {
             return { open: time(w.open), close: time(w.close) };
           });
     return {
+      phone: row.publicPhone,
+      instagramUrl: row.publicInstagramHandle
+        ? `https://www.instagram.com/${encodeURIComponent(row.publicInstagramHandle)}/`
+        : null,
       logoUrl: row.logoUrl?.startsWith('https://') ? row.logoUrl : null,
       address: row.address,
       latitude: row.latitude,
@@ -285,28 +313,13 @@ export class TableOrderService {
     throw refusal(outcome.failureCode);
   }
 
-  private async runPlaceOrder(
-    transaction: TransactionContext,
-    credential: ResolvedTableOrderCredential,
-    dto: PlaceTableOrderRequest,
-    orderContext: TableOrderContext,
-  ): Promise<BusinessOutcome<TableOrderPlaced>> {
-    const { client } = transaction;
-    const { merchantId, locationId } = credential;
-
-    // ── 1. The table must have a party on it, and it must still have one at COMMIT.
-    const table = await this.repo.lockTableState(
-      client,
-      merchantId,
-      locationId,
-      credential.tableId,
-    );
-    if (!table || table.seatedAt === null) {
-      return { ok: false, code: 'TABLE_NOT_OCCUPIED', failureClass: 'conflict', retryable: true };
-    }
-
-    // ── 2. Price every line from the server's catalog, and refuse the ones the
-    //       product's own rules do not allow.
+  async priceGuestLines(
+    client: TransactionContext['client'],
+    merchantId: string,
+    locationId: string,
+    currency: string,
+    requestedLines: PlaceTableOrderRequest['lines'],
+  ) {
     const lines: Array<{
       productId: string;
       name: string;
@@ -324,11 +337,11 @@ export class TableOrderService {
     const variants = await this.catalog.variantsByProduct(
       merchantId,
       locationId,
-      dto.lines.map((line) => line.productId),
-      orderContext.currency,
+      requestedLines.map((line) => line.productId),
+      currency,
       client,
     );
-    for (const line of dto.lines) {
+    for (const line of requestedLines) {
       const choices = variants.get(line.productId) ?? [];
       const selected = choices.find((variant) => variant.id === line.variantId);
       if (
@@ -336,9 +349,9 @@ export class TableOrderService {
         (line.variantId && (!selected || selected.availability !== 'enabled'))
       ) {
         return {
-          ok: false,
+          ok: false as const,
           code: 'VARIANT_NOT_AVAILABLE',
-          failureClass: 'validation',
+          failureClass: 'validation' as const,
           retryable: true,
         };
       }
@@ -367,6 +380,41 @@ export class TableOrderService {
         })),
       });
     }
+
+    return { ok: true as const, value: lines };
+  }
+
+  private async runPlaceOrder(
+    transaction: TransactionContext,
+    credential: ResolvedTableOrderCredential,
+    dto: PlaceTableOrderRequest,
+    orderContext: TableOrderContext,
+  ): Promise<BusinessOutcome<TableOrderPlaced>> {
+    const { client } = transaction;
+    const { merchantId, locationId } = credential;
+
+    // ── 1. The table must have a party on it, and it must still have one at COMMIT.
+    const table = await this.repo.lockTableState(
+      client,
+      merchantId,
+      locationId,
+      credential.tableId,
+    );
+    if (!table || table.seatedAt === null) {
+      return { ok: false, code: 'TABLE_NOT_OCCUPIED', failureClass: 'conflict', retryable: true };
+    }
+
+    // ── 2. Price every line from the server's catalog, and refuse the ones the
+    //       product's own rules do not allow.
+    const pricedLines = await this.priceGuestLines(
+      client,
+      merchantId,
+      locationId,
+      orderContext.currency,
+      dto.lines,
+    );
+    if (!pricedLines.ok) return pricedLines;
+    const lines = pricedLines.value;
 
     // ── 4. THE order, through THE writer. Idempotent on `externalRef` as well as on
     //       the journal, so even a race cannot produce two orders for one submission.
@@ -422,6 +470,7 @@ export class TableOrderService {
       credentialId: credential.credentialId,
       guestName: dto.guestName,
       guestPhone: dto.guestPhone,
+      trackingKeyHash: hashTableOrderToken(dto.idempotencyKey),
     });
 
     const total = await this.repo.orderTotal(client, written.orderId);
@@ -451,6 +500,7 @@ export class TableOrderService {
         unitCount,
         placedAt: new Date().toISOString(),
         created: true,
+        trackingSupported: true,
       },
     };
   }
@@ -471,7 +521,7 @@ export class TableOrderService {
     merchantId: string,
     locationId: string,
     productId: string,
-  ): Promise<BusinessOutcome<TableOrderPlaced>> {
+  ): Promise<Extract<BusinessOutcome<never>, { ok: false }>> {
     const [row] = await this.catalog.products({ merchantId, locationId, productId, limit: 1 });
     const code =
       row && row.availability === 'enabled'

@@ -43,6 +43,17 @@ test('POST envía sólo el contrato y conserva la clave y el cuerpo en el reinte
   const calls = [];
   t.mock.method(globalThis, 'fetch', async (url, init) => {
     calls.push({ url, init });
+    if (init.method === 'GET')
+      return response({
+        merchantHandle: 'review',
+        merchantName: 'Review',
+        currency: 'MXN',
+        paymentAtCounter: true,
+        locations: [{ id: id(7), name: 'Centro' }],
+        locationId: id(7),
+        locationName: 'Centro',
+        items: [],
+      });
     if (calls.length === 1) throw new TypeError('network lost');
     return response(receipt);
   });
@@ -62,4 +73,11 @@ test('POST envía sólo el contrato y conserva la clave y el cuerpo en el reinte
   assert.equal(calls[1].init.referrerPolicy, 'no-referrer');
   assert.deepEqual(JSON.parse(calls[1].init.body), pending);
   assert.equal(calls.length, 2);
+  await api.loadMenu({ kind: 'browse', handle: 'review', locationId: id(7) });
+  assert.equal(calls[2].init.method, 'GET');
+  assert.equal(calls[2].init.body, undefined);
+  assert.equal(
+    calls[2].url,
+    `https://api-staging.umiconsulting.co/api/public/menu/review?locationId=${id(7)}`,
+  );
 });

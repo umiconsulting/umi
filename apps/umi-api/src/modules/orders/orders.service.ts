@@ -75,6 +75,8 @@ function toOrderRow(r: Row): Row {
   const liveItems = items.filter((i: Row) => !i.voidedAt);
   return {
     order_id: r.id,
+    pickup_review_required: r.pickupReviewRequired ?? false,
+    pickup_expires_at: r.pickupExpiresAt ?? null,
     public_reference: r.publicReference ?? r.id,
     source: r.source,
     status: r.status,

@@ -30,13 +30,20 @@ export class TableOrderRateLimitGuard implements CanActivate {
     const request = http.getRequest<TableOrderRequest & FastifyRequest>();
     const reply = http.getResponse<FastifyReply>();
 
-    if ((request.method ?? 'GET').toUpperCase() === 'GET') {
+    if (
+      (request.method ?? 'GET').toUpperCase() === 'GET' ||
+      request.url.split('?')[0].endsWith('/status')
+    ) {
       this.hit(reply, `table-order-menu:${clientIp(request)}`, 120);
       return true;
     }
 
     const credentialId = request.tableOrderCredential?.credentialId;
-    this.hit(reply, `table-order-place:${clientIp(request)}`, 30);
+    this.hit(
+      reply,
+      `${credentialId ? 'table-order-place' : 'menu-pickup-place'}:${clientIp(request)}`,
+      credentialId ? 30 : 5,
+    );
     // TWELVE, not six. A table ordering in rounds reaches four orders without trying,
     // and every schema or state refusal costs an attempt — so a ceiling tight enough to
     // stop abuse must still leave room for a table of eight that mistyped twice. The

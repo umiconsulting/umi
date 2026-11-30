@@ -1,5 +1,22 @@
-import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
-import { PlaceTableOrderRequest, type PlaceTableOrderRequest as PlaceRequest } from '@umi/contract';
+import { TableServiceRequestsService } from './table-service-requests.service';
+import { PublicMenuOrdersService } from './public-menu-orders.service';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  PlaceTableOrderRequest,
+  PublicOrderStatusRequest,
+  RequestTableService,
+  type PlaceTableOrderRequest as PlaceRequest,
+} from '@umi/contract';
 import { ZodValidationPipe } from '../../shared/http/zod-validation.pipe';
 import { Public } from '../auth/public.decorator';
 import { TableOrderCredentialGuard, type TableOrderRequest } from './table-order-credential.guard';
@@ -32,7 +49,11 @@ import type { ResolvedTableOrderCredential } from './table-order.repository';
 @UseGuards(TableOrderCredentialGuard, TableOrderRateLimitGuard)
 @Controller('api/public/table-order')
 export class TableOrderController {
-  constructor(private readonly orders: TableOrderService) {}
+  constructor(
+    private readonly orders: TableOrderService,
+    private readonly publicOrders: PublicMenuOrdersService,
+    private readonly serviceRequests: TableServiceRequestsService,
+  ) {}
 
   /** The menu this table may order from. Read-only and safe to refresh. */
   @Get(':token')
@@ -51,6 +72,25 @@ export class TableOrderController {
     @Body(new ZodValidationPipe(PlaceTableOrderRequest)) dto: PlaceRequest,
   ) {
     return this.orders.placeOrder(credentialOf(request), dto);
+  }
+  @Post(':token/service-requests')
+  @HttpCode(201)
+  requestService(
+    @Req() request: TableOrderRequest,
+    @Body(new ZodValidationPipe(RequestTableService))
+    dto: { idempotencyKey: string; kind: 'help' | 'bill' },
+  ) {
+    return this.serviceRequests.request(credentialOf(request), dto);
+  }
+
+  @Post(':token/orders/:orderId/status')
+  @HttpCode(200)
+  status(
+    @Req() request: TableOrderRequest,
+    @Param('orderId', new ParseUUIDPipe()) orderId: string,
+    @Body(new ZodValidationPipe(PublicOrderStatusRequest)) dto: { receiptKey: string },
+  ) {
+    return this.publicOrders.tableStatus(credentialOf(request), orderId, dto.receiptKey);
   }
 }
 

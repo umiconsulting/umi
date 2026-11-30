@@ -12119,3 +12119,75 @@ msgstr "{0}: no sales in this period."
 #: src/screens/overview.jsx
 msgid "La comparación con el periodo anterior no está disponible."
 msgstr "The comparison with the previous period is not available."
+
+#: src/screens/orders.jsx
+msgid "Solicitud para recoger"
+msgstr "Pickup request"
+
+#: src/screens/orders.jsx
+msgid "Todavía no se envía a cocina. El teléfono lo escribió el cliente; no está verificado."
+msgstr "This request has not reached the kitchen. The customer supplied the phone number; it is unverified."
+
+#: src/screens/orders.jsx
+msgid "Contacté al cliente y confirmó el pedido y el pago al recoger."
+msgstr "I contacted the customer, who confirmed the order and payment on collection."
+
+#: src/screens/orders.jsx
+msgid "Aceptar y enviar a cocina"
+msgstr "Accept and send to kitchen"
+
+#: src/screens/orders.jsx
+msgid "Rechazar solicitud"
+msgstr "Reject request"
+
+#: src/screens/orders.jsx
+msgid "La solicitud venció. Recházala; el cliente debe enviar otra."
+msgstr "The request expired. Reject it; the customer must submit another request."
+
+#: src/screens/settings.jsx
+msgid "Pedidos para recoger desde el menú"
+msgstr "Pickup orders from the menu"
+
+#: src/screens/settings.jsx
+msgid "Pago al recoger. El personal confirma el contacto y acepta cada solicitud en Pedidos antes de enviarla a cocina."
+msgstr "Payment on collection. Staff confirm contact and accept each request in Orders before they send it to the kitchen."
+
+#: src/screens/orders.jsx
+msgid "No pudimos cargar las solicitudes de mesa. Actualiza para reintentar."
+msgstr "We could not load table requests. Refresh to try again."
+
+#: src/screens/orders.jsx
+msgid "Solicitudes de mesa"
+msgstr "Table requests"
+
+#: src/screens/orders.jsx
+msgid "Pide la cuenta"
+msgstr "Requests the bill"
+
+#: src/screens/orders.jsx
+msgid "Solicita ayuda"
+msgstr "Requests help"
+
+#: src/screens/orders.jsx
+msgid "Marcar como atendida"
+msgstr "Mark as attended"
+
+#: src/screens/settings.jsx
+msgid "Solicitudes de ayuda y cuenta desde la mesa"
+msgstr "Help and bill requests from the table"
+
+#: src/screens/settings.jsx
+msgid "El personal debe atender estas solicitudes desde Pedidos."
+msgstr "Staff must attend these requests in Orders."
+
+#: src/screens/settings.jsx
+msgid "Teléfono público del restaurante"
+msgstr "Public restaurant phone"
+
+#: src/screens/settings.jsx
+msgid "Este número será visible en el menú digital."
+msgstr "This number will be visible on the digital menu."
+
+#: src/screens/settings.jsx
+msgid "Instagram público del restaurante"
+msgstr "Public restaurant Instagram"
