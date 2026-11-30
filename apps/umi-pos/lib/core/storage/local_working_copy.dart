@@ -183,6 +183,7 @@ final class LocalCatalogSnapshot {
 /// The schema stores the contract JSON beside the indexes the till uses. A
 /// contract field therefore survives a local round trip without a second model.
 final class SqliteLocalDatabase implements LocalDatabase, LocalWorkingCopy {
+  static const _maxCatalogFilterPages = 20;
   SqliteLocalDatabase({DatabaseFactory? factory, String? path})
     : _factoryOverride = factory,
       _pathOverride = path;
@@ -471,7 +472,6 @@ final class SqliteLocalDatabase implements LocalDatabase, LocalWorkingCopy {
       whereArgs: [partition.key, filterKey],
       limit: 1,
     );
-    if (pages.isEmpty) return null;
     final meta = await database.query(
       'catalog_partitions',
       where: 'partition_key = ?',
@@ -479,8 +479,67 @@ final class SqliteLocalDatabase implements LocalDatabase, LocalWorkingCopy {
       limit: 1,
     );
     if (meta.isEmpty) return null;
-    final pageVersion = pages.first['catalog_version'] as String?;
     final currentVersion = meta.first['catalog_version'] as String;
+    if (pages.isEmpty) {
+      if ((categoryId == null && (search == null || search.trim().isEmpty)) ||
+          barcode != null) {
+        return null;
+      }
+      final rootPages = await database.query(
+        'catalog_pages',
+        where: 'partition_key = ? AND filter_key = ?',
+        whereArgs: [partition.key, _filterKey()],
+        limit: 1,
+      );
+      if (rootPages.isEmpty ||
+          (rootPages.first['catalog_version'] as String?) != currentVersion) {
+        return null;
+      }
+      final categories = await database.query(
+        'catalog_categories',
+        where: 'partition_key = ? AND deleted_at IS NULL',
+        whereArgs: [partition.key],
+        orderBy: 'display_order, category_id',
+      );
+      final whereParts = <String>['partition_key = ?', 'deleted_at IS NULL'];
+      final whereArgs = <Object?>[partition.key];
+      if (categoryId != null) {
+        whereParts.add('category_id = ?');
+        whereArgs.add(categoryId);
+      }
+      final normalizedSearch = search?.trim().toLowerCase();
+      if (normalizedSearch != null && normalizedSearch.isNotEmpty) {
+        whereParts.add('search_text LIKE ?');
+        whereArgs.add('%$normalizedSearch%');
+      }
+      final derivedProducts = await database.query(
+        'catalog_products',
+        columns: ['payload_json'],
+        where: whereParts.join(' AND '),
+        whereArgs: whereArgs,
+        orderBy: 'product_name COLLATE NOCASE, product_id',
+      );
+      return LocalCatalogSnapshot(
+        categories: categories
+            .map(
+              (row) => CatalogCategory.fromJson(
+                _decodeObject(row['payload_json'] as String),
+              ),
+            )
+            .toList(growable: false),
+        products: derivedProducts
+            .map(
+              (row) => CatalogProductSummary.fromJson(
+                _decodeObject(row['payload_json'] as String),
+              ),
+            )
+            .toList(growable: false),
+        catalogVersion: currentVersion,
+        updatedAt: meta.first['updated_at'] as String,
+        nextCursor: null,
+      );
+    }
+    final pageVersion = pages.first['catalog_version'] as String?;
     if (pageVersion != currentVersion) return null;
     final categories = await database.query(
       'catalog_categories',
@@ -696,6 +755,38 @@ final class SqliteLocalDatabase implements LocalDatabase, LocalWorkingCopy {
           where: 'partition_key = ?',
           whereArgs: [partition.key],
         );
+      }
+
+      // Derived filter pages are a cache, not the catalog. Keep the canonical
+      // root plus the newest bounded set of search/category/barcode pages; the
+      // shared product rows stay untouched.
+      final pages = await transaction.query(
+        'catalog_pages',
+        columns: ['filter_key'],
+        where: 'partition_key = ?',
+        orderBy: 'refreshed_at DESC, filter_key ASC',
+        whereArgs: [partition.key],
+      );
+      if (pages.length > _maxCatalogFilterPages) {
+        final keep = <String>{
+          _catalogPageRoot,
+          for (final row in pages.take(_maxCatalogFilterPages))
+            row['filter_key'] as String,
+        };
+        for (final row in pages) {
+          final filter = row['filter_key'] as String;
+          if (keep.contains(filter)) continue;
+          await transaction.delete(
+            'catalog_page_products',
+            where: 'partition_key = ? AND filter_key = ?',
+            whereArgs: [partition.key, filter],
+          );
+          await transaction.delete(
+            'catalog_pages',
+            where: 'partition_key = ? AND filter_key = ?',
+            whereArgs: [partition.key, filter],
+          );
+        }
       }
     });
   }

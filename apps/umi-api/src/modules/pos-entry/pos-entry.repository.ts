@@ -168,7 +168,9 @@ export class PosEntryRepository {
       );
       const authorized = authorization.rows[0];
       if (!authorized) return null;
-      // Serialize starts for this user across devices before any recovery write.
+      // Normal operators remain exclusive across devices. The enabled Android review
+      // owner can enter from a fresh installation without access to the previous POS.
+      // The grant table is constrained to the reserved demo merchant.
       const otherPos = await client.query(
         `SELECT os.id FROM runtime.operator_session os
          JOIN runtime.session s ON s.id=os.durable_session_id
@@ -176,8 +178,16 @@ export class PosEntryRepository {
          WHERE os.merchant_id=$1::uuid AND os.user_id=$2::uuid
            AND os.device_id<>$3::uuid AND os.state IN ('active','locked')
            AND os.expires_at>now() AND s.is_active AND s.expires_at>now()
-           AND d.status='active' LIMIT 1`,
-        [input.merchantId, input.userId, input.deviceId],
+           AND d.status='active'
+           AND NOT EXISTS (
+             SELECT 1 FROM runtime.app_review_access review
+             JOIN merchant.device incoming ON incoming.id=$3::uuid
+               AND incoming.merchant_id=review.merchant_id
+               AND incoming.kind='pos_terminal' AND incoming.platform='android'
+             WHERE review.merchant_id=$1::uuid AND review.location_id=$4::uuid
+               AND review.created_by=$2::uuid AND review.enabled
+           ) LIMIT 1`,
+        [input.merchantId, input.userId, input.deviceId, input.locationId],
       );
       if (otherPos.rowCount) {
         throw new ConflictException({ code: 'OPERATOR_SESSION_BUSY' });
@@ -219,12 +229,10 @@ export class PosEntryRepository {
       }
       const prior = candidates.rows[0];
       const resumed = prior != null && prior.durableSessionId !== input.durableSessionId;
-      const permissions =
-        !prior || authorized.permissions.includes('*')
-          ? (prior?.permissions ?? authorized.permissions)
-          : prior.permissions.includes('*')
-            ? authorized.permissions
-            : prior.permissions.filter((permission) => authorized.permissions.includes(permission));
+      // Always reflect the staff member's live authorization when starting or
+      // resuming a session so newly granted permissions (e.g. `order.fire`) are
+      // picked up on PIN unlock while revoked permissions are still removed.
+      const permissions = authorized.permissions;
       if (prior) {
         await client.query(
           `UPDATE runtime.operator_session SET state='ended',ended_at=now(),last_activity_at=now()

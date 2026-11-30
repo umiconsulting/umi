@@ -143,6 +143,7 @@ export class PosOfflineRepository {
     officialId: string | null = null,
     replayOperatorSessionId: string = command.operatorSessionId,
     streamKey: string | null = null,
+    skippedReason: string | null = null,
   ): Promise<ReplayResult> {
     const provisionalId = normalizeProvisionalId(command.provisionalId);
     return this.pg.runWithMerchant(
@@ -190,7 +191,13 @@ export class PosOfflineRepository {
              FROM merchant.offline_replay_conflict
              WHERE merchant_id=$1::uuid AND device_id=$2::uuid
                AND credential_version=$3 AND command_id=$4::uuid
-               AND resolution_state='resolved'
+               AND (
+                 resolution_state='resolved'
+                 OR (
+                   command_type='pos.checkout.cash'
+                   AND classification IN ('offline_limit_exceeded','stream_blocked','command_expired')
+                 )
+               )
              LIMIT 1`,
             [
               command.merchantId,
@@ -253,9 +260,17 @@ export class PosOfflineRepository {
               SET resolution_state='resolved',
                   resolution_acknowledged_at=COALESCE(resolution_acknowledged_at, clock_timestamp()),
                   last_observed_at=clock_timestamp()
-            WHERE merchant_id=$1::uuid AND device_id=$2::uuid AND command_id=$3::uuid
+            WHERE merchant_id=$1::uuid AND device_id=$2::uuid
+              AND (
+                command_id=$3::uuid
+                OR (
+                  $4::text IS NOT NULL
+                  AND $5::text = 'pos.checkout.cash'
+                  AND stream_key = $4::text
+                )
+              )
               AND resolution_state <> 'resolved'`,
-          [command.merchantId, command.deviceId, command.commandId],
+          [command.merchantId, command.deviceId, command.commandId, streamKey, command.commandType],
         );
         if (officialCommit && provisionalId) {
           await client.query(
@@ -263,7 +278,7 @@ export class PosOfflineRepository {
             (merchant_id,location_id,device_id,command_id,provisional_id,official_sale_id,
              official_receipt_id,official_receipt_number,reconciliation_reference)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-           ON CONFLICT (merchant_id,provisional_id) DO NOTHING`,
+           ON CONFLICT DO NOTHING`,
             [
               command.merchantId,
               command.locationId,
@@ -282,7 +297,10 @@ export class PosOfflineRepository {
            WHERE merchant_id=$1 AND provisional_id=$2`,
             [command.merchantId, provisionalId],
           );
-          if (mapping.rows[0]?.officialSaleId !== officialCommit.officialSaleId) {
+          if (
+            mapping.rows[0]?.officialSaleId &&
+            mapping.rows[0].officialSaleId !== officialCommit.officialSaleId
+          ) {
             throw new Error('PROVISIONAL_MAPPING_CONFLICT');
           }
         }
@@ -296,7 +314,8 @@ export class PosOfflineRepository {
             'commandType',$4::text,
             'deviceSequence',$5::bigint,
             'originDeviceId',$6::text,
-            'originOperatorSessionId',$7::text
+            'originOperatorSessionId',$7::text,
+            'skippedReason',$8::text
           ),$3::text,'')`,
           [
             command.merchantId,
@@ -306,6 +325,7 @@ export class PosOfflineRepository {
             command.deviceSequence,
             command.originDeviceId ?? null,
             command.originOperatorSessionId ?? null,
+            skippedReason,
           ],
         );
         return result;
@@ -324,12 +344,32 @@ export class PosOfflineRepository {
       merchantId,
       locationId,
       `SELECT count(*)::text AS count,
-              COALESCE(sum((payload->'snapshot'->>'amountDueMinorUnits')::bigint),0)::text
+              COALESCE(sum((c.payload->'snapshot'->>'amountDueMinorUnits')::bigint),0)::text
                 AS amount
-       FROM merchant.offline_replay_command
-       WHERE merchant_id=$1::uuid AND location_id=$2::uuid AND device_id=$3::uuid
-        AND command_type='pos.checkout.cash'
-        AND payload->>'policyFingerprint'=$4`,
+       FROM merchant.offline_replay_command c
+       WHERE c.merchant_id=$1::uuid AND c.location_id=$2::uuid AND c.device_id=$3::uuid
+        AND c.command_type='pos.checkout.cash'
+        AND c.payload->>'policyFingerprint'=$4
+        AND c.accepted_at >= COALESCE(
+          (
+            SELECT s.opened_at
+            FROM merchant.cash_shift s
+            WHERE s.merchant_id=$1::uuid
+              AND s.location_id=$2::uuid
+              AND s.status='open'
+            ORDER BY s.opened_at DESC
+            LIMIT 1
+          ),
+          (
+            SELECT COALESCE(s.closed_at, s.opened_at)
+            FROM merchant.cash_shift s
+            WHERE s.merchant_id=$1::uuid
+              AND s.location_id=$2::uuid
+            ORDER BY s.opened_at DESC
+            LIMIT 1
+          ),
+          clock_timestamp() - interval '12 hours'
+        )`,
       [merchantId, locationId, deviceId, policyFingerprint],
     );
     return {
@@ -366,6 +406,7 @@ export class PosOfflineRepository {
       officialId: string | null;
       retryable: boolean;
       id: string;
+      resolutionState: 'open' | 'acknowledged' | 'resolved';
     }>(
       merchantId,
       locationId,
@@ -377,7 +418,7 @@ export class PosOfflineRepository {
               guidance_code AS "guidanceCode",
               correlation_id AS "correlationId",
               official_id::text AS "officialId",
-              retryable,id::text
+              retryable,id::text,resolution_state AS "resolutionState"
        FROM merchant.offline_replay_conflict
        WHERE merchant_id=$1::uuid AND location_id=$2::uuid
          AND device_id=$3::uuid AND credential_version=$4
@@ -387,10 +428,11 @@ export class PosOfflineRepository {
     );
     const row = conflict.rows[0];
     if (!row) return null;
+    const discarded = row.resolutionState === 'resolved';
     return {
       commandId: row.commandId,
       deviceSequence: Number(row.deviceSequence),
-      status: 'conflict' as const,
+      status: discarded ? ('rejected' as const) : ('conflict' as const),
       officialId: row.officialId,
       officialCommit: null,
       serverConflictReference: row.id,
@@ -400,7 +442,7 @@ export class PosOfflineRepository {
         blocksFollowing: row.blocksFollowing,
         operatorActionRequired: row.operatorActionRequired,
         managerActionRequired: row.managerActionRequired,
-        guidanceCode: row.guidanceCode,
+        guidanceCode: discarded ? 'conflict_discarded' : row.guidanceCode,
         correlationId: row.correlationId,
       },
     };
@@ -586,7 +628,8 @@ export class PosOfflineRepository {
          RETURNING device_id
        ),
        conflict_row AS (
-         SELECT id,device_sequence,resolution_state,command_type,stream_key,classification
+         SELECT id,device_sequence,resolution_state,command_type,stream_key,classification,
+                retryable,guidance_code
          FROM merchant.offline_replay_conflict
          WHERE merchant_id=$1::uuid AND location_id=$2::uuid
            AND device_id=$3::uuid AND command_id=$4::uuid
@@ -627,7 +670,22 @@ export class PosOfflineRepository {
              'pos.cart.clear',
              'pos.cart.prepare',
              'pos.cart.fire',
-             'pos.cart.fulfillment.set'
+             'pos.cart.fulfillment.set',
+             -- A KDS transition the kitchen refused is already superseded by the
+             -- server's authoritative ticket state. Leaving it un-discardable
+             -- blocked every following command on the till's stream forever.
+             'pos.kds.command'
+           )
+           -- The KDS type alone is not a verdict. Only the kitchen's own
+           -- non-retryable refusal may be discarded; an integrity, sequence or
+           -- unsupported-command conflict stays for review.
+           AND (
+             c.command_type <> 'pos.kds.command'
+             OR (
+               c.classification='server_validation_failed'
+               AND c.retryable=false
+               AND c.guidance_code LIKE 'kitchen_refusal:%'
+             )
            )
          )
        ),
@@ -799,6 +857,7 @@ export class PosOfflineRepository {
     blocksFollowing: boolean,
     guidanceCode: string = classification,
     retryable = false,
+    managerActionRequired = false,
   ): ReplayResult {
     return {
       commandId: command.commandId,
@@ -812,11 +871,78 @@ export class PosOfflineRepository {
         retryable,
         blocksFollowing,
         operatorActionRequired: true,
-        managerActionRequired: false,
+        managerActionRequired,
         guidanceCode,
         correlationId: command.commandId,
       },
     };
+  }
+
+  private async insertManagerConflictRow(
+    command: OfflineCommand,
+    classification: ConflictClassification,
+    blocksFollowing: boolean,
+    guidanceCode: string,
+    streamKey: string | null,
+    retryable: boolean,
+    advanceProcessed: boolean,
+  ): Promise<string> {
+    return this.pg.runWithMerchant(
+      command.merchantId,
+      getRequestContext()?.userId ?? null,
+      async (client) => {
+        const { rows } = await client.query<{ id: string }>(
+          `INSERT INTO merchant.offline_replay_conflict
+             (merchant_id,location_id,device_id,credential_version,command_id,
+              device_sequence,classification,blocks_following,
+              operator_action_required,manager_action_required,guidance_code,
+              correlation_id,provisional_id,command_type,stream_key,retryable)
+           VALUES
+             ($1::uuid,$2::uuid,$3::uuid,$4,$5::uuid,$6,$7::text,$8,
+              true,true,$9::text,$5::text,$10::uuid,$11::text,$12::text,$13)
+           ON CONFLICT (merchant_id,device_id,command_id) DO UPDATE
+             SET last_observed_at=clock_timestamp()
+           RETURNING id::text AS id`,
+          [
+            command.merchantId,
+            command.locationId,
+            command.deviceId,
+            command.deviceCredentialVersion,
+            command.commandId,
+            command.deviceSequence,
+            classification,
+            blocksFollowing,
+            guidanceCode,
+            normalizeProvisionalId(command.provisionalId),
+            command.commandType,
+            streamKey,
+            retryable,
+          ],
+        );
+        if (advanceProcessed) {
+          await client.query(
+            `INSERT INTO merchant.device_replay_cursor
+               (merchant_id,location_id,device_id,credential_version,last_processed_sequence)
+             VALUES ($1::uuid,$2::uuid,$3::uuid,$4,$5)
+             ON CONFLICT (device_id,credential_version) DO UPDATE
+               SET last_processed_sequence=GREATEST(
+                     merchant.device_replay_cursor.last_processed_sequence,
+                     excluded.last_processed_sequence
+                   ),
+                   updated_at=clock_timestamp()`,
+            [
+              command.merchantId,
+              command.locationId,
+              command.deviceId,
+              command.deviceCredentialVersion,
+              command.deviceSequence,
+            ],
+          );
+        }
+        return rows[0].id;
+      },
+      command.locationId,
+    );
   }
 
   async recordConflict(
@@ -824,8 +950,28 @@ export class PosOfflineRepository {
     classification: ConflictClassification,
     blocksFollowing: boolean,
     guidanceCode: string = classification,
+    managerActionRequired = false,
   ): Promise<ReplayResult> {
-    const result = this.conflict(command, classification, blocksFollowing, guidanceCode);
+    const result = this.conflict(
+      command,
+      classification,
+      blocksFollowing,
+      guidanceCode,
+      false,
+      managerActionRequired,
+    );
+    if (managerActionRequired) {
+      const id = await this.insertManagerConflictRow(
+        command,
+        classification,
+        blocksFollowing,
+        guidanceCode,
+        null,
+        false,
+        !blocksFollowing,
+      );
+      return { ...result, serverConflictReference: id };
+    }
     const { rows } = await this.scopedQuery<{ id: string }>(
       command.merchantId,
       command.locationId,
@@ -863,8 +1009,28 @@ export class PosOfflineRepository {
     streamKey: string,
     guidanceCode: string = classification,
     retryable = false,
+    managerActionRequired = false,
   ): Promise<ReplayResult> {
-    const result = this.conflict(command, classification, false, guidanceCode, retryable);
+    const result = this.conflict(
+      command,
+      classification,
+      false,
+      guidanceCode,
+      retryable,
+      managerActionRequired,
+    );
+    if (managerActionRequired) {
+      const id = await this.insertManagerConflictRow(
+        command,
+        classification,
+        false,
+        guidanceCode,
+        streamKey,
+        retryable,
+        true,
+      );
+      return { ...result, serverConflictReference: id };
+    }
     const { rows } = await this.scopedQuery<{ id: string }>(
       command.merchantId,
       command.locationId,
@@ -933,11 +1099,155 @@ export class PosOfflineRepository {
            AND device_id=$3::uuid
            AND credential_version=$4
            AND command_id=$5::uuid
-           AND resolution_state='resolved'
+           AND (
+             resolution_state='resolved'
+             OR (
+               command_type='pos.checkout.cash'
+               AND classification IN ('offline_limit_exceeded','stream_blocked','command_expired')
+             )
+           )
        ) AS found`,
       [merchantId, locationId, deviceId, credentialVersion, commandId],
     );
     return rows[0]?.found === true;
+  }
+
+  async cartStateForReplay(
+    merchantId: string,
+    locationId: string,
+    cartId: string,
+  ): Promise<{
+    id: string;
+    status: string;
+    lifecycleState: string;
+    version: number;
+    operatorSessionId: string;
+  } | null> {
+    const { rows } = await this.scopedQuery<{
+      id: string;
+      status: string;
+      lifecycleState: string;
+      version: number;
+      operatorSessionId: string;
+    }>(
+      merchantId,
+      locationId,
+      `SELECT id::text AS id,
+              status,
+              lifecycle_state AS "lifecycleState",
+              version,
+              operator_session_id::text AS "operatorSessionId"
+       FROM merchant.pos_cart
+       WHERE merchant_id=$1::uuid AND location_id=$2::uuid AND id=$3::uuid
+       LIMIT 1`,
+      [merchantId, locationId, cartId],
+    );
+    return rows[0] ?? null;
+  }
+
+  async resumeSuspendedCartForReplay(
+    merchantId: string,
+    locationId: string,
+    cartId: string,
+    operatorSessionId: string,
+    resumeFromSuspended: boolean,
+  ): Promise<number | null> {
+    const { rows } = await this.scopedQuery<{ version: number }>(
+      merchantId,
+      locationId,
+      `WITH parked AS (
+         UPDATE merchant.pos_cart other
+         SET lifecycle_state='suspended',
+             updated_at=clock_timestamp()
+         FROM merchant.pos_cart target
+         WHERE target.merchant_id=$1::uuid
+           AND target.location_id=$2::uuid
+           AND target.id=$3::uuid
+           AND $5::boolean
+           AND other.merchant_id=$1::uuid
+           AND other.location_id=$2::uuid
+           AND other.operator_user_id=target.operator_user_id
+           AND other.id <> target.id
+           AND other.status IN ('draft','prepared')
+           AND other.lifecycle_state IN ('building_cart','ready_for_checkout','recovered')
+       )
+       UPDATE merchant.pos_cart
+       SET lifecycle_state=CASE
+             WHEN $5::boolean AND lifecycle_state='suspended' THEN 'recovered'
+             ELSE lifecycle_state
+           END,
+           operator_session_id=$4::uuid,
+           updated_at=clock_timestamp()
+       WHERE merchant_id=$1::uuid
+         AND location_id=$2::uuid
+         AND id=$3::uuid
+         AND status IN ('draft','prepared')
+       RETURNING version`,
+      [merchantId, locationId, cartId, operatorSessionId, resumeFromSuspended],
+    );
+    return rows[0]?.version ?? null;
+  }
+
+  async committedSaleForCart(
+    merchantId: string,
+    locationId: string,
+    cartId: string,
+  ): Promise<{
+    saleId: string;
+    receiptId: string;
+    receiptNumber: string;
+    businessDate: string;
+    committedAt: string;
+    paymentAttemptId: string;
+    paymentAmountMinorUnits: number;
+    paymentCurrency: string;
+    paymentCorrelationId: string;
+  } | null> {
+    const { rows } = await this.scopedQuery<{
+      saleId: string;
+      receiptId: string;
+      receiptNumber: string;
+      businessDate: string;
+      committedAt: string;
+      paymentAttemptId: string;
+      paymentAmountMinorUnits: string;
+      paymentCurrency: string;
+      paymentCorrelationId: string;
+    }>(
+      merchantId,
+      locationId,
+      `SELECT s.id::text AS "saleId",
+              s.receipt_snapshot_id::text AS "receiptId",
+              r.receipt_number AS "receiptNumber",
+              r.business_date::text AS "businessDate",
+              s.committed_at::text AS "committedAt",
+              s.payment_attempt_id::text AS "paymentAttemptId",
+              p.amount_minor_units::text AS "paymentAmountMinorUnits",
+              p.currency AS "paymentCurrency",
+              COALESCE(p.correlation_id, s.id::text) AS "paymentCorrelationId"
+       FROM merchant.pos_committed_sale s
+       JOIN merchant.receipt_snapshot r ON r.id = s.receipt_snapshot_id
+       JOIN merchant.pos_payment_attempt p ON p.id = s.payment_attempt_id
+       WHERE s.merchant_id=$1::uuid
+         AND s.location_id=$2::uuid
+         AND s.cart_id=$3::uuid
+       ORDER BY s.committed_at DESC
+       LIMIT 1`,
+      [merchantId, locationId, cartId],
+    );
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      saleId: row.saleId,
+      receiptId: row.receiptId,
+      receiptNumber: row.receiptNumber,
+      businessDate: row.businessDate,
+      committedAt: row.committedAt,
+      paymentAttemptId: row.paymentAttemptId,
+      paymentAmountMinorUnits: Number(row.paymentAmountMinorUnits),
+      paymentCurrency: row.paymentCurrency,
+      paymentCorrelationId: row.paymentCorrelationId,
+    };
   }
 }
 

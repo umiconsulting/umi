@@ -5,7 +5,6 @@ import { spawnSync } from 'node:child_process';
 const jsonFiles = [
   'package.json',
   'config/git-whitespace-baseline.json',
-  'config/lint-warning-baseline.json',
   'docs/architecture-transition/CURRENT_PLATFORM_STATE.json',
   'docs/architecture-transition/PHASE_INDEX.json',
   'docs/product/umipos-product-roadmap.json',
@@ -48,7 +47,7 @@ const upstreamRef = () => {
   });
   return result.status === 0 && result.stdout.trim().length > 0 ? result.stdout.trim() : null;
 };
-const baseRef = process.env.PR_BASE_REF ?? upstreamRef() ?? 'origin/main';
+const baseRef = process.env.PR_BASE_REF ?? upstreamRef() ?? 'origin/dev';
 const mergeBase = runGit(['merge-base', baseRef, 'HEAD']);
 runGit(['diff', '--check']);
 runGit(['diff', '--cached', '--check']);

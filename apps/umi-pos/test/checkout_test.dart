@@ -2446,6 +2446,26 @@ void main() {
   }
 
   testWidgets(
+    'portrait 600dp tablet with 0.85 font scale stays single-column instead of squeezing 3 columns',
+    (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 0.85;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final sheet = await _openTenderSheet(
+        tester,
+        _CheckoutRepository(),
+        policy: CheckoutPolicy.fromJson(_policy),
+        viewport: const Size(600, 1005),
+      );
+      final work = tester.getRect(
+        find.byKey(const ValueKey('checkout-keypad')),
+      );
+      expect(work.width, greaterThan(400));
+      expect(tester.takeException(), isNull);
+      await sheet.dispose();
+    },
+  );
+
+  testWidgets(
     'phone checkout keeps method row, full cash keypad and charge reachable with the locked shell',
     (tester) async {
       final sheet = await _openTenderSheet(
@@ -3704,6 +3724,36 @@ void main() {
         );
         expect(tester.takeException(), isNull);
       }
+      await sheet.dispose();
+    },
+  );
+  testWidgets(
+    'compact portrait phone (411x731) keeps full 4-row cash keypad visible above change and charge',
+    (tester) async {
+      final sheet = await _openTenderSheet(
+        tester,
+        _CheckoutRepository(),
+        policy: CheckoutPolicy.fromJson(_policy),
+      );
+      const size = Size(411, 731);
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      await tester.pumpAndSettle();
+
+      final chargeRect = tester.getRect(
+        find.byKey(const ValueKey('checkout-charge')),
+      );
+      expect(chargeRect.bottom, lessThanOrEqualTo(size.height));
+      for (final digit in const ['1', '4', '7', '0', '.']) {
+        final keyRect = tester.getRect(find.text(digit).first);
+        expect(
+          keyRect.bottom,
+          lessThan(chargeRect.top),
+          reason:
+              'Numpad key "$digit" should stay completely visible above charge',
+        );
+      }
+      expect(tester.takeException(), isNull);
       await sheet.dispose();
     },
   );
