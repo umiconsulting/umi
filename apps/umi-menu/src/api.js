@@ -183,3 +183,22 @@ export function requestTableService(context, body) {
     RequestTableService.parse(body),
   );
 }
+
+const pickupContactSchema = PlacePickupOrderRequest.pick({ guestName: true, guestPhone: true });
+export function validatePickupContact(name, phone) {
+  const compactPhone = String(phone ?? '').replace(/[\s()-]/g, '');
+  const result = pickupContactSchema.safeParse({
+    guestName: String(name ?? '').trim(),
+    guestPhone: /^\d{10}$/.test(compactPhone) ? `+52${compactPhone}` : compactPhone,
+  });
+  if (result.success) return { success: true, data: result.data, errors: {} };
+  const errors = {};
+  for (const issue of result.error.issues) {
+    if (issue.path[0] === 'guestName')
+      errors.name = 'Escribe el nombre de quien recoge (entre 2 y 160 caracteres).';
+    if (issue.path[0] === 'guestPhone')
+      errors.phone =
+        'Revisa el teléfono: en México usa 10 dígitos; para otro país incluye + y su código.';
+  }
+  return { success: false, errors };
+}

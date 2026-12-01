@@ -1,5 +1,14 @@
 # Bitácora de Umi Menu
 
+## 2026-11-30 — Personalización y confirmación
+
+- Tamaño/presentación, opciones y extras en una sola pantalla del producto, con reglas por grupo y resumen de la selección.
+- Límite de unidades de recogida aplicado en editor, edición, carrito, combinación y deshacer, usando el máximo publicado.
+- Total estimado destacado y costos de presentación/extras en la confirmación.
+- Errores de nombre/teléfono junto al campo, foco en el primer error y conservación del texto durante la misma visita.
+- Reutilización del contrato para validar contacto; los datos del intento pendiente permanecen bloqueados.
+- La única prueba del menú incorpora contacto válido/inválido. No se agregan casos ni suites.
+
 ## 2026-11-30 — Recuperación y accesibilidad
 
 - Lectura atómica del borrador; un fallo de acceso o JSON inválido conserva el carrito en memoria.

@@ -207,3 +207,18 @@ Los envíos usan Web Locks entre pestañas del mismo origen y una clave de idemp
 Una recarga no reenvía automáticamente; el usuario comprueba el mismo intento pendiente.
 Una respuesta tardía de seguimiento sólo actualiza el recibo cuyo identificador y comprobante coinciden.
 La comprobación local no sustituye la certificación del servidor ni cubre sincronización entre dispositivos.
+
+## Personalización en una sola pantalla
+
+El botón + abre el mismo producto para elegir tamaño o presentación, opciones, extras,
+cantidad e indicaciones. No hay un asistente por pasos. Los grupos conservan nombres,
+orden y límites publicados por la API. Cada grupo indica si es obligatorio u opcional;
+la selección y el importe estimado se actualizan sin salir del producto.
+Un producto sin grupos no muestra secciones vacías. Editar conserva las elecciones del carrito.
+
+Para recoger, el editor, el carrito y deshacer respetan el máximo de unidades que publica
+la API, sumando todos los productos. Ese límite no sustituye la validación del servidor.
+La confirmación muestra el total estimado y los importes de las presentaciones y extras.
+Nombre y teléfono se validan con el contrato compartido, junto a cada campo; el primer
+error recibe el foco. El texto se conserva al corregir o cerrar la confirmación en la misma
+visita, y se limpia después del envío confirmado. No se considera un teléfono verificado.

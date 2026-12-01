@@ -21,6 +21,7 @@ let category = 'all',
   search = '',
   selectedProduct = null,
   selectedQty = 1,
+  selectedCartIndex = null,
   sending = false,
   loading = true;
 let toastTimer;
@@ -530,9 +531,51 @@ function selectedLine() {
     note: $('#product-note')?.value.trim() || null,
   };
 }
+function orderUnitLimit() {
+  return context?.kind === 'pickup' && menu?.pickup ? menu.pickup.maxUnits : Infinity;
+}
+function ensureOrderUnitLimit(lines) {
+  const limit = orderUnitLimit();
+  const total = lines.reduce((sum, line) => sum + line.quantity, 0);
+  if (total > limit)
+    throw new Error(
+      `El pedido tendría ${total} unidades. Para recoger se permiten hasta ${limit}; reduce la cantidad o quita otro producto.`,
+    );
+  return lines;
+}
+function productQuantityLimit() {
+  const originalUnits = selectedCartIndex === null ? 0 : (cart[selectedCartIndex]?.quantity ?? 0);
+  return Math.max(0, Math.min(50, orderUnitLimit() - quantity() + originalUnits));
+}
+function optionGroupMarkup(group, editable) {
+  const rule =
+    group.maxSelect === 1
+      ? group.minSelect
+        ? 'Elige una opción.'
+        : 'Puedes elegir una opción.'
+      : group.maxSelect === null
+        ? group.minSelect
+          ? `Elige al menos ${group.minSelect}.`
+          : 'Elige las opciones que quieras.'
+        : group.minSelect === group.maxSelect
+          ? `Elige ${group.minSelect}.`
+          : group.minSelect
+            ? `Elige entre ${group.minSelect} y ${group.maxSelect}.`
+            : `Elige hasta ${group.maxSelect}.`;
+  const description = `option-help-${group.id}`;
+  return `<fieldset class="option-group" data-option-group="${group.id}" aria-describedby="${description}" ${editable ? '' : 'disabled'}><legend>${escapeHTML(group.name)} <span class="selection-badge">${group.minSelect ? 'Obligatorio' : 'Opcional'}</span></legend><p class="selection-rule" id="${description}">${rule}</p>${group.minSelect === 0 && group.maxSelect === 1 ? `<label class="option-row"><input type="radio" name="group-${group.id}" checked><span>Ninguna</span></label>` : ''}${group.modifiers.map((modifier) => `<label class="option-row"><input type="${group.maxSelect === 1 ? 'radio' : 'checkbox'}" name="group-${group.id}" data-modifier="${modifier.id}"><span>${escapeHTML(modifier.name)}</span><span class="option-price">${modifier.priceDelta.minorUnits ? `${modifier.priceDelta.minorUnits > 0 ? '+' : ''}${escapeHTML(money(modifier.priceDelta.minorUnits))}` : 'Incluida'}</span></label>`).join('')}${editable ? '<p class="option-progress" aria-live="polite"></p>' : ''}</fieldset>`;
+}
+function productSelectionSummary(item, line) {
+  const variant = item.variants?.find((value) => value.id === line.variantId);
+  const names = item.optionGroups
+    .flatMap((group) => group.modifiers)
+    .filter((modifier) => line.modifiers.some((value) => value.modifierId === modifier.id))
+    .map((modifier) => modifier.name);
+  return `${line.quantity} × ${item.name}${variant ? ` · ${variant.name}` : ''}${names.length ? ` · ${names.join(' · ')}` : ''}`;
+}
 function variantChoices(item, editable) {
   const choices = item.variants ?? [];
-  return `<fieldset class="option-group" ${editable ? '' : 'disabled'}><legend>Presentación <span class="optional">Obligatoria</span></legend>${choices.length ? choices.map((variant) => `<label class="option-row"><input type="radio" name="product-variant" data-variant="${variant.id}" ${variant.availability === 'enabled' ? '' : 'disabled'}><span>${escapeHTML(variant.name)}${variant.availability === 'enabled' ? '' : ' · No disponible'}</span><span>${escapeHTML(money(item.price.minorUnits + variant.priceDelta.minorUnits))}</span></label>`).join('') : '<p class="small" role="status">No pudimos cargar las presentaciones. Actualiza el menú antes de agregar este producto.</p>'}</fieldset>`;
+  return `<fieldset class="option-group" ${editable ? '' : 'disabled'}><legend>Tamaño o presentación <span class="selection-badge">Obligatorio</span></legend><p class="selection-rule">Elige una presentación. El precio corresponde a una unidad.</p>${choices.length ? choices.map((variant) => `<label class="option-row"><input type="radio" name="product-variant" data-variant="${variant.id}" ${variant.availability === 'enabled' ? '' : 'disabled'}><span>${escapeHTML(variant.name)}${variant.availability === 'enabled' ? '' : ' · No disponible'}</span><span>${escapeHTML(money(item.price.minorUnits + variant.priceDelta.minorUnits))}</span></label>`).join('') : '<p class="small" role="status">No pudimos cargar las presentaciones. Actualiza el menú antes de agregar este producto.</p>'}</fieldset>`;
 }
 function openProduct(id, editIndex = null) {
   const original = editIndex === null ? null : structuredClone(cart[editIndex]);
@@ -540,11 +583,12 @@ function openProduct(id, editIndex = null) {
   selectedProduct = items().find((item) => item.productId === id);
   if (!selectedProduct) return;
   selectedQty = original?.quantity ?? 1;
+  selectedCartIndex = editIndex;
   const item = selectedProduct;
   const editable = canOrder() && !pending && !sending && item.availability === 'enabled';
   setDialogContent(
     '#product-dialog',
-    `<div class="modal-photo">${productPhoto(item, true)}<button class="icon-btn" data-close aria-label="Cerrar producto">${icon('x')}</button></div><div class="modal-body"><h2 id="product-dialog-title">${escapeHTML(item.name)}</h2><p class="description">${escapeHTML(item.description ?? '')}</p>${item.allergens.length ? `<p class="small">Alérgenos registrados: ${item.allergens.map((a) => escapeHTML(a.label ?? a.name ?? a.code)).join(', ')}. Consulta al personal.</p>` : '<p class="small muted">Consulta al personal si tienes una alergia.</p>'}${availabilityLabel(item) ? `<p>${escapeHTML(availabilityLabel(item))}</p>` : ''}${item.hasVariants ? variantChoices(item, editable) : ''}${item.optionGroups.map((group) => `<fieldset class="option-group" data-option-group="${group.id}" ${editable ? '' : 'disabled'}><legend>${escapeHTML(group.name)} <span class="optional">${group.minSelect ? `Mínimo ${group.minSelect}` : 'Opcional'}${group.maxSelect ? ` · Máximo ${group.maxSelect}` : ''}</span></legend>${group.minSelect === 0 && group.maxSelect === 1 ? `<label class="option-row"><input type="radio" name="group-${group.id}" checked><span>Sin extra</span></label>` : ''}${group.modifiers.map((modifier) => `<label class="option-row"><input type="${group.maxSelect === 1 ? 'radio' : 'checkbox'}" name="group-${group.id}" data-modifier="${modifier.id}"><span>${escapeHTML(modifier.name)}</span><span>${modifier.priceDelta.minorUnits ? `${modifier.priceDelta.minorUnits > 0 ? '+' : ''}${escapeHTML(money(modifier.priceDelta.minorUnits))}` : 'Incluida'}</span></label>`).join('')}</fieldset>`).join('')}${editable ? '<div class="note-field"><label class="field-label" for="product-note">Indicaciones <span class="optional">Opcional</span></label><textarea class="field" id="product-note" maxlength="500" placeholder="Por ejemplo: sin azúcar."></textarea></div>' : ''}<p class="small" id="product-error" role="status" tabindex="-1"></p></div><div class="modal-actions">${editable ? `<div class="stepper"><button type="button" id="product-minus" aria-label="Reducir cantidad">${icon('minus')}</button><span id="product-quantity">1</span><button type="button" id="product-plus" aria-label="Aumentar cantidad">${icon('plus')}</button></div><button class="primary" id="add-to-cart"><span>${original ? 'Guardar cambios' : 'Agregar al pedido'}</span><span id="product-total"></span></button>` : `<p class="small">${pending ? 'Comprueba primero el envío pendiente.' : context?.kind === 'table' ? 'Consulta al personal para pedir este producto.' : 'Escanea el QR de tu mesa para hacer un pedido.'}</p>`}</div>`,
+    `<div class="modal-photo ${photo(item) ? '' : 'illustrative-photo'}">${productPhoto(item, true)}<button class="icon-btn" data-close aria-label="Cerrar producto">${icon('x')}</button></div><div class="modal-body"><h2 id="product-dialog-title">${escapeHTML(item.name)}</h2><p class="description">${escapeHTML(item.description ?? '')}</p>${item.allergens.length ? `<p class="small">Alérgenos registrados: ${item.allergens.map((a) => escapeHTML(a.label ?? a.name ?? a.code)).join(', ')}. Consulta al personal.</p>` : '<p class="small muted">Consulta al personal si tienes una alergia.</p>'}${availabilityLabel(item) ? `<p>${escapeHTML(availabilityLabel(item))}</p>` : ''}<div class="product-configuration">${item.hasVariants ? variantChoices(item, editable) : ''}${item.optionGroups.length ? `<h3 class="configuration-title">Opciones y extras</h3>${item.optionGroups.map((group) => optionGroupMarkup(group, editable)).join('')}` : ''}</div>${editable ? '<div class="note-field"><label class="field-label" for="product-note">Indicaciones <span class="optional">Opcional</span></label><textarea class="field" id="product-note" maxlength="500" placeholder="Por ejemplo: sin azúcar."></textarea></div>' : ''}${editable ? '<section class="product-selection" aria-label="Resumen de tu selección"><h3>Tu selección</h3><p id="product-selection-summary"></p><p class="small muted" id="product-unit-limit"></p></section>' : ''}<p class="small" id="product-error" role="status" tabindex="-1"></p></div><div class="modal-actions">${editable ? `<div class="stepper"><button type="button" id="product-minus" aria-label="Reducir cantidad">${icon('minus')}</button><span id="product-quantity">1</span><button type="button" id="product-plus" aria-label="Aumentar cantidad">${icon('plus')}</button></div><button class="primary" id="add-to-cart"><span>${original ? 'Guardar cambios' : 'Agregar al pedido'}</span><span id="product-total"></span></button>` : `<p class="small">${pending ? 'Comprueba primero el envío pendiente.' : context?.kind === 'table' ? 'Consulta al personal para pedir este producto.' : 'Escanea el QR de tu mesa para hacer un pedido.'}</p>`}</div>`,
   );
   if (editable) {
     if (original) {
@@ -571,7 +615,7 @@ function openProduct(id, editIndex = null) {
       updateProductTotal();
     };
     $('#product-plus').onclick = () => {
-      selectedQty = Math.min(50, selectedQty + 1);
+      selectedQty = Math.min(productQuantityLimit(), selectedQty + 1);
       updateProductTotal();
     };
     $('#product-dialog')
@@ -585,9 +629,8 @@ function openProduct(id, editIndex = null) {
         MenuState.validateLine(items(), line);
         if (original && JSON.stringify(cart[editIndex]) !== JSON.stringify(original))
           throw new Error('El carrito cambió. Cierra el producto y vuelve a editarlo.');
-        cart = MenuState.addLine(
-          original ? cart.filter((_, index) => index !== editIndex) : cart,
-          line,
+        cart = ensureOrderUnitLimit(
+          MenuState.addLine(original ? cart.filter((_, index) => index !== editIndex) : cart, line),
         );
         saveState();
         $('#product-dialog').close();
@@ -618,17 +661,38 @@ function updateProductTotal() {
       const group = selectedProduct.optionGroups.find(
         (group) => group.id === fieldset.dataset.optionGroup,
       );
+      const count = fieldset.querySelectorAll('input[data-modifier]:checked').length;
+      const complete =
+        count >= group.minSelect && (group.maxSelect === null || count <= group.maxSelect);
+      fieldset.dataset.complete = String(complete);
+      const progress = fieldset.querySelector('.option-progress');
+      if (progress) {
+        const message = `${count} ${count === 1 ? 'seleccionada' : 'seleccionadas'}${!complete && count < group.minSelect ? ` · Faltan ${group.minSelect - count}` : ''}`;
+        if (progress.textContent !== message) progress.textContent = message;
+      }
       if (group.maxSelect === 1 || group.maxSelect === null) return;
-      const count = fieldset.querySelectorAll('input:checked').length;
       fieldset.querySelectorAll('input:not(:checked)').forEach((input) => {
         input.disabled = count >= group.maxSelect;
       });
     });
   $('#product-quantity').textContent = selectedQty;
   $('#product-minus').disabled = selectedQty === 1;
-  $('#product-plus').disabled = selectedQty === 50;
+  $('#product-plus').disabled = selectedQty >= productQuantityLimit();
+  const line = selectedLine();
+  $('#product-selection-summary').textContent = productSelectionSummary(selectedProduct, line);
+  const limit = orderUnitLimit();
+  $('#product-unit-limit').textContent = Number.isFinite(limit)
+    ? `Para recoger: máximo ${limit} unidades entre todos los productos del pedido.`
+    : '';
   try {
-    $('#product-total').textContent = money(MenuState.priceLine(items(), selectedLine()));
+    const amount = MenuState.priceLine(items(), line);
+    ensureOrderUnitLimit(
+      MenuState.addLine(
+        selectedCartIndex === null ? cart : cart.filter((_, index) => index !== selectedCartIndex),
+        line,
+      ),
+    );
+    $('#product-total').textContent = money(amount);
     $('#product-error').textContent = '';
     $('#add-to-cart').disabled = false;
   } catch (error) {

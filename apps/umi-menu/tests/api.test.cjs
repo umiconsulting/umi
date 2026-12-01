@@ -80,4 +80,12 @@ test('POST envía sólo el contrato y conserva la clave y el cuerpo en el reinte
     calls[2].url,
     `https://api-staging.umiconsulting.co/api/public/menu/review?locationId=${id(7)}`,
   );
+  const invalidContact = api.validatePickupContact('A', '123');
+  assert.equal(invalidContact.success, false);
+  assert.ok(invalidContact.errors.name);
+  assert.ok(invalidContact.errors.phone);
+  assert.deepEqual(api.validatePickupContact('  Hector  ', '(667) 123-4567').data, {
+    guestName: 'Hector',
+    guestPhone: '+526671234567',
+  });
 });
