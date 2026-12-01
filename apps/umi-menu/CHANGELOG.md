@@ -1,5 +1,13 @@
 # Bitácora de Umi Menu
 
+## 2026-12-01 — Seguimiento desde cocina
+
+- Los pedidos del menú sincronizan preparación, listo y cancelación desde KDS al pedido comercial.
+- El recibo privado muestra también la entrega desde KDS. El pedido entregado permanece disponible para cobro en el POS.
+- La sincronización conserva los estados terminales y el ciclo independiente de cobro del POS.
+- El reintento de recogida devuelve el mismo pedido e indica que no creó otro.
+- La comprobación de PostgreSQL amplía un caso existente; no añade casos de prueba.
+
 ## 2026-11-30 — Personalización y confirmación
 
 - Tamaño/presentación, opciones y extras en una sola pantalla del producto, con reglas por grupo y resumen de la selección.

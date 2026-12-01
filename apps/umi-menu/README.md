@@ -49,6 +49,8 @@ El token determina negocio, sucursal y mesa. El navegador envía productos, cant
 La API calcula los precios y confirma el pedido. El carrito muestra un importe estimado.
 El recibo muestra el importe confirmado. El seguimiento consulta estados reales con un comprobante privado.
 El QR compartido no permite consultar los pedidos de otros visitantes.
+Preparación, listo y cancelación actualizan el pedido comercial en la misma transacción que cocina.
+El recibo privado consulta también la entrega de cocina. Entregar no cobra: el POS conserva el pedido pendiente de pago.
 
 La consulta pública reutiliza el catálogo existente. Una sucursal ajena o inactiva devuelve 404.
 Sin sucursal explícita, sólo se selecciona automáticamente cuando hay exactamente una activa.

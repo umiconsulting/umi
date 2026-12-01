@@ -179,7 +179,7 @@ export class PublicMenuOrdersService {
       },
     );
     if (result.status !== 'succeeded' || !result.result) throw pickupFailure(result.failureCode);
-    return TableOrderPlaced.parse(result.result);
+    return TableOrderPlaced.parse({ ...result.result, created: !result.duplicate });
   }
 
   async reviewPickup(
@@ -344,7 +344,14 @@ export class PublicMenuOrdersService {
     }>(
       merchantId,
       `SELECT o.id::text AS "orderId",o.external_ref AS reference,
-      CASE WHEN p.accepted_at IS NULL AND p.expires_at<now() AND o.status='placed' THEN 'expired' ELSE o.status END AS status,
+      CASE WHEN o.status='canceled' THEN 'canceled'
+        WHEN p.accepted_at IS NULL AND p.expires_at<now() AND o.status='placed' THEN 'expired'
+        WHEN k.status='cancelled' THEN 'canceled'
+        WHEN k.status='completed' THEN 'completed'
+        WHEN k.status='ready' THEN 'ready'
+        WHEN k.status IN ('in_preparation','partially_ready') THEN 'preparing'
+        WHEN k.status IN ('queued','exception') THEN CASE WHEN p.accepted_at IS NOT NULL THEN 'preparing' ELSE 'placed' END
+        ELSE o.status END AS status,
       (p.order_id IS NOT NULL AND p.accepted_at IS NULL AND o.status='placed' AND p.expires_at>now()) AS "requiresStaffAcceptance",
       o.fulfillment_type AS "fulfillmentType", jsonb_build_object('minorUnits',ot.total,'currency',m.currency) AS total,
       o.updated_at AS "updatedAt",
@@ -353,6 +360,7 @@ export class PublicMenuOrdersService {
       FROM merchant.customer_order o JOIN merchant.merchant m ON m.id=o.merchant_id JOIN merchant.order_total ot ON ot.order_id=o.id
       LEFT JOIN merchant.menu_pickup_order p ON p.order_id=o.id AND p.merchant_id=o.merchant_id
       LEFT JOIN merchant.table_order t ON t.order_id=o.id AND t.merchant_id=o.merchant_id
+      LEFT JOIN merchant.kitchen_order k ON k.source_order_id=o.id AND k.merchant_id=o.merchant_id
       WHERE o.id=$1::uuid AND o.merchant_id=$2::uuid AND o.location_id=$3::uuid
       AND (($5::uuid IS NULL AND p.request_key_hash=$4) OR ($5::uuid IS NOT NULL AND t.credential_id=$5::uuid AND t.table_id=$6::uuid AND t.tracking_key_hash=$4))`,
       [
