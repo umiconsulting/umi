@@ -37,6 +37,11 @@
       "types": "./dist/realtime-channels.d.ts",
       "import": "./dist/realtime-channels.js",
       "require": "./dist/realtime-channels.cjs"
+    },
+    "./table-order": {
+      "types": "./dist/table-order.d.ts",
+      "import": "./dist/table-order.js",
+      "require": "./dist/table-order.cjs"
     }
   },
   "scripts": {

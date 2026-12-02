@@ -14,22 +14,6 @@ msgstr ""
 "Plural-Forms: \n"
 
 #: src/app.jsx
-#~ msgid "Módulo"
-#~ msgstr "Module"
-
-#: src/app.jsx
-#~ msgid "producto"
-#~ msgstr "product"
-
-#: src/app.jsx
-#~ msgid "{name} no está activo en este café"
-#~ msgstr "{name} is not active for this café"
-
-#: src/app.jsx
-#~ msgid "Esta sección necesita {productName}. El super admin lo puede revisar en Productos y facturación; no hay controles hasta activar el producto."
-#~ msgstr "This section needs {productName}. The super admin can review it under Products and billing; there are no controls until the product is active."
-
-#: src/app.jsx
 msgid "Cerrar el menú"
 msgstr "Close the menu"
 
@@ -37,8 +21,7 @@ msgstr "Close the menu"
 msgid "Esta pantalla"
 msgstr "This screen"
 
-#: src/app.jsx
-#: src/screens/cafes.jsx
+#: src/app.jsx src/screens/cafes.jsx
 msgid "Acceso de plataforma requerido"
 msgstr "Platform access required"
 
@@ -78,11 +61,8 @@ msgstr "The account you signed in with does not have access to any business yet.
 msgid "Elige un negocio en la barra lateral."
 msgstr "Choose a business in the sidebar."
 
-#: src/app.jsx
-#: src/screens/cash-scan.jsx
-#: src/screens/customers.jsx
-#: src/screens/floor-plan.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/app.jsx src/screens/cash-scan.jsx src/screens/customers.jsx
+#: src/screens/floor-plan.jsx src/screens/recipe-workspace.jsx
 msgid "Recargar"
 msgstr "Top up"
 
@@ -110,14 +90,9 @@ msgstr "Loading business…"
 msgid "Saltar al contenido"
 msgstr "Skip to content"
 
-#: src/app.jsx
-#: src/screens/cafes.jsx
-#: src/screens/categories-workspace.jsx
-#: src/screens/conversations.jsx
-#: src/screens/customers.jsx
-#: src/screens/gift-cards.jsx
-#: src/screens/hours.jsx
-#: src/screens/members.jsx
+#: src/app.jsx src/screens/cafes.jsx src/screens/categories-workspace.jsx
+#: src/screens/conversations.jsx src/screens/customers.jsx
+#: src/screens/gift-cards.jsx src/screens/hours.jsx src/screens/members.jsx
 #: src/screens/orders.jsx
 msgid "Cargando…"
 msgstr "Loading…"
@@ -154,10 +129,6 @@ msgstr "Light mode tint"
 msgid "Tinte en modo oscuro"
 msgstr "Dark mode tint"
 
-#: src/components/page-head.jsx
-#~ msgid "{value} {of} {noun}"
-#~ msgstr "{value} {of} {noun}"
-
 #: src/components/permission-unavailable.jsx
 msgid "Acceso restringido"
 msgstr "Restricted access"
@@ -178,8 +149,7 @@ msgstr "Your role does not include the required permission. This screen did not 
 msgid "Permiso requerido"
 msgstr "Required permission"
 
-#: src/components/permission-unavailable.jsx
-#: src/screens/inventory-count.jsx
+#: src/components/permission-unavailable.jsx src/screens/inventory-count.jsx
 msgid "Volver"
 msgstr "Back"
 
@@ -188,19 +158,12 @@ msgid "Ir a {backLabel}"
 msgstr "Go to {backLabel}"
 
 #: src/data.jsx
-#~ msgid "Elige una imagen PNG o JPG."
-#~ msgstr "Choose a PNG or JPG image."
-
-#: src/data.jsx
 msgid "Sesión expirada"
 msgstr "Session expired"
 
-#: src/data.jsx
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-production.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/prep-list.jsx
+#: src/data.jsx src/screens/inventory-copy.js
+#: src/screens/inventory-production.jsx src/screens/invoice-inbox.jsx
+#: src/screens/operations-workspace.jsx src/screens/prep-list.jsx
 #: src/screens/recipe-workspace.jsx
 msgid "El servicio no está disponible. Intenta de nuevo después."
 msgstr "The service is unavailable. Try again later."
@@ -253,55 +216,38 @@ msgstr "Incorrect credentials"
 msgid "El servidor no devolvió una sesión. Inténtalo otra vez."
 msgstr "The server did not return a session. Try again."
 
-#: src/lib/auth.jsx
-#: src/screens/login.jsx
+#: src/lib/auth.jsx src/screens/login.jsx
 msgid "Código incorrecto o vencido."
 msgstr "Incorrect or expired code."
 
-#: src/lib/cash-tabs.js
-#: src/screens/cash-scan.jsx
+#: src/lib/cash-tabs.js src/screens/cash-scan.jsx
 msgid "Inicio"
 msgstr "Home"
 
-#: src/lib/cash-tabs.js
-#: src/screens/cash-scan.jsx
-#: src/shell.jsx
+#: src/lib/cash-tabs.js src/screens/cash-scan.jsx src/shell.jsx
 msgid "Escanear"
 msgstr "Scan"
 
-#: src/lib/cash-tabs.js
-#: src/screens/customers.jsx
-#: src/screens/members.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/lib/cash-tabs.js src/screens/customers.jsx src/screens/members.jsx
+#: src/screens/operations-workspace.jsx src/screens/staff.jsx src/shell.jsx
 msgid "Lealtad"
 msgstr "Loyalty"
 
-#: src/lib/cash-tabs.js
-#: src/screens/cash-scan.jsx
+#: src/lib/cash-tabs.js src/screens/cash-scan.jsx
 #: src/screens/operations-workspace.jsx
 msgid "Recompensas"
 msgstr "Rewards"
 
-#: src/lib/cash-tabs.js
-#: src/screens/customers.jsx
-#: src/screens/gift-cards.jsx
-#: src/screens/members.jsx
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/lib/cash-tabs.js src/screens/customers.jsx src/screens/gift-cards.jsx
+#: src/screens/members.jsx src/screens/staff.jsx src/shell.jsx
 msgid "Tarjetas de regalo"
 msgstr "Gift cards"
 
-#: src/lib/cash-tabs.js
-#: src/screens/loyalty-value.jsx
-#: src/screens/recibos.jsx
+#: src/lib/cash-tabs.js src/screens/loyalty-value.jsx src/screens/recibos.jsx
 msgid "Monedero"
 msgstr "Wallet"
 
-#: src/lib/cash-tabs.js
-#: src/lib/module-registry.js
-#: src/shell.jsx
+#: src/lib/cash-tabs.js src/lib/module-registry.js src/shell.jsx
 msgid "Ajustes"
 msgstr "Settings"
 
@@ -369,13 +315,11 @@ msgstr "Ingredient quantity. Use the item precision and an exact conversion."
 msgid "Campo"
 msgstr "Field"
 
-#: src/lib/inventory-import/copy.js
-#: src/screens/operations-workspace.jsx
+#: src/lib/inventory-import/copy.js src/screens/operations-workspace.jsx
 msgid "Obligatorio"
 msgstr "Required"
 
-#: src/lib/inventory-import/copy.js
-#: src/screens/operations-workspace.jsx
+#: src/lib/inventory-import/copy.js src/screens/operations-workspace.jsx
 msgid "Descripción"
 msgstr "Description"
 
@@ -383,8 +327,7 @@ msgstr "Description"
 msgid "Ejemplo"
 msgstr "Example"
 
-#: src/lib/inventory-import/copy.js
-#: src/screens/recipe-workspace.jsx
+#: src/lib/inventory-import/copy.js src/screens/recipe-workspace.jsx
 #: src/screens/reembolsos.jsx
 msgid "Sí"
 msgstr "Yes"
@@ -393,23 +336,19 @@ msgstr "Yes"
 msgid "No"
 msgstr "No"
 
-#: src/lib/inventory-import/copy.js
-#: src/screens/inventory-import-dialog.jsx
+#: src/lib/inventory-import/copy.js src/screens/inventory-import-dialog.jsx
 msgid "Usa punto decimal y celdas de texto. No uses fórmulas ni notación científica."
 msgstr "Use a decimal point and text cells. Do not use formulas or scientific notation."
 
-#: src/lib/inventory-import/display.js
-#: src/screens/recipe-workspace.jsx
+#: src/lib/inventory-import/display.js src/screens/recipe-workspace.jsx
 msgid "La receta se usaría a sí misma. Quita el artículo que forma el ciclo."
 msgstr "The recipe would use itself. Remove the item that makes the cycle."
 
-#: src/lib/inventory-import/display.js
-#: src/screens/recipe-workspace.jsx
+#: src/lib/inventory-import/display.js src/screens/recipe-workspace.jsx
 msgid "La receta pasa de 12 niveles. Acorta la cadena de sub-recetas."
 msgstr "The recipe is deeper than 12 levels. Shorten the sub-recipe chain."
 
-#: src/lib/inventory-import/display.js
-#: src/screens/recipe-workspace.jsx
+#: src/lib/inventory-import/display.js src/screens/recipe-workspace.jsx
 msgid "La receta ya no existe. Actualiza la lista."
 msgstr "The recipe no longer exists. Refresh the list."
 
@@ -645,8 +584,7 @@ msgstr "Sign in again before retrying."
 msgid "Espera un momento antes de reintentar."
 msgstr "Wait a moment before retrying."
 
-#: src/lib/inventory-import/display.js
-#: src/screens/customers.jsx
+#: src/lib/inventory-import/display.js src/screens/customers.jsx
 #: src/screens/orders.jsx
 msgid "Nuevo"
 msgstr "New"
@@ -664,13 +602,11 @@ msgstr "Unchanged"
 msgid "Duplicado"
 msgstr "Duplicate"
 
-#: src/lib/inventory-import/display.js
-#: src/screens/devices.jsx
+#: src/lib/inventory-import/display.js src/screens/devices.jsx
 msgid "Error"
 msgstr "Error"
 
-#: src/lib/inventory-import/display.js
-#: src/screens/caja-turnos.jsx
+#: src/lib/inventory-import/display.js src/screens/caja-turnos.jsx
 #: src/screens/operations-workspace.jsx
 msgid "Pendiente"
 msgstr "Pending"
@@ -683,24 +619,17 @@ msgstr "Saving"
 msgid "Por confirmar"
 msgstr "Unconfirmed"
 
-#: src/lib/inventory-import/display.js
-#: src/screens/hours.jsx
+#: src/lib/inventory-import/display.js src/screens/hours.jsx
 msgid "Guardado"
 msgstr "Saved"
 
-#: src/lib/inventory-import/display.js
-#: src/screens/category-sales.jsx
-#: src/screens/floor-plan.jsx
-#: src/screens/gift-cards.jsx
-#: src/screens/inventory-count.jsx
-#: src/screens/inventory-workspace.jsx
-#: src/screens/members.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/sales-widgets.jsx
+#: src/lib/inventory-import/display.js src/screens/category-sales.jsx
+#: src/screens/floor-plan.jsx src/screens/gift-cards.jsx
+#: src/screens/inventory-count.jsx src/screens/inventory-workspace.jsx
+#: src/screens/members.jsx src/screens/operations-workspace.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/sales-widgets.jsx
 #: src/screens/settings-inventory-alerts.jsx
-#: src/screens/settings-purchase-days.jsx
-#: src/screens/settings.jsx
+#: src/screens/settings-purchase-days.jsx src/screens/settings.jsx
 #: src/screens/ventas-report.jsx
 msgid "Reintentar"
 msgstr "Retry"
@@ -725,60 +654,38 @@ msgstr "{cost, plural, one {# visit} other {# visits}}"
 msgid "{remaining, plural, one {# visita restante} other {# visitas restantes}}"
 msgstr "{remaining, plural, one {# visit left} other {# visits left}}"
 
-#: src/lib/module-registry.js
-#: src/screens/catalog-inventory.jsx
-#: src/shell.jsx
-#~ msgid "Catálogo e inventario"
-#~ msgstr "Catalog and inventory"
-
-#: src/lib/module-registry.js
-#: src/screens/floor-plan.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/floor-plan.jsx src/shell.jsx
 msgid "Plano de mesas"
 msgstr "Floor plan"
 
-#: src/lib/module-registry.js
-#: src/screens/customers.jsx
+#: src/lib/module-registry.js src/screens/customers.jsx
 msgid "Resumen"
 msgstr "Overview"
 
-#: src/lib/module-registry.js
-#: src/screens/operations.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/operations.jsx src/shell.jsx
 msgid "Centro operativo"
 msgstr "Operations center"
 
-#: src/lib/module-registry.js
-#: src/screens/customers.jsx
-#: src/screens/orders.jsx
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/customers.jsx src/screens/orders.jsx
+#: src/screens/staff.jsx src/shell.jsx
 msgid "Pedidos"
 msgstr "Orders"
 
-#: src/lib/module-registry.js
-#: src/screens/devices.jsx
-#: src/screens/staff.jsx
+#: src/lib/module-registry.js src/screens/devices.jsx src/screens/staff.jsx
 #: src/shell.jsx
 msgid "Dispositivos"
 msgstr "Devices"
 
-#: src/lib/module-registry.js
-#: src/screens/staff.jsx
+#: src/lib/module-registry.js src/screens/staff.jsx
 msgid "Equipo y accesos"
 msgstr "Team and access"
 
-#: src/lib/module-registry.js
-#: src/screens/customers.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/customers.jsx
+#: src/screens/operations-workspace.jsx src/screens/staff.jsx src/shell.jsx
 msgid "Clientes"
 msgstr "Customers"
 
-#: src/lib/module-registry.js
-#: src/screens/conversations.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/conversations.jsx src/shell.jsx
 msgid "Atención"
 msgstr "Attention"
 
@@ -786,131 +693,99 @@ msgstr "Attention"
 msgid "Horarios"
 msgstr "Hours"
 
-#: src/lib/module-registry.js
-#: src/shell.jsx
+#: src/lib/module-registry.js src/shell.jsx
 msgid "Productos y facturación"
 msgstr "Products and billing"
 
-#: src/lib/module-registry.js
-#: src/shell.jsx
+#: src/lib/module-registry.js src/shell.jsx
 msgid "Cafés"
 msgstr "Cafés"
 
-#: src/lib/module-registry.js
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/staff.jsx src/shell.jsx
 msgid "Reportes"
 msgstr "Reports"
 
-#: src/lib/module-registry.js
-#: src/screens/operations-workspace.jsx
+#: src/lib/module-registry.js src/screens/operations-workspace.jsx
 msgid "Ventas"
 msgstr "Sales"
 
-#: src/lib/module-registry.js
-#: src/screens/caja-turnos.jsx
-#: src/screens/customers.jsx
-#: src/screens/reembolsos.jsx
+#: src/lib/module-registry.js src/screens/caja-turnos.jsx
+#: src/screens/customers.jsx src/screens/reembolsos.jsx
 msgid "Reembolsos"
 msgstr "Refunds"
 
-#: src/lib/module-registry.js
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/staff.jsx src/shell.jsx
 msgid "Caja y turnos"
 msgstr "Cash and shifts"
 
-#: src/lib/module-registry.js
-#: src/screens/caja-turnos.jsx
+#: src/lib/module-registry.js src/screens/caja-turnos.jsx
 #: src/screens/operations-workspace.jsx
 msgid "Turnos de caja"
 msgstr "Cash shifts"
 
-#: src/lib/module-registry.js
-#: src/screens/operations-workspace.jsx
+#: src/lib/module-registry.js src/screens/operations-workspace.jsx
 msgid "Registros"
 msgstr "Registers"
 
-#: src/lib/module-registry.js
-#: src/screens/products-hub.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/products-hub.jsx src/shell.jsx
 msgid "Productos"
 msgstr "Products"
 
-#: src/lib/module-registry.js
-#: src/screens/products-hub.jsx
+#: src/lib/module-registry.js src/screens/products-hub.jsx
 #: src/screens/sales-purchase-analysis.jsx
 msgid "Categorías"
 msgstr "Categories"
 
-#: src/lib/module-registry.js
-#: src/screens/inventory-hub.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/inventory-hub.jsx
+#: src/screens/operations-workspace.jsx src/screens/staff.jsx src/shell.jsx
 msgid "Inventario"
 msgstr "Inventory"
 
-#: src/lib/module-registry.js
-#: src/screens/inventory-hub.jsx
+#: src/lib/module-registry.js src/screens/inventory-hub.jsx
 #: src/screens/orders.jsx
 msgid "Artículos"
 msgstr "Items"
 
-#: src/lib/module-registry.js
-#: src/screens/inventory-hub.jsx
+#: src/lib/module-registry.js src/screens/inventory-hub.jsx
 msgid "Recetas"
 msgstr "Recipes"
 
-#: src/lib/module-registry.js
-#: src/screens/inventory-hub.jsx
+#: src/lib/module-registry.js src/screens/inventory-hub.jsx
 msgid "Preparación"
 msgstr "Preparation"
 
-#: src/lib/module-registry.js
-#: src/screens/inventory-costing.jsx
+#: src/lib/module-registry.js src/screens/inventory-costing.jsx
 #: src/screens/inventory-hub.jsx
 msgid "Costos y márgenes"
 msgstr "Costs and margins"
 
-#: src/lib/module-registry.js
-#: src/screens/inventory-hub.jsx
+#: src/lib/module-registry.js src/screens/inventory-hub.jsx
 msgid "Compras"
 msgstr "Purchases"
 
-#: src/lib/module-registry.js
-#: src/screens/diagnostics.jsx
-#: src/screens/operations-workspace.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/diagnostics.jsx
+#: src/screens/operations-workspace.jsx src/shell.jsx
 msgid "Diagnóstico"
 msgstr "Diagnostics"
 
-#: src/lib/module-registry.js
-#: src/screens/loyalty-value.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/loyalty-value.jsx src/shell.jsx
 msgid "Lealtad y valor"
 msgstr "Loyalty and value"
 
-#: src/lib/module-registry.js
-#: src/screens/devices.jsx
-#: src/screens/overview.jsx
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/lib/module-registry.js src/screens/devices.jsx src/screens/overview.jsx
+#: src/screens/staff.jsx src/shell.jsx
 msgid "Cocina"
 msgstr "Kitchen"
 
-#: src/lib/module-registry.js
-#: src/shell.jsx
+#: src/lib/module-registry.js src/shell.jsx
 msgid "Punto de venta"
 msgstr "Point of sale"
 
-#: src/lib/module-registry.js
-#: src/shell.jsx
+#: src/lib/module-registry.js src/shell.jsx
 msgid "Inventario y costos"
 msgstr "Inventory & costing"
 
-#: src/lib/module-registry.js
-#: src/shell.jsx
+#: src/lib/module-registry.js src/shell.jsx
 msgid "WhatsApp IA"
 msgstr "WhatsApp AI"
 
@@ -934,26 +809,16 @@ msgstr "The café could not be opened."
 msgid "Abrir café"
 msgstr "Open café"
 
-#: src/screens/cafes.jsx
-#: src/screens/customers.jsx
-#: src/screens/devices.jsx
-#: src/screens/gift-cards.jsx
-#: src/screens/inventory-adjust.jsx
-#: src/screens/inventory-count.jsx
-#: src/screens/inventory-filters.jsx
+#: src/screens/cafes.jsx src/screens/customers.jsx src/screens/devices.jsx
+#: src/screens/gift-cards.jsx src/screens/inventory-adjust.jsx
+#: src/screens/inventory-count.jsx src/screens/inventory-filters.jsx
 #: src/screens/inventory-import-dialog.jsx
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/inventory-production.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/members.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/orders.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recibos.jsx
-#: src/screens/recipe-workspace.jsx
-#: src/screens/settings.jsx
-#: src/screens/staff.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-production.jsx src/screens/invoice-inbox.jsx
+#: src/screens/members.jsx src/screens/operations-workspace.jsx
+#: src/screens/orders.jsx src/screens/purchase-entry-dialog.jsx
+#: src/screens/recibos.jsx src/screens/recipe-workspace.jsx
+#: src/screens/settings.jsx src/screens/staff.jsx
 msgid "Cerrar"
 msgstr "Close"
 
@@ -969,8 +834,7 @@ msgstr "Café name"
 msgid "Ciudad · opcional"
 msgstr "City · optional"
 
-#: src/screens/cafes.jsx
-#: src/screens/hours.jsx
+#: src/screens/cafes.jsx src/screens/hours.jsx
 msgid "Zona horaria"
 msgstr "Time zone"
 
@@ -990,8 +854,7 @@ msgstr "Plan · decides which products the café owns"
 msgid "Prefijo de tarjeta · solo letras"
 msgstr "Card prefix · letters only"
 
-#: src/screens/cafes.jsx
-#: src/screens/settings.jsx
+#: src/screens/cafes.jsx src/screens/settings.jsx
 msgid "Color principal · fondo de la tarjeta"
 msgstr "Primary color · card background"
 
@@ -1015,31 +878,21 @@ msgstr "Owner email · their login"
 msgid "Contraseña · 8 caracteres o más"
 msgstr "Password · 8 characters or more"
 
-#: src/screens/cafes.jsx
-#: src/screens/customers.jsx
-#: src/screens/devices.jsx
-#: src/screens/gift-cards.jsx
-#: src/screens/hours.jsx
-#: src/screens/inventory-adjust.jsx
-#: src/screens/inventory-count.jsx
+#: src/screens/cafes.jsx src/screens/customers.jsx src/screens/devices.jsx
+#: src/screens/gift-cards.jsx src/screens/hours.jsx
+#: src/screens/inventory-adjust.jsx src/screens/inventory-count.jsx
 #: src/screens/inventory-import-dialog.jsx
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/inventory-production.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/members.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
-#: src/screens/sales-analysis-groups.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-production.jsx src/screens/invoice-inbox.jsx
+#: src/screens/members.jsx src/screens/purchase-entry-dialog.jsx
+#: src/screens/recipe-workspace.jsx src/screens/sales-analysis-groups.jsx
 #: src/screens/settings-inventory-alerts.jsx
-#: src/screens/settings-purchase-days.jsx
-#: src/screens/settings.jsx
+#: src/screens/settings-purchase-days.jsx src/screens/settings.jsx
 #: src/screens/staff.jsx
 msgid "Cancelar"
 msgstr "Cancel"
 
-#: src/screens/cafes.jsx
-#: src/screens/devices.jsx
+#: src/screens/cafes.jsx src/screens/devices.jsx
 msgid "Abriendo…"
 msgstr "Opening…"
 
@@ -1071,45 +924,17 @@ msgstr "There are no cafés yet."
 msgid "Abrir el primero"
 msgstr "Open the first one"
 
-#: src/screens/cafes.jsx
-#: src/screens/profile.jsx
+#: src/screens/cafes.jsx src/screens/profile.jsx
 msgid "Café"
 msgstr "Café"
 
-#: src/screens/cafes.jsx
-#: src/screens/settings.jsx
+#: src/screens/cafes.jsx src/screens/settings.jsx
 msgid "Dirección pública"
 msgstr "Public address"
 
 #: src/screens/cafes.jsx
 msgid "por id"
 msgstr "by id"
-
-#: src/screens/caja-turnos.jsx
-#~ msgid "Efectivo esperado en caja"
-#~ msgstr "Expected cash in drawer"
-
-#. placeholder {0}: signedMoney(worst.varianceMinorUnits, currency)
-#. placeholder {1}: worst.businessDate
-#: src/screens/caja-turnos.jsx
-#~ msgid "Peor día: {0}, el {1}"
-#~ msgstr "Worst day: {0}, on {1}"
-
-#: src/screens/caja-turnos.jsx
-#~ msgid "Custodia de efectivo"
-#~ msgstr "Cash custody"
-
-#: src/screens/caja-turnos.jsx
-#~ msgid "{daysCovered} días comerciales en la ventana de turnos cargada."
-#~ msgstr "{daysCovered} business days in the loaded shift window."
-
-#: src/screens/caja-turnos.jsx
-#~ msgid "La ventana de turnos cargada cubre un día comercial."
-#~ msgstr "The loaded shift window covers one business day."
-
-#: src/screens/caja-turnos.jsx
-#~ msgid "Conteo ciego"
-#~ msgstr "Blind count"
 
 #: src/screens/caja-turnos.jsx
 msgid "Abriendo"
@@ -1131,8 +956,7 @@ msgstr "Handoff"
 msgid "En arqueo"
 msgstr "Counting"
 
-#: src/screens/caja-turnos.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/caja-turnos.jsx src/screens/operations-workspace.jsx
 #: src/screens/registros.jsx
 msgid "Conciliación"
 msgstr "Reconciliation"
@@ -1145,8 +969,7 @@ msgstr "Closing"
 msgid "Cerrado"
 msgstr "Closed"
 
-#: src/screens/caja-turnos.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/caja-turnos.jsx src/screens/operations-workspace.jsx
 #: src/screens/registros.jsx
 msgid "Bloqueado"
 msgstr "Blocked"
@@ -1299,16 +1122,12 @@ msgstr "Account number (optional when CLABE is set)"
 msgid "Escribe la CLABE o el número de cuenta. Puedes guardar ambos."
 msgstr "Enter a CLABE or account number. You can save both."
 
-#: src/screens/caja-turnos.jsx
-#: src/screens/cash-settings.jsx
-#: src/screens/devices.jsx
-#: src/screens/hours.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/reset-password.jsx
+#: src/screens/caja-turnos.jsx src/screens/cash-settings.jsx
+#: src/screens/devices.jsx src/screens/hours.jsx
+#: src/screens/purchase-entry-dialog.jsx src/screens/reset-password.jsx
 #: src/screens/sales-analysis-groups.jsx
 #: src/screens/settings-inventory-alerts.jsx
-#: src/screens/settings-purchase-days.jsx
-#: src/screens/settings.jsx
+#: src/screens/settings-purchase-days.jsx src/screens/settings.jsx
 #: src/screens/staff.jsx
 msgid "Guardando…"
 msgstr "Saving…"
@@ -1348,8 +1167,7 @@ msgstr "Worst day {0} on {1}"
 msgid "Todas"
 msgstr "All"
 
-#: src/screens/caja-turnos.jsx
-#: src/screens/gift-cards.jsx
+#: src/screens/caja-turnos.jsx src/screens/gift-cards.jsx
 msgid "Abiertas"
 msgstr "Open"
 
@@ -1377,24 +1195,18 @@ msgstr "Search drawer or operator"
 msgid "Caja"
 msgstr "Drawer"
 
-#: src/screens/caja-turnos.jsx
-#: src/screens/recibos.jsx
-#: src/screens/reembolsos.jsx
-#: src/screens/ventas-report.jsx
+#: src/screens/caja-turnos.jsx src/screens/recibos.jsx
+#: src/screens/reembolsos.jsx src/screens/ventas-report.jsx
 msgid "Operador"
 msgstr "Operator"
 
-#: src/screens/caja-turnos.jsx
-#: src/screens/recibos.jsx
+#: src/screens/caja-turnos.jsx src/screens/recibos.jsx
 msgid "Fecha comercial"
 msgstr "Business date"
 
-#: src/screens/caja-turnos.jsx
-#: src/screens/cash-home.jsx
-#: src/screens/gift-cards.jsx
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-import-table.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/caja-turnos.jsx src/screens/cash-home.jsx
+#: src/screens/gift-cards.jsx src/screens/inventory-costing.jsx
+#: src/screens/inventory-import-table.jsx src/screens/operations-workspace.jsx
 #: src/screens/recibos.jsx
 msgid "Estado"
 msgstr "Status"
@@ -1415,12 +1227,9 @@ msgstr "Variance"
 msgid "Ningún turno coincide con el filtro."
 msgstr "No shift matches the filter."
 
-#: src/screens/caja-turnos.jsx
-#: src/screens/category-sales.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/orders.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recibos.jsx
+#: src/screens/caja-turnos.jsx src/screens/category-sales.jsx
+#: src/screens/operations-workspace.jsx src/screens/orders.jsx
+#: src/screens/purchase-entry-dialog.jsx src/screens/recibos.jsx
 #: src/screens/ventas-report.jsx
 msgid "Total"
 msgstr "Total"
@@ -1591,37 +1400,30 @@ msgstr "Your café"
 msgid "Bebida de cortesía"
 msgstr "Complimentary drink"
 
-#: src/screens/cash-home.jsx
-#: src/screens/members.jsx
+#: src/screens/cash-home.jsx src/screens/members.jsx
 msgid "Nunca"
 msgstr "Never"
 
 #. placeholder {0}: Math.floor(ms / 60000)
 #. placeholder {0}: Math.floor(ms / LAST_SEEN_MINUTE)
 #. placeholder {0}: Math.max(1, Math.floor(ms / 60000))
-#: src/screens/cash-home.jsx
-#: src/screens/device-utils.js
-#: src/screens/devices.jsx
-#: src/screens/members.jsx
+#: src/screens/cash-home.jsx src/screens/device-utils.js
+#: src/screens/devices.jsx src/screens/members.jsx
 msgid "hace {0} min"
 msgstr "{0} min ago"
 
 #. placeholder {0}: Math.floor(ms / 3600000)
 #. placeholder {0}: Math.floor(ms / LAST_SEEN_HOUR)
-#: src/screens/cash-home.jsx
-#: src/screens/device-utils.js
-#: src/screens/devices.jsx
-#: src/screens/members.jsx
+#: src/screens/cash-home.jsx src/screens/device-utils.js
+#: src/screens/devices.jsx src/screens/members.jsx
 msgid "hace {0} h"
 msgstr "{0} h ago"
 
 #. placeholder {0}: Math.floor(ms / 86400000)
 #. placeholder {0}: Math.floor(ms / LAST_SEEN_DAY)
 #. placeholder {0}: Math.round(hours / 24)
-#: src/screens/cash-home.jsx
-#: src/screens/device-utils.js
-#: src/screens/devices.jsx
-#: src/screens/members.jsx
+#: src/screens/cash-home.jsx src/screens/device-utils.js
+#: src/screens/devices.jsx src/screens/members.jsx
 msgid "hace {0} d"
 msgstr "{0} d ago"
 
@@ -1638,8 +1440,7 @@ msgstr "Could not record the visit."
 msgid "Panel de"
 msgstr "Loyalty"
 
-#: src/screens/cash-home.jsx
-#: src/screens/customers.jsx
+#: src/screens/cash-home.jsx src/screens/customers.jsx
 msgid "lealtad"
 msgstr "loyalty"
 
@@ -1709,8 +1510,7 @@ msgstr "2 tiers"
 msgid "{visitsBase} sellos"
 msgstr "{visitsBase} stamps"
 
-#: src/screens/cash-home.jsx
-#: src/screens/customers.jsx
+#: src/screens/cash-home.jsx src/screens/customers.jsx
 msgid "Recargar saldo"
 msgstr "Top up balance"
 
@@ -1738,13 +1538,11 @@ msgstr "Loyalty program"
 msgid "Ver todos"
 msgstr "View all"
 
-#: src/screens/cash-home.jsx
-#: src/screens/members.jsx
+#: src/screens/cash-home.jsx src/screens/members.jsx
 msgid "Registrar"
 msgstr "Register"
 
-#: src/screens/cash-home.jsx
-#: src/screens/members.jsx
+#: src/screens/cash-home.jsx src/screens/members.jsx
 msgid "Buscar por nombre, teléfono o tarjeta…"
 msgstr "Search by name, phone, or card…"
 
@@ -1756,13 +1554,11 @@ msgstr "Search member"
 msgid "Recientes"
 msgstr "Recent"
 
-#: src/screens/cash-home.jsx
-#: src/screens/members.jsx
+#: src/screens/cash-home.jsx src/screens/members.jsx
 msgid "Mayor saldo"
 msgstr "Highest balance"
 
-#: src/screens/cash-home.jsx
-#: src/screens/members.jsx
+#: src/screens/cash-home.jsx src/screens/members.jsx
 msgid "Miembro"
 msgstr "Member"
 
@@ -1770,16 +1566,12 @@ msgstr "Member"
 msgid "Sellos"
 msgstr "Stamps"
 
-#: src/screens/cash-home.jsx
-#: src/screens/cash-scan.jsx
-#: src/screens/members.jsx
+#: src/screens/cash-home.jsx src/screens/cash-scan.jsx src/screens/members.jsx
 #: src/screens/staff.jsx
 msgid "Saldo"
 msgstr "Balance"
 
-#: src/screens/cash-home.jsx
-#: src/screens/customers.jsx
-#: src/screens/members.jsx
+#: src/screens/cash-home.jsx src/screens/customers.jsx src/screens/members.jsx
 msgid "Última visita"
 msgstr "Last visit"
 
@@ -1787,22 +1579,18 @@ msgstr "Last visit"
 msgid "Sin miembros para mostrar en este filtro."
 msgstr "No members match this filter."
 
-#: src/screens/cash-home.jsx
-#: src/screens/members.jsx
-#: src/screens/orders.jsx
+#: src/screens/cash-home.jsx src/screens/members.jsx src/screens/orders.jsx
 #: src/screens/profile.jsx
 msgid "Sin nombre"
 msgstr "No name"
 
 #. placeholder {0}: m.pendingRewards
 #. placeholder {0}: preview.card.pendingRewards
-#: src/screens/cash-home.jsx
-#: src/screens/cash-scan.jsx
+#: src/screens/cash-home.jsx src/screens/cash-scan.jsx
 msgid "{0} por canjear"
 msgstr "{0} to redeem"
 
-#: src/screens/cash-home.jsx
-#: src/screens/cash-scan.jsx
+#: src/screens/cash-home.jsx src/screens/cash-scan.jsx
 msgid "Base listo"
 msgstr "Base ready"
 
@@ -1856,8 +1644,7 @@ msgstr "Could not process the wallet transaction."
 msgid "Sellos acreditados correctamente."
 msgstr "Stamps credited."
 
-#: src/screens/cash-scan.jsx
-#: src/screens/customers.jsx
+#: src/screens/cash-scan.jsx src/screens/customers.jsx
 msgid "No se pudieron acreditar los sellos."
 msgstr "The stamps could not be credited."
 
@@ -1889,14 +1676,11 @@ msgstr "Card or code ({cardPrefix}-…)"
 msgid "Código de tarjeta"
 msgstr "Card code"
 
-#: src/screens/cash-scan.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-scan.jsx src/screens/settings.jsx
 msgid "Buscando…"
 msgstr "Searching…"
 
-#: src/screens/cash-scan.jsx
-#: src/screens/customers.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-scan.jsx src/screens/customers.jsx src/screens/settings.jsx
 msgid "Buscar"
 msgstr "Search"
 
@@ -1924,8 +1708,7 @@ msgstr "Scan or pick a customer"
 msgid "Apunta la cámara al pase de Apple o Google Wallet del cliente, o escribe su número de tarjeta para sumar visita, canjear recompensa o abonar saldo."
 msgstr "Point the camera at the customer Apple or Google Wallet pass, or enter their card number to add a visit, redeem a reward, or top up balance."
 
-#: src/screens/cash-scan.jsx
-#: src/screens/orders.jsx
+#: src/screens/cash-scan.jsx src/screens/orders.jsx
 msgid "Cliente"
 msgstr "Customer"
 
@@ -1937,8 +1720,7 @@ msgstr "Active Wallet"
 msgid "Visitas ciclo"
 msgstr "Cycle visits"
 
-#: src/screens/cash-scan.jsx
-#: src/screens/customers.jsx
+#: src/screens/cash-scan.jsx src/screens/customers.jsx
 msgid "Registrar visita"
 msgstr "Record visit"
 
@@ -1958,8 +1740,7 @@ msgstr "+1 stamp"
 #. placeholder {0}: account.baseReward.rewardName
 #. placeholder {0}: account.rewardName
 #. placeholder {0}: preview.card?.pendingRewardName || preview.card?.baseReward?.rewardName || preview.card?.rewardName || t`recompensa`
-#: src/screens/cash-scan.jsx
-#: src/screens/customers.jsx
+#: src/screens/cash-scan.jsx src/screens/customers.jsx
 msgid "Canjear {0}"
 msgstr "Redeem {0}"
 
@@ -1975,9 +1756,7 @@ msgstr "Reward ready to hand over now"
 msgid "Aún no junta las visitas necesarias"
 msgstr "Not enough visits yet"
 
-#: src/screens/cash-scan.jsx
-#: src/screens/gift-cards.jsx
-#: src/screens/members.jsx
+#: src/screens/cash-scan.jsx src/screens/gift-cards.jsx src/screens/members.jsx
 #: src/screens/overview.jsx
 msgid "Listo"
 msgstr "Done"
@@ -2043,8 +1822,7 @@ msgstr "Number of stamps"
 msgid "Motivo o nota"
 msgstr "Reason or note"
 
-#: src/screens/cash-scan.jsx
-#: src/screens/customers.jsx
+#: src/screens/cash-scan.jsx src/screens/customers.jsx
 msgid "Acreditar sellos"
 msgstr "Credit stamps"
 
@@ -2056,45 +1834,31 @@ msgstr "Confirming…"
 msgid "Confirmar operación ({selectedCount}) →"
 msgstr "Confirm operation ({selectedCount}) →"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/hours.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/hours.jsx src/screens/settings.jsx
 msgid "Dom"
 msgstr "Sun"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/hours.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/hours.jsx src/screens/settings.jsx
 msgid "Lun"
 msgstr "Mon"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/hours.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/hours.jsx src/screens/settings.jsx
 msgid "Mar"
 msgstr "Tue"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/hours.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/hours.jsx src/screens/settings.jsx
 msgid "Mié"
 msgstr "Wed"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/hours.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/hours.jsx src/screens/settings.jsx
 msgid "Jue"
 msgstr "Thu"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/hours.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/hours.jsx src/screens/settings.jsx
 msgid "Vie"
 msgstr "Fri"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/hours.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/hours.jsx src/screens/settings.jsx
 msgid "Sáb"
 msgstr "Sat"
 
@@ -2154,18 +1918,15 @@ msgstr "The message is sent by WhatsApp and appears on the pass."
 msgid "Mensaje · máx. 200 caracteres"
 msgstr "Message · max. 200 characters"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/settings.jsx
 msgid "Inicio de la vigencia"
 msgstr "Validity start"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/settings.jsx
 msgid "Fin de la vigencia"
 msgstr "Validity end"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/settings.jsx
 msgid "Días de la semana"
 msgstr "Days of the week"
 
@@ -2177,8 +1938,7 @@ msgstr "Birthday"
 msgid "Un premio que se emite solo el día del cumpleaños."
 msgstr "A reward issued only on the customer birthday."
 
-#: src/screens/cash-settings.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/settings.jsx
 msgid "Regalo de cumpleaños"
 msgstr "Birthday gift"
 
@@ -2190,8 +1950,7 @@ msgstr "Reward name"
 msgid "Registro y monedero"
 msgstr "Registration and wallet"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/settings.jsx
 msgid "Autorregistro"
 msgstr "Self-registration"
 
@@ -2215,30 +1974,21 @@ msgstr "Multiple stamps"
 msgid "Permite más de un sello por visita cuando la promoción lo indica."
 msgstr "Allow more than one stamp per visit when the promotion permits it."
 
-#: src/screens/cash-settings.jsx
-#: src/screens/settings-inventory-alerts.jsx
-#: src/screens/settings-purchase-days.jsx
-#: src/screens/settings.jsx
+#: src/screens/cash-settings.jsx src/screens/settings-inventory-alerts.jsx
+#: src/screens/settings-purchase-days.jsx src/screens/settings.jsx
 msgid "Cambios guardados"
 msgstr "Changes saved"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/settings-purchase-days.jsx
+#: src/screens/cash-settings.jsx src/screens/settings-purchase-days.jsx
 #: src/screens/settings.jsx
 msgid "Sin guardar"
 msgstr "Unsaved"
 
-#: src/screens/cash-settings.jsx
-#: src/screens/devices.jsx
+#: src/screens/cash-settings.jsx src/screens/devices.jsx
 msgid "Guardar cambios"
 msgstr "Save changes"
 
-#: src/screens/catalog-inventory.jsx
-#~ msgid "Facturas"
-#~ msgstr "Invoices"
-
-#: src/screens/categories-workspace.jsx
-#: src/screens/cocina.jsx
+#: src/screens/categories-workspace.jsx src/screens/cocina.jsx
 msgid "No se pudo guardar"
 msgstr "Could not save"
 
@@ -2252,8 +2002,7 @@ msgstr "1 product"
 
 #. placeholder {0}: category.productCount
 #. placeholder {0}: state.data.items.length
-#: src/screens/categories-workspace.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/categories-workspace.jsx src/screens/operations-workspace.jsx
 msgid "{0} productos"
 msgstr "{0} products"
 
@@ -2261,14 +2010,10 @@ msgstr "{0} products"
 msgid "Color en el POS"
 msgstr "Color in the POS"
 
-#: src/screens/categories-workspace.jsx
-#: src/screens/hours.jsx
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/recipe-workspace.jsx
-#: src/screens/settings-inventory-alerts.jsx
-#: src/screens/settings-purchase-days.jsx
-#: src/screens/settings.jsx
+#: src/screens/categories-workspace.jsx src/screens/hours.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/operations-workspace.jsx
+#: src/screens/recipe-workspace.jsx src/screens/settings-inventory-alerts.jsx
+#: src/screens/settings-purchase-days.jsx src/screens/settings.jsx
 msgid "Guardar"
 msgstr "Save"
 
@@ -2284,19 +2029,14 @@ msgstr "Could not create"
 msgid "Nueva categoría"
 msgstr "New category"
 
-#: src/screens/categories-workspace.jsx
-#: src/screens/cocina.jsx
-#: src/screens/floor-plan.jsx
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/members.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/profile.jsx
-#: src/screens/settings.jsx
+#: src/screens/categories-workspace.jsx src/screens/cocina.jsx
+#: src/screens/floor-plan.jsx src/screens/inventory-item-editor.jsx
+#: src/screens/members.jsx src/screens/operations-workspace.jsx
+#: src/screens/profile.jsx src/screens/settings.jsx
 msgid "Nombre"
 msgstr "Name"
 
-#: src/screens/categories-workspace.jsx
-#: src/screens/devices.jsx
+#: src/screens/categories-workspace.jsx src/screens/devices.jsx
 msgid "Crear"
 msgstr "Create"
 
@@ -2307,14 +2047,6 @@ msgstr "Each category starts with a random color; change it whenever you want. I
 #: src/screens/categories-workspace.jsx
 msgid "Aún no hay categorías. Crea la primera arriba."
 msgstr "There are no categories yet. Create the first one above."
-
-#: src/screens/category-sales.jsx
-#~ msgid "El desglose por categoría no está disponible. Actualiza la consulta para reintentar."
-#~ msgstr "The category breakdown is unavailable. Refresh the report to try again."
-
-#: src/screens/category-sales.jsx
-#~ msgid "Ver informe"
-#~ msgstr "View full report"
 
 #: src/screens/category-sales.jsx
 msgid "Participación de venta neta por categoría"
@@ -2328,8 +2060,7 @@ msgstr "Colored cells approximate each share. The list shows exact values. The g
 msgid "Sin asignación verificable"
 msgstr "Unallocated"
 
-#: src/screens/category-sales.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/category-sales.jsx src/screens/operations-workspace.jsx
 msgid "Sin categoría"
 msgstr "No category"
 
@@ -2341,8 +2072,7 @@ msgstr "Unnamed category"
 msgid "<0.1%"
 msgstr "<0.1%"
 
-#: src/screens/category-sales.jsx
-#: src/screens/overview.jsx
+#: src/screens/category-sales.jsx src/screens/overview.jsx
 msgid "Venta neta por categoría"
 msgstr "Net sales by category"
 
@@ -2380,17 +2110,13 @@ msgstr "{0}: no sales in this period."
 msgid "Importes exactos por categoría"
 msgstr "Exact category amounts"
 
-#: src/screens/category-sales.jsx
-#: src/screens/cocina.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/ventas-report.jsx
+#: src/screens/category-sales.jsx src/screens/cocina.jsx
+#: src/screens/operations-workspace.jsx src/screens/ventas-report.jsx
 msgid "Categoría"
 msgstr "Category"
 
-#: src/screens/category-sales.jsx
-#: src/screens/inventory-costing.jsx
-#: src/screens/overview.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/category-sales.jsx src/screens/inventory-costing.jsx
+#: src/screens/overview.jsx src/screens/sales-purchase-analysis.jsx
 #: src/screens/sales-widgets.jsx
 msgid "Venta neta"
 msgstr "Net sales"
@@ -2399,8 +2125,7 @@ msgstr "Net sales"
 msgid "Ventas antes de devoluciones"
 msgstr "Sales before refunds"
 
-#: src/screens/category-sales.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/category-sales.jsx src/screens/sales-purchase-analysis.jsx
 msgid "Devoluciones"
 msgstr "Refunds"
 
@@ -2470,8 +2195,7 @@ msgstr "Item ready for the waiter"
 msgid "Guardar estación"
 msgstr "Save station"
 
-#: src/screens/cocina.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/cocina.jsx src/screens/operations-workspace.jsx
 msgid "Estación"
 msgstr "Station"
 
@@ -2499,8 +2223,7 @@ msgstr "Target {label}"
 msgid "Umbral de estación"
 msgstr "Station threshold"
 
-#: src/screens/cocina.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/cocina.jsx src/screens/operations-workspace.jsx
 msgid "Guardar ruta"
 msgstr "Save route"
 
@@ -2532,8 +2255,7 @@ msgstr "The route target replaces the station threshold for that dish. Alerts so
 msgid "Estaciones y sonidos"
 msgstr "Stations and sounds"
 
-#: src/screens/cocina.jsx
-#: src/screens/devices.jsx
+#: src/screens/cocina.jsx src/screens/devices.jsx
 msgid "Nueva estación"
 msgstr "New station"
 
@@ -2592,8 +2314,7 @@ msgstr "{0} · Priority {1} · Target {2} s"
 msgid "Excepción por producto"
 msgstr "Product override"
 
-#: src/screens/cocina.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/cocina.jsx src/screens/operations-workspace.jsx
 msgid "Predeterminada"
 msgstr "Default"
 
@@ -2629,45 +2350,9 @@ msgstr "No summary"
 msgid "Espera"
 msgstr "Waiting"
 
-#: src/screens/customers.jsx
-#~ msgid "plataforma de clientes"
-#~ msgstr "customer platform"
-
-#: src/screens/customers.jsx
-#~ msgid "Un perfil por cliente: WhatsApp, pedidos, lealtad, monedero y notas."
-#~ msgstr "One profile per customer: WhatsApp, orders, loyalty, wallet, and notes."
-
-#. placeholder {0}: formatNumber(metrics.totalCustomers || 0)
-#: src/screens/customers.jsx
-#~ msgid "<0>{0}</0> en total"
-#~ msgstr "<0>{0}</0> total"
-
-#. placeholder {0}: formatNumber(metrics.needsReview || 0)
-#: src/screens/customers.jsx
-#~ msgid "<0>{0}</0> por revisar"
-#~ msgstr "<0>{0}</0> to review"
-
-#. placeholder {0}: formatNumber(metrics.memoryReady || 0)
-#: src/screens/customers.jsx
-#~ msgid "<0>{0}</0> con memoria"
-#~ msgstr "<0>{0}</0> with memory"
-
-#: src/screens/customers.jsx
-#~ msgid "Sellos (1–50)"
-#~ msgstr "Stamps (1–50)"
-
-#. placeholder {0}: account.visitsThisCycle || 0
-#: src/screens/customers.jsx
-#~ msgid "{0} en este ciclo"
-#~ msgstr "{0} this cycle"
-
-#: src/screens/customers.jsx
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-filters.jsx
-#: src/screens/orders.jsx
-#: src/screens/recibos.jsx
-#: src/screens/reembolsos.jsx
-#: src/screens/staff.jsx
+#: src/screens/customers.jsx src/screens/inventory-costing.jsx
+#: src/screens/inventory-filters.jsx src/screens/orders.jsx
+#: src/screens/recibos.jsx src/screens/reembolsos.jsx src/screens/staff.jsx
 msgid "Todos"
 msgstr "All"
 
@@ -2675,8 +2360,7 @@ msgstr "All"
 msgid "Notas"
 msgstr "Notes"
 
-#: src/screens/customers.jsx
-#: src/screens/inventory-import-table.jsx
+#: src/screens/customers.jsx src/screens/inventory-import-table.jsx
 msgid "Revisión"
 msgstr "Review"
 
@@ -2731,8 +2415,7 @@ msgstr "Regular"
 msgid "En riesgo"
 msgstr "At risk"
 
-#: src/screens/customers.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/customers.jsx src/screens/operations-workspace.jsx
 #: src/screens/staff.jsx
 msgid "Inactivo"
 msgstr "Lapsed"
@@ -2765,8 +2448,7 @@ msgstr "Has not come in a long time."
 msgid "Aún no ha comprado."
 msgstr "Has not bought yet."
 
-#: src/screens/customers.jsx
-#: src/screens/floor-plan.jsx
+#: src/screens/customers.jsx src/screens/floor-plan.jsx
 msgid "En mesa"
 msgstr "Dine-in"
 
@@ -2774,8 +2456,7 @@ msgstr "Dine-in"
 msgid "Para llevar"
 msgstr "Takeout"
 
-#: src/screens/customers.jsx
-#: src/screens/orders.jsx
+#: src/screens/customers.jsx src/screens/orders.jsx
 msgid "A domicilio"
 msgstr "Delivery"
 
@@ -2839,19 +2520,16 @@ msgstr "Written with AI from their memory and purchases"
 msgid "Aún no hay datos para describir a este cliente."
 msgstr "There is not enough data to describe this customer yet."
 
-#: src/screens/customers.jsx
-#: src/screens/orders.jsx
+#: src/screens/customers.jsx src/screens/orders.jsx
 msgid "Sin pedidos"
 msgstr "No orders"
 
-#: src/screens/customers.jsx
-#: src/screens/overview.jsx
+#: src/screens/customers.jsx src/screens/overview.jsx
 #: src/screens/ventas-report.jsx
 msgid "Hoy"
 msgstr "Today"
 
-#: src/screens/customers.jsx
-#: src/screens/ventas-report.jsx
+#: src/screens/customers.jsx src/screens/ventas-report.jsx
 msgid "Ayer"
 msgstr "Yesterday"
 
@@ -2872,8 +2550,7 @@ msgstr "{0} years ago"
 
 #. placeholder {0}: item.shelfLifeDays
 #. placeholder {0}: k.tenureDays
-#: src/screens/customers.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/customers.jsx src/screens/inventory-item-panel.jsx
 msgid "{0} días"
 msgstr "{0} days"
 
@@ -2895,10 +2572,8 @@ msgstr "Spent"
 msgid "en total"
 msgstr "in total"
 
-#: src/screens/customers.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/orders.jsx
-#: src/screens/overview.jsx
+#: src/screens/customers.jsx src/screens/operations-workspace.jsx
+#: src/screens/orders.jsx src/screens/overview.jsx
 #: src/screens/sales-purchase-analysis.jsx
 msgid "Ticket promedio"
 msgstr "Average ticket"
@@ -2908,8 +2583,7 @@ msgstr "Average ticket"
 msgid "{0, plural, one {# pedido} other {# pedidos}}"
 msgstr "{0, plural, one {# order} other {# orders}}"
 
-#: src/screens/customers.jsx
-#: src/screens/members.jsx
+#: src/screens/customers.jsx src/screens/members.jsx
 msgid "Visitas"
 msgstr "Visits"
 
@@ -2945,8 +2619,7 @@ msgstr "Usual time"
 msgid "sobre todo los {dowText}"
 msgstr "mostly on {dowText}"
 
-#: src/screens/customers.jsx
-#: src/screens/recibos.jsx
+#: src/screens/customers.jsx src/screens/recibos.jsx
 msgid "Propina"
 msgstr "Tip"
 
@@ -2963,13 +2636,11 @@ msgstr "no tip data"
 #. placeholder {0}: refunds.refundedOrders || 0
 #. placeholder {1}: at.total
 #. placeholder {1}: k.orders || 0
-#: src/screens/customers.jsx
-#: src/screens/inventory-count.jsx
+#: src/screens/customers.jsx src/screens/inventory-count.jsx
 msgid "{0} de {1}"
 msgstr "{0} of {1}"
 
-#: src/screens/customers.jsx
-#: src/screens/ventas-report.jsx
+#: src/screens/customers.jsx src/screens/ventas-report.jsx
 msgid "Descuentos"
 msgstr "Discounts"
 
@@ -3003,8 +2674,7 @@ msgstr "{0, plural, one {# message} other {# messages}}"
 msgid "último {0}"
 msgstr "last {0}"
 
-#: src/screens/customers.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/customers.jsx src/screens/operations-workspace.jsx
 msgid "desconocido"
 msgstr "unknown"
 
@@ -3041,8 +2711,7 @@ msgstr "loyalty"
 msgid "Sellos (1–{maxSeals})"
 msgstr "Stamps (1–{maxSeals})"
 
-#: src/screens/customers.jsx
-#: src/screens/purchase-entry-dialog.jsx
+#: src/screens/customers.jsx src/screens/purchase-entry-dialog.jsx
 msgid "Nota (opcional)"
 msgstr "Note (optional)"
 
@@ -3067,8 +2736,7 @@ msgstr "The balance could not be topped up."
 msgid "Agrega saldo al monedero de la tarjeta {0}."
 msgstr "Add balance to the wallet of card {0}."
 
-#: src/screens/customers.jsx
-#: src/screens/gift-cards.jsx
+#: src/screens/customers.jsx src/screens/gift-cards.jsx
 msgid "Monto (MXN)"
 msgstr "Amount (MXN)"
 
@@ -3080,8 +2748,7 @@ msgstr "Topping up…"
 msgid "Recargar ${pesos}"
 msgstr "Top up ${pesos}"
 
-#: src/screens/customers.jsx
-#: src/screens/settings.jsx
+#: src/screens/customers.jsx src/screens/settings.jsx
 msgid "Umi Cash no está activo"
 msgstr "Umi Cash is not active"
 
@@ -3141,8 +2808,7 @@ msgstr "{0} × {1} · Expires: {2}"
 msgid "Elige una recompensa. Conserva las visitas que sobren."
 msgstr "Choose one reward. Keep any visits left over."
 
-#: src/screens/customers.jsx
-#: src/screens/members.jsx
+#: src/screens/customers.jsx src/screens/members.jsx
 msgid "Saldo del monedero"
 msgstr "Wallet balance"
 
@@ -3159,18 +2825,15 @@ msgstr "Total visits"
 msgid "{0, plural, one {# visita disponible} other {# visitas disponibles}}"
 msgstr "{0, plural, one {# visit available} other {# visits available}}"
 
-#: src/screens/customers.jsx
-#: src/screens/members.jsx
+#: src/screens/customers.jsx src/screens/members.jsx
 msgid "Recompensas pendientes"
 msgstr "Pending rewards"
 
-#: src/screens/customers.jsx
-#: src/screens/members.jsx
+#: src/screens/customers.jsx src/screens/members.jsx
 msgid "Registrando…"
 msgstr "Recording…"
 
-#: src/screens/customers.jsx
-#: src/screens/gift-cards.jsx
+#: src/screens/customers.jsx src/screens/gift-cards.jsx
 msgid "Canjeando…"
 msgstr "Redeeming…"
 
@@ -3261,8 +2924,7 @@ msgstr "candidate"
 msgid "hallazgo de datos"
 msgstr "data finding"
 
-#: src/screens/customers.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/customers.jsx src/screens/operations-workspace.jsx
 msgid "Necesita revisión"
 msgstr "Needs review"
 
@@ -3314,13 +2976,9 @@ msgstr "Customer filters"
 msgid "Sin sucursal"
 msgstr "No location"
 
-#: src/screens/device-utils.js
-#: src/screens/devices.jsx
-#: src/screens/inventory-count.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/screens/device-utils.js src/screens/devices.jsx
+#: src/screens/inventory-count.jsx src/screens/purchase-entry-dialog.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/staff.jsx src/shell.jsx
 msgid "Sucursal"
 msgstr "Location"
 
@@ -3344,13 +3002,11 @@ msgstr "UmiKDS"
 msgid "UmiPOS"
 msgstr "UmiPOS"
 
-#: src/screens/device-utils.js
-#: src/screens/devices.jsx
+#: src/screens/device-utils.js src/screens/devices.jsx
 msgid "nunca"
 msgstr "never"
 
-#: src/screens/device-utils.js
-#: src/screens/devices.jsx
+#: src/screens/device-utils.js src/screens/devices.jsx
 msgid "hace un momento"
 msgstr "just now"
 
@@ -3370,104 +3026,13 @@ msgstr "Connect the Mercado Pago account before creating the store."
 msgid "Mercado Pago rechazó el acceso de esta cuenta. Vuelve a conectarla desde esta pantalla."
 msgstr "Mercado Pago rejected access for this account. Connect it again from this screen."
 
-#: src/screens/device-utils.js
-#: src/screens/devices.jsx
+#: src/screens/device-utils.js src/screens/devices.jsx
 msgid "Tu usuario no puede administrar los pagos de este negocio."
 msgstr "Your user cannot manage payments for this business."
 
 #: src/screens/device-utils.js
 msgid "No se pudo crear la tienda. Intenta de nuevo."
 msgstr "The store could not be created. Try again."
-
-#: src/screens/devices.jsx
-#~ msgid "Consultando terminales…"
-#~ msgstr "Checking terminals…"
-
-#: src/screens/devices.jsx
-#~ msgid "Sin registro de esta sucursal"
-#~ msgstr "No register in this branch"
-
-#: src/screens/devices.jsx
-#~ msgid "Desconectar"
-#~ msgstr "Disconnect"
-
-#: src/screens/devices.jsx
-#~ msgid "Editar caja"
-#~ msgstr "Edit register"
-
-#: src/screens/devices.jsx
-#~ msgid "UmiPOS · Dispositivo"
-#~ msgstr "UmiPOS · Device"
-
-#: src/screens/devices.jsx
-#~ msgid "Gestionar caja"
-#~ msgstr "Manage register"
-
-#: src/screens/devices.jsx
-#~ msgid "{liveCount} KDS en vivo"
-#~ msgstr "{liveCount} KDS live"
-
-#. placeholder {0}: posCards.length
-#: src/screens/devices.jsx
-#~ msgid "{0, plural, one {# caja UmiPOS} other {# cajas UmiPOS}}"
-#~ msgstr "{0, plural, one {# UmiPOS register} other {# UmiPOS registers}}"
-
-#: src/screens/devices.jsx
-#~ msgid "p. ej. Cocina Caliente 2"
-#~ msgstr "e.g. Hot Kitchen 2"
-
-#: src/screens/devices.jsx
-#~ msgid "No hay estaciones todavía. Crea una para asignar este dispositivo."
-#~ msgstr "There are no stations yet. Create one to assign this device."
-
-#: src/screens/devices.jsx
-#~ msgid "Nombre de la estación"
-#~ msgstr "Station name"
-
-#: src/screens/devices.jsx
-#~ msgid "PIN de primer pareo"
-#~ msgstr "First-pairing PIN"
-
-#: src/screens/devices.jsx
-#~ msgid "Esperando solicitud del iPad"
-#~ msgstr "Waiting for the iPad request"
-
-#: src/screens/devices.jsx
-#~ msgid "estación"
-#~ msgstr "station"
-
-#. placeholder {0}: formatTime(pairing.expires_at)
-#: src/screens/devices.jsx
-#~ msgid "Expira {0}"
-#~ msgstr "Expires {0}"
-
-#: src/screens/devices.jsx
-#~ msgid "Escribe este PIN en el iPad del KDS. Cuando aparezca en las solicitudes pendientes, apruébalo desde esta pantalla."
-#~ msgstr "Enter this PIN on the KDS iPad. When it appears in pending requests, approve it from this screen."
-
-#: src/screens/devices.jsx
-#~ msgid "Solicitudes activas"
-#~ msgstr "Active requests"
-
-#: src/screens/devices.jsx
-#~ msgid "Escribe este código en UmiPOS. Después, aprueba la solicitud en esta pantalla."
-#~ msgstr "Enter this code in UmiPOS. Then approve the request on this screen."
-
-#: src/screens/devices.jsx
-#~ msgid "Generando…"
-#~ msgstr "Generating…"
-
-#: src/screens/devices.jsx
-#~ msgid "PIN generado"
-#~ msgstr "PIN generated"
-
-#: src/screens/devices.jsx
-#~ msgid "Generar PIN"
-#~ msgstr "Generate PIN"
-
-#: src/screens/devices.jsx
-#~ msgid "El dispositivo y sus estaciones quedarán vinculados a esta sucursal."
-#~ msgstr "The device and its stations will be linked to this location."
 
 #. placeholder {0}: Math.floor(ms / 1000)
 #: src/screens/devices.jsx
@@ -3502,8 +3067,7 @@ msgstr "{liveCount} live right now."
 msgid "Dispositivos pareados"
 msgstr "Paired devices"
 
-#: src/screens/devices.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/devices.jsx src/screens/operations-workspace.jsx
 msgid "Actualizando…"
 msgstr "Updating…"
 
@@ -3519,10 +3083,8 @@ msgstr "Live updates over the realtime channel."
 msgid "El canal en tiempo real no responde; la lista se actualiza cada 10 s."
 msgstr "The realtime channel is not responding; the list refreshes every 10 s."
 
-#: src/screens/devices.jsx
-#: src/screens/inventory-planning.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/orders.jsx
+#: src/screens/devices.jsx src/screens/inventory-planning.jsx
+#: src/screens/operations-workspace.jsx src/screens/orders.jsx
 #: src/screens/overview.jsx
 msgid "Actualizar"
 msgstr "Refresh"
@@ -3547,9 +3109,7 @@ msgstr "Reconnecting…"
 msgid "Lento"
 msgstr "Slow"
 
-#: src/screens/devices.jsx
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/screens/devices.jsx src/screens/staff.jsx src/shell.jsx
 msgid "Sin conexión"
 msgstr "Offline"
 
@@ -3639,8 +3199,7 @@ msgstr "Connected"
 msgid "Desconectado"
 msgstr "Disconnected"
 
-#: src/screens/devices.jsx
-#: src/shell.jsx
+#: src/screens/devices.jsx src/shell.jsx
 msgid "Conectando"
 msgstr "Connecting"
 
@@ -3652,8 +3211,7 @@ msgstr "Busy"
 msgid "Recuperando"
 msgstr "Recovering"
 
-#: src/screens/devices.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/devices.jsx src/screens/operations-workspace.jsx
 msgid "Falló"
 msgstr "Failed"
 
@@ -3661,8 +3219,7 @@ msgstr "Failed"
 msgid "Deshabilitado"
 msgstr "Disabled"
 
-#: src/screens/devices.jsx
-#: src/screens/members.jsx
+#: src/screens/devices.jsx src/screens/members.jsx
 msgid "Sin dato"
 msgstr "No data"
 
@@ -4007,8 +3564,7 @@ msgstr "Needs approval"
 msgid "Credencial entregada"
 msgstr "Credential delivered"
 
-#: src/screens/devices.jsx
-#: src/screens/orders.jsx
+#: src/screens/devices.jsx src/screens/orders.jsx
 msgid "Completado"
 msgstr "Completed"
 
@@ -4020,8 +3576,7 @@ msgstr "Denied"
 msgid "Expirado"
 msgstr "Expired"
 
-#: src/screens/devices.jsx
-#: src/screens/orders.jsx
+#: src/screens/devices.jsx src/screens/orders.jsx
 #: src/screens/products-billing.jsx
 msgid "Cancelado"
 msgstr "Canceled"
@@ -4134,8 +3689,7 @@ msgstr "No register"
 msgid "Modo de operación del terminal"
 msgstr "Terminal operating mode"
 
-#: src/screens/devices.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/devices.jsx src/screens/operations-workspace.jsx
 msgid "Registro"
 msgstr "Register"
 
@@ -4143,8 +3697,7 @@ msgstr "Register"
 msgid "Elige un registro"
 msgstr "Choose a register"
 
-#: src/screens/devices.jsx
-#: src/screens/staff.jsx
+#: src/screens/devices.jsx src/screens/staff.jsx
 msgid "Quitando…"
 msgstr "Removing…"
 
@@ -4164,8 +3717,7 @@ msgstr "Mercado Pago Point"
 msgid "Tienda del negocio"
 msgstr "Business store"
 
-#: src/screens/devices.jsx
-#: src/screens/settings.jsx
+#: src/screens/devices.jsx src/screens/settings.jsx
 msgid "Nombre del negocio"
 msgstr "Business name"
 
@@ -4177,8 +3729,7 @@ msgstr "Street"
 msgid "Número"
 msgstr "Number"
 
-#: src/screens/devices.jsx
-#: src/screens/settings.jsx
+#: src/screens/devices.jsx src/screens/settings.jsx
 msgid "Ciudad"
 msgstr "City"
 
@@ -4186,13 +3737,11 @@ msgstr "City"
 msgid "Estado de la dirección"
 msgstr "State of the address"
 
-#: src/screens/devices.jsx
-#: src/screens/settings.jsx
+#: src/screens/devices.jsx src/screens/settings.jsx
 msgid "Latitud"
 msgstr "Latitude"
 
-#: src/screens/devices.jsx
-#: src/screens/settings.jsx
+#: src/screens/devices.jsx src/screens/settings.jsx
 msgid "Longitud"
 msgstr "Longitude"
 
@@ -4293,19 +3842,16 @@ msgstr "Connect the account to see its terminals."
 msgid "Esta cuenta de Mercado Pago no tiene terminales."
 msgstr "This Mercado Pago account has no terminals."
 
-#: src/screens/diagnostics.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/diagnostics.jsx src/screens/operations-workspace.jsx
 msgid "Recuperación"
 msgstr "Recovery"
 
-#: src/screens/diagnostics.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/diagnostics.jsx src/screens/operations-workspace.jsx
 #: src/screens/staff.jsx
 msgid "Auditoría"
 msgstr "Audit"
 
-#: src/screens/floor-plan.jsx
-#: src/screens/inventory-count.jsx
+#: src/screens/floor-plan.jsx src/screens/inventory-count.jsx
 msgid "Áreas"
 msgstr "Areas"
 
@@ -4438,9 +3984,7 @@ msgstr "All blocking tables are free. Publishing the floor plan…"
 msgid "El plano se publicará automáticamente cuando estas mesas se liberen. La caja sigue usando el plano actual mientras espera."
 msgstr "The floor plan will publish automatically when these tables are free. The till keeps using the current plan while it waits."
 
-#: src/screens/floor-plan.jsx
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/screens/floor-plan.jsx src/screens/staff.jsx src/shell.jsx
 msgid "Cuenta"
 msgstr "Account"
 
@@ -4580,8 +4124,7 @@ msgstr "Table"
 msgid "Capacidad"
 msgstr "Capacity"
 
-#: src/screens/floor-plan.jsx
-#: src/screens/staff.jsx
+#: src/screens/floor-plan.jsx src/screens/staff.jsx
 msgid "Personas"
 msgstr "People"
 
@@ -4609,8 +4152,7 @@ msgstr "Square"
 msgid "Ancho"
 msgstr "Width"
 
-#: src/screens/floor-plan.jsx
-#: src/screens/staff.jsx
+#: src/screens/floor-plan.jsx src/screens/staff.jsx
 msgid "Alto"
 msgstr "Height"
 
@@ -4651,22 +4193,6 @@ msgid "Selecciona una sucursal para editar su plano."
 msgstr "Select a location to edit its floor plan."
 
 #: src/screens/gift-cards.jsx
-#~ msgid "Saldo abierto en esta página"
-#~ msgstr "Open balance on this page"
-
-#: src/screens/gift-cards.jsx
-#~ msgid "Canjeado en esta página"
-#~ msgstr "Redeemed on this page"
-
-#: src/screens/gift-cards.jsx
-#~ msgid "CANJEADA"
-#~ msgstr "REDEEMED"
-
-#: src/screens/gift-cards.jsx
-#~ msgid "ABIERTA"
-#~ msgstr "OPEN"
-
-#: src/screens/gift-cards.jsx
 msgid "No se pudo canjear la tarjeta."
 msgstr "The card could not be redeemed."
 
@@ -4684,21 +4210,16 @@ msgstr "The balance is credited to the customer's wallet."
 msgid "Canjeada por {0}. Nuevo saldo del cliente: {1}."
 msgstr "Redeemed for {0}. New customer balance: {1}."
 
-#: src/screens/gift-cards.jsx
-#: src/screens/inventory-item-editor.jsx
+#: src/screens/gift-cards.jsx src/screens/inventory-item-editor.jsx
 #: src/screens/login.jsx
 msgid "Código"
 msgstr "Code"
 
-#: src/screens/gift-cards.jsx
-#: src/screens/members.jsx
-#: src/screens/staff.jsx
+#: src/screens/gift-cards.jsx src/screens/members.jsx src/screens/staff.jsx
 msgid "Teléfono"
 msgstr "Phone"
 
-#: src/screens/gift-cards.jsx
-#: src/screens/login.jsx
-#: src/screens/members.jsx
+#: src/screens/gift-cards.jsx src/screens/login.jsx src/screens/members.jsx
 #: src/screens/profile.jsx
 msgid "Correo"
 msgstr "Email"
@@ -4711,8 +4232,7 @@ msgstr "Redeem"
 msgid "No se pudo emitir la tarjeta."
 msgstr "The card could not be issued."
 
-#: src/screens/gift-cards.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/gift-cards.jsx src/screens/operations-workspace.jsx
 msgid "Emitir tarjeta de regalo"
 msgstr "Issue gift card"
 
@@ -4745,8 +4265,7 @@ msgstr "Message (optional)"
 msgid "Emitiendo…"
 msgstr "Issuing…"
 
-#: src/screens/gift-cards.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/gift-cards.jsx src/screens/operations-workspace.jsx
 msgid "Emitir"
 msgstr "Issue"
 
@@ -4758,13 +4277,11 @@ msgstr "Issued from Umi Cash."
 msgid "emitidas"
 msgstr "issued"
 
-#: src/screens/gift-cards.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/gift-cards.jsx src/screens/operations-workspace.jsx
 msgid "Emitir tarjeta"
 msgstr "Issue card"
 
-#: src/screens/gift-cards.jsx
-#: src/screens/members.jsx
+#: src/screens/gift-cards.jsx src/screens/members.jsx
 msgid "Solo consulta"
 msgstr "Read only"
 
@@ -4801,8 +4318,7 @@ msgstr "Issued gift cards"
 msgid "Destinatario"
 msgstr "Recipient"
 
-#: src/screens/gift-cards.jsx
-#: src/screens/recibos.jsx
+#: src/screens/gift-cards.jsx src/screens/recibos.jsx
 #: src/screens/reembolsos.jsx
 msgid "Monto"
 msgstr "Amount"
@@ -4823,66 +4339,53 @@ msgstr "No contact"
 msgid "Canjeada"
 msgstr "Redeemed"
 
-#: src/screens/gift-cards.jsx
-#: src/screens/settings.jsx
+#: src/screens/gift-cards.jsx src/screens/settings.jsx
 msgid "Abierta"
 msgstr "Open"
 
-#: src/screens/gift-cards.jsx
-#: src/screens/inventory-import-table.jsx
-#: src/screens/inventory-workspace.jsx
-#: src/screens/members.jsx
+#: src/screens/gift-cards.jsx src/screens/inventory-import-table.jsx
+#: src/screens/inventory-workspace.jsx src/screens/members.jsx
 #: src/screens/operations-workspace.jsx
 msgid "Anterior"
 msgstr "Previous"
 
-#: src/screens/gift-cards.jsx
-#: src/screens/inventory-count.jsx
-#: src/screens/inventory-import-table.jsx
-#: src/screens/inventory-workspace.jsx
-#: src/screens/members.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/gift-cards.jsx src/screens/inventory-count.jsx
+#: src/screens/inventory-import-table.jsx src/screens/inventory-workspace.jsx
+#: src/screens/members.jsx src/screens/operations-workspace.jsx
 msgid "Siguiente"
 msgstr "Next"
 
-#: src/screens/hours.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/hours.jsx src/screens/sales-purchase-analysis.jsx
 #: src/screens/settings-purchase-days.jsx
 msgid "Lunes"
 msgstr "Monday"
 
-#: src/screens/hours.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/hours.jsx src/screens/sales-purchase-analysis.jsx
 #: src/screens/settings-purchase-days.jsx
 msgid "Martes"
 msgstr "Tuesday"
 
-#: src/screens/hours.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/hours.jsx src/screens/sales-purchase-analysis.jsx
 #: src/screens/settings-purchase-days.jsx
 msgid "Miércoles"
 msgstr "Wednesday"
 
-#: src/screens/hours.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/hours.jsx src/screens/sales-purchase-analysis.jsx
 #: src/screens/settings-purchase-days.jsx
 msgid "Jueves"
 msgstr "Thursday"
 
-#: src/screens/hours.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/hours.jsx src/screens/sales-purchase-analysis.jsx
 #: src/screens/settings-purchase-days.jsx
 msgid "Viernes"
 msgstr "Friday"
 
-#: src/screens/hours.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/hours.jsx src/screens/sales-purchase-analysis.jsx
 #: src/screens/settings-purchase-days.jsx
 msgid "Sábado"
 msgstr "Saturday"
 
-#: src/screens/hours.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/hours.jsx src/screens/sales-purchase-analysis.jsx
 #: src/screens/settings-purchase-days.jsx
 msgid "Domingo"
 msgstr "Sunday"
@@ -5004,8 +4507,7 @@ msgstr "Bypass phones"
 msgid "Pueden hacer pedidos de prueba aunque el negocio esté cerrado o en pausa."
 msgstr "They can place test orders even when the business is closed or paused."
 
-#: src/screens/hours.jsx
-#: src/screens/purchase-entry-dialog.jsx
+#: src/screens/hours.jsx src/screens/purchase-entry-dialog.jsx
 #: src/screens/settings.jsx
 msgid "Quitar"
 msgstr "Remove"
@@ -5062,8 +4564,7 @@ msgstr "Could not read the stock."
 msgid "No se pudo ajustar la existencia."
 msgstr "Could not adjust the stock."
 
-#: src/screens/inventory-adjust.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-adjust.jsx src/screens/inventory-workspace.jsx
 msgid "Ajustar existencia"
 msgstr "Adjust stock"
 
@@ -5071,8 +4572,7 @@ msgstr "Adjust stock"
 msgid "Existencia actual"
 msgstr "Current stock"
 
-#: src/screens/inventory-adjust.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-adjust.jsx src/screens/inventory-item-panel.jsx
 msgid "sin registro"
 msgstr "no record"
 
@@ -5080,14 +4580,12 @@ msgstr "no record"
 msgid "Nueva existencia contada"
 msgstr "New counted stock"
 
-#: src/screens/inventory-adjust.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/inventory-adjust.jsx src/screens/operations-workspace.jsx
 #: src/screens/reembolsos.jsx
 msgid "Motivo"
 msgstr "Reason"
 
-#: src/screens/inventory-adjust.jsx
-#: src/screens/recibos.jsx
+#: src/screens/inventory-adjust.jsx src/screens/recibos.jsx
 msgid "Nota"
 msgstr "Note"
 
@@ -5095,8 +4593,7 @@ msgstr "Note"
 msgid "PIN del aprobador, si la política lo pide"
 msgstr "Approver PIN, if the policy asks for one"
 
-#: src/screens/inventory-adjust.jsx
-#: src/screens/inventory-count.jsx
+#: src/screens/inventory-adjust.jsx src/screens/inventory-count.jsx
 #: src/screens/operations-workspace.jsx
 msgid "PIN del aprobador"
 msgstr "Approver PIN"
@@ -5105,96 +4602,59 @@ msgstr "Approver PIN"
 msgid "Guardar ajuste"
 msgstr "Save adjustment"
 
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Las unidades no se dividen exactamente a esta escala. Elige redondear hacia abajo, hacia arriba o al más cercano."
-#~ msgstr "The units do not divide evenly at this scale. Choose round down, round up or round half up."
-
-#: src/screens/inventory-copy.js
-#~ msgid "Permitir y marcar"
-#~ msgstr "Allow and flag"
-
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-planning.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/prep-list.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
-#: src/screens/variance.jsx
+#: src/screens/inventory-copy.js src/screens/inventory-costing.jsx
+#: src/screens/inventory-planning.jsx src/screens/invoice-inbox.jsx
+#: src/screens/prep-list.jsx src/screens/purchase-entry-dialog.jsx
+#: src/screens/recipe-workspace.jsx src/screens/variance.jsx
 msgid "pza"
 msgstr "ea"
 
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-costing.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/prep-list.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-copy.js src/screens/inventory-costing.jsx
+#: src/screens/invoice-inbox.jsx src/screens/prep-list.jsx
+#: src/screens/purchase-entry-dialog.jsx src/screens/recipe-workspace.jsx
 #: src/screens/variance.jsx
 msgid "g"
 msgstr "g"
 
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-costing.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/prep-list.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-copy.js src/screens/inventory-costing.jsx
+#: src/screens/invoice-inbox.jsx src/screens/prep-list.jsx
+#: src/screens/purchase-entry-dialog.jsx src/screens/recipe-workspace.jsx
 #: src/screens/variance.jsx
 msgid "kg"
 msgstr "kg"
 
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-costing.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/prep-list.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-copy.js src/screens/inventory-costing.jsx
+#: src/screens/invoice-inbox.jsx src/screens/prep-list.jsx
+#: src/screens/purchase-entry-dialog.jsx src/screens/recipe-workspace.jsx
 #: src/screens/variance.jsx
 msgid "ml"
 msgstr "ml"
 
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-costing.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/prep-list.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-copy.js src/screens/inventory-costing.jsx
+#: src/screens/invoice-inbox.jsx src/screens/prep-list.jsx
+#: src/screens/purchase-entry-dialog.jsx src/screens/recipe-workspace.jsx
 #: src/screens/variance.jsx
 msgid "L"
 msgstr "L"
 
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-planning.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/prep-list.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
-#: src/screens/variance.jsx
+#: src/screens/inventory-copy.js src/screens/inventory-costing.jsx
+#: src/screens/inventory-planning.jsx src/screens/invoice-inbox.jsx
+#: src/screens/prep-list.jsx src/screens/purchase-entry-dialog.jsx
+#: src/screens/recipe-workspace.jsx src/screens/variance.jsx
 msgid "porción"
 msgstr "portion"
 
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-planning.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/prep-list.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
-#: src/screens/variance.jsx
+#: src/screens/inventory-copy.js src/screens/inventory-costing.jsx
+#: src/screens/inventory-planning.jsx src/screens/invoice-inbox.jsx
+#: src/screens/prep-list.jsx src/screens/purchase-entry-dialog.jsx
+#: src/screens/recipe-workspace.jsx src/screens/variance.jsx
 msgid "paquete"
 msgstr "pack"
 
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-planning.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/prep-list.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
-#: src/screens/variance.jsx
+#: src/screens/inventory-copy.js src/screens/inventory-costing.jsx
+#: src/screens/inventory-planning.jsx src/screens/invoice-inbox.jsx
+#: src/screens/prep-list.jsx src/screens/purchase-entry-dialog.jsx
+#: src/screens/recipe-workspace.jsx src/screens/variance.jsx
 msgid "caja"
 msgstr "box"
 
@@ -5206,13 +4666,11 @@ msgstr "Physical product"
 msgid "Existencia por variante"
 msgstr "Stock by variant"
 
-#: src/screens/inventory-copy.js
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-copy.js src/screens/recipe-workspace.jsx
 msgid "Ingrediente"
 msgstr "Ingredient"
 
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-filters.jsx
+#: src/screens/inventory-copy.js src/screens/inventory-filters.jsx
 msgid "Empaque"
 msgstr "Packaging"
 
@@ -5228,15 +4686,12 @@ msgstr "Bundle component"
 msgid "Insumo operativo"
 msgstr "Operating supply"
 
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-filters.jsx
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-copy.js src/screens/inventory-filters.jsx
+#: src/screens/inventory-item-panel.jsx src/screens/inventory-workspace.jsx
 msgid "No se cuenta"
 msgstr "Not tracked"
 
-#: src/screens/inventory-copy.js
-#: src/screens/inventory-filters.jsx
+#: src/screens/inventory-copy.js src/screens/inventory-filters.jsx
 msgid "Se cuenta"
 msgstr "Tracked"
 
@@ -5304,15 +4759,12 @@ msgstr "The item no longer exists. Refresh the list."
 msgid "Los datos cambiaron. Cierra el editor y vuelve a abrirlo."
 msgstr "The data changed. Close the editor and open it again."
 
-#: src/screens/inventory-copy.js
-#: src/screens/invoice-inbox.jsx
-#: src/screens/prep-list.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-copy.js src/screens/invoice-inbox.jsx
+#: src/screens/prep-list.jsx src/screens/recipe-workspace.jsx
 msgid "No tienes permiso para administrar el inventario."
 msgstr "You do not have permission to manage inventory."
 
-#: src/screens/inventory-copy.js
-#: src/screens/prep-list.jsx
+#: src/screens/inventory-copy.js src/screens/prep-list.jsx
 msgid "Revisa los datos antes de guardar."
 msgstr "Check the data before saving."
 
@@ -5323,38 +4775,6 @@ msgstr "The result needs more decimal places than allowed. Choose rounding down,
 #: src/screens/inventory-copy.js
 msgid "La etiqueta ya no existe. Actualiza la lista."
 msgstr "The label no longer exists. Refresh the list."
-
-#. placeholder {0}: missing.length
-#. placeholder {1}: missing.length === 1 ? 'insumo' : 'insumos'
-#: src/screens/inventory-costing.jsx
-#~ msgid "Este platillo no se puede costear. Falta el precio de {0} {1}:"
-#~ msgstr "This dish cannot be costed. The price of {0} {1} is missing:"
-
-#: src/screens/inventory-costing.jsx
-#~ msgid "Su insumo nunca se ha recibido, así que no hay precio"
-#~ msgstr "Its ingredient has never been received, so there is no price"
-
-#: src/screens/inventory-costing.jsx
-#~ msgid "Registra una recepción de compra de ese insumo."
-#~ msgstr "Record a purchase receipt for that ingredient."
-
-#: src/screens/inventory-costing.jsx
-#~ msgid "Ningún platillo tiene costo todavía. Mientras un insumo no se reciba, su precio se desconoce, y con él el de todos los platillos que lo usan."
-#~ msgstr "No dish has a cost yet. Until an ingredient is received its price is unknown, and so is the price of every dish that uses it."
-
-#. placeholder {0}: data.basis.length
-#. placeholder {1}: data.basis.filter((item) => item.unitCostMinor == null).length
-#: src/screens/inventory-costing.jsx
-#~ msgid "{0} insumos · {1} sin recepciones"
-#~ msgstr "{0} ingredients · {1} with no receipts"
-
-#: src/screens/inventory-costing.jsx
-#~ msgid "Este negocio no tiene insumos en inventario todavía."
-#~ msgstr "This business has no ingredients in inventory yet."
-
-#: src/screens/inventory-costing.jsx
-#~ msgid "El costo de un insumo es el promedio ponderado de lo que realmente se pagó al recibirlo, no lo que se pidió. Un insumo sin recepciones no tiene precio, y por eso no aparece como cero."
-#~ msgstr "An ingredient's cost is the weighted average of what was actually paid when it arrived, not what was ordered. An ingredient with no receipts has no price, which is why it is not shown as zero."
 
 #: src/screens/inventory-costing.jsx
 msgid "Nadie registró qué consume este platillo"
@@ -5400,28 +4820,22 @@ msgstr "Adjust the quantity so it lands on whole units of the ingredient."
 msgid "Con costo"
 msgstr "With a cost"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/inventory-planning.jsx
-#: src/screens/inventory-workspace.jsx
-#: src/screens/menu-engineering.jsx
+#: src/screens/inventory-costing.jsx src/screens/inventory-item-editor.jsx
+#: src/screens/inventory-item-panel.jsx src/screens/inventory-planning.jsx
+#: src/screens/inventory-workspace.jsx src/screens/menu-engineering.jsx
 #: src/screens/recipe-workspace.jsx
 msgid "Sin costo"
 msgstr "No cost"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-costing.jsx src/screens/inventory-item-panel.jsx
 msgid "Costo"
 msgstr "Cost"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-planning.jsx
+#: src/screens/inventory-costing.jsx src/screens/inventory-planning.jsx
 msgid "Plan de compra"
 msgstr "Purchase plan"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/variance.jsx
+#: src/screens/inventory-costing.jsx src/screens/variance.jsx
 msgid "Variación"
 msgstr "Variance"
 
@@ -5429,8 +4843,7 @@ msgstr "Variance"
 msgid "Ingeniería de menú"
 msgstr "Menu engineering"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/overview.jsx
+#: src/screens/inventory-costing.jsx src/screens/overview.jsx
 #: src/screens/sales-purchase-analysis.jsx
 msgid "Periodo"
 msgstr "Period"
@@ -5443,10 +4856,8 @@ msgstr "{days} days"
 msgid "Cargando el costo de lo que vendiste…"
 msgstr "Loading the cost of what you sold…"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-planning.jsx
-#: src/screens/inventory-workspace.jsx
-#: src/screens/overview.jsx
+#: src/screens/inventory-costing.jsx src/screens/inventory-planning.jsx
+#: src/screens/inventory-workspace.jsx src/screens/overview.jsx
 #: src/screens/sales-purchase-analysis.jsx
 msgid "Todas las sucursales"
 msgstr "All branches"
@@ -5490,14 +4901,12 @@ msgstr "{0} days still have no cost"
 msgid "Lo que costó lo que salió de la cocina"
 msgstr "What the kitchen sent out actually cost"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/menu-engineering.jsx
+#: src/screens/inventory-costing.jsx src/screens/menu-engineering.jsx
 #: src/screens/recipe-workspace.jsx
 msgid "Margen"
 msgstr "Margin"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-costing.jsx src/screens/recipe-workspace.jsx
 msgid "Sin margen"
 msgstr "No margin"
 
@@ -5541,14 +4950,12 @@ msgstr "No sales are recorded in this period."
 msgid "Día"
 msgstr "Day"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/menu-engineering.jsx
+#: src/screens/inventory-costing.jsx src/screens/menu-engineering.jsx
 #: src/screens/recipe-workspace.jsx
 msgid "Margen %"
 msgstr "Margin %"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/inventory-costing.jsx src/screens/sales-purchase-analysis.jsx
 msgid "Tickets"
 msgstr "Tickets"
 
@@ -5591,13 +4998,11 @@ msgstr "No dish has a cost yet. Add an initial cost or record a purchase."
 msgid "Todos los platillos del catálogo tienen costo."
 msgstr "Every dish in the catalogue has a cost."
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/menu-engineering.jsx
+#: src/screens/inventory-costing.jsx src/screens/menu-engineering.jsx
 msgid "Platillo"
 msgstr "Dish"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/menu-engineering.jsx
+#: src/screens/inventory-costing.jsx src/screens/menu-engineering.jsx
 #: src/screens/recipe-workspace.jsx
 msgid "Precio"
 msgstr "Price"
@@ -5633,14 +5038,12 @@ msgstr "{0} below threshold · {1} with no recorded use"
 msgid "No hay insumos con existencia registrada."
 msgstr "No ingredients have recorded stock."
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-filters.jsx
+#: src/screens/inventory-costing.jsx src/screens/inventory-filters.jsx
 #: src/screens/variance.jsx
 msgid "Insumo"
 msgstr "Ingredient"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-costing.jsx src/screens/inventory-item-panel.jsx
 #: src/screens/prep-list.jsx
 msgid "Existencia"
 msgstr "On hand"
@@ -5702,8 +5105,7 @@ msgstr "Where the cost comes from"
 msgid "{0} artículos · {1} sin costo"
 msgstr "{0} items · {1} without a cost"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-item-editor.jsx
+#: src/screens/inventory-costing.jsx src/screens/inventory-item-editor.jsx
 #: src/screens/inventory-item-panel.jsx
 msgid "No se pudo leer la base del costo."
 msgstr "The cost basis could not be read."
@@ -5716,10 +5118,8 @@ msgstr "This business has no inventory items yet."
 msgid "El costo usa el promedio ponderado de las compras recibidas. Si no hay compras, usa el costo inicial guardado. Sin ninguno de los dos, el artículo queda sin costo."
 msgstr "The cost uses the weighted average of received purchases. With no purchases, it uses the saved initial cost. Without either, the item has no cost."
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-planning.jsx
-#: src/screens/prep-list.jsx
-#: src/screens/purchase-entry-dialog.jsx
+#: src/screens/inventory-costing.jsx src/screens/inventory-planning.jsx
+#: src/screens/prep-list.jsx src/screens/purchase-entry-dialog.jsx
 #: src/screens/recipe-workspace.jsx
 msgid "Artículo"
 msgstr "Item"
@@ -5728,8 +5128,7 @@ msgstr "Item"
 msgid "Origen del costo"
 msgstr "Cost source"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/invoice-inbox.jsx
+#: src/screens/inventory-costing.jsx src/screens/invoice-inbox.jsx
 #: src/screens/recipe-workspace.jsx
 msgid "Costo unitario"
 msgstr "Unit cost"
@@ -5742,19 +5141,16 @@ msgstr "Receipts"
 msgid "Del más barato al más caro"
 msgstr "Cheapest to dearest"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/inventory-costing.jsx src/screens/operations-workspace.jsx
 #: src/screens/variance.jsx
 msgid "Recibido"
 msgstr "Received"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-costing.jsx src/screens/inventory-item-panel.jsx
 msgid "Costo inicial"
 msgstr "Initial cost"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-costing.jsx src/screens/inventory-item-panel.jsx
 msgid "Calculado con compras"
 msgstr "Calculated from purchases"
 
@@ -5768,8 +5164,7 @@ msgstr "{0} purchase"
 msgid "{0} compras"
 msgstr "{0} purchases"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/menu-engineering.jsx
+#: src/screens/inventory-costing.jsx src/screens/menu-engineering.jsx
 #: src/screens/variance.jsx
 msgid "Sin periodo"
 msgstr "No period"
@@ -5806,8 +5201,7 @@ msgstr "Record its price."
 msgid "Por platillo"
 msgstr "Per dish"
 
-#: src/screens/inventory-costing.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-costing.jsx src/screens/recipe-workspace.jsx
 msgid "Costo de la línea"
 msgstr "Line cost"
 
@@ -5823,8 +5217,7 @@ msgstr "Consumed by sales, outside the recipe"
 msgid "Estas porciones extra no son parte del costo de la receta; su dinero está en el costo del día."
 msgstr "These extra portions are not part of the recipe's cost; their money is in the day's cost."
 
-#: src/screens/inventory-count.jsx
-#: src/screens/inventory-production.jsx
+#: src/screens/inventory-count.jsx src/screens/inventory-production.jsx
 msgid "Almacén"
 msgstr "Storage"
 
@@ -5836,8 +5229,7 @@ msgstr "Kitchen storage"
 msgid "Almacén de barra"
 msgstr "Bar storage"
 
-#: src/screens/inventory-count.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/inventory-count.jsx src/screens/operations-workspace.jsx
 msgid "Cuarentena"
 msgstr "Quarantine"
 
@@ -5917,13 +5309,11 @@ msgstr "Inventory is busy. Try to submit the count again."
 msgid "No se pudo enviar el conteo."
 msgstr "Could not submit the count."
 
-#: src/screens/inventory-count.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-count.jsx src/screens/inventory-workspace.jsx
 msgid "Cargando el inventario…"
 msgstr "Loading inventory…"
 
-#: src/screens/inventory-count.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-count.jsx src/screens/inventory-workspace.jsx
 msgid "Contar stock"
 msgstr "Count stock"
 
@@ -5995,19 +5385,16 @@ msgstr "{0} items are not counted. They stay out of the count."
 msgid " · Cantidad no válida"
 msgstr " · Invalid quantity"
 
-#: src/screens/inventory-count.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-count.jsx src/screens/inventory-item-panel.jsx
 #: src/screens/inventory-workspace.jsx
 msgid "Contar"
 msgstr "Count"
 
-#: src/screens/inventory-count.jsx
-#: src/screens/login.jsx
+#: src/screens/inventory-count.jsx src/screens/login.jsx
 msgid "Enviando…"
 msgstr "Sending…"
 
-#: src/screens/inventory-count.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/inventory-count.jsx src/screens/operations-workspace.jsx
 msgid "Enviar conteo"
 msgstr "Submit count"
 
@@ -6015,10 +5402,8 @@ msgstr "Submit count"
 msgid "No hay artículos en las áreas elegidas."
 msgstr "The chosen areas hold no items."
 
-#: src/screens/inventory-filters.jsx
-#: src/screens/inventory-planning.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-filters.jsx src/screens/inventory-planning.jsx
+#: src/screens/operations-workspace.jsx src/screens/recipe-workspace.jsx
 #: src/screens/ventas-report.jsx
 msgid "Producto"
 msgstr "Product"
@@ -6031,8 +5416,7 @@ msgstr "Supply"
 msgid "Se reserva"
 msgstr "Reserved"
 
-#: src/screens/inventory-filters.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-filters.jsx src/screens/inventory-workspace.jsx
 msgid "Filtros"
 msgstr "Filters"
 
@@ -6044,8 +5428,7 @@ msgstr "Item type"
 msgid "Control de existencia"
 msgstr "Stock control"
 
-#: src/screens/inventory-filters.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-filters.jsx src/screens/inventory-workspace.jsx
 #: src/screens/staff.jsx
 msgid "Limpiar"
 msgstr "Clear"
@@ -6054,33 +5437,11 @@ msgstr "Clear"
 msgid "Aplicar filtros"
 msgstr "Apply filters"
 
-#: src/screens/inventory-import-dialog.jsx
-#~ msgid "Revisa el archivo antes de confirmar. Los códigos existentes pueden actualizar sus registros."
-#~ msgstr "Review the file before confirming. Existing codes can update their records."
-
-#: src/screens/inventory-import-dialog.jsx
-#~ msgid "Importar {count} artículos"
-#~ msgstr "Import {count} items"
-
-#: src/screens/inventory-import-dialog.jsx
-#~ msgid "Importar {count} recetas"
-#~ msgstr "Import {count} recipes"
-
-#: src/screens/inventory-import-dialog.jsx
-#~ msgid "Las existencias se registran con compras o ajustes. Este archivo no cambia el stock."
-#~ msgstr "Record stock through purchases or adjustments. This file does not change stock."
-
-#: src/screens/inventory-import-dialog.jsx
-#~ msgid "Usa la plantilla vacía. La guía explica cada campo y los códigos permitidos. Los ejemplos están en otro archivo."
-#~ msgstr "Use the empty template. The guide explains each field and the allowed codes. Examples are in a separate file."
-
-#: src/screens/inventory-import-dialog.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-import-dialog.jsx src/screens/inventory-workspace.jsx
 msgid "Importar artículos"
 msgstr "Import items"
 
-#: src/screens/inventory-import-dialog.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-import-dialog.jsx src/screens/recipe-workspace.jsx
 msgid "Importar recetas"
 msgstr "Import recipes"
 
@@ -6190,10 +5551,6 @@ msgid "{count, plural, one {Importar # receta} other {Importar # recetas}}"
 msgstr "{count, plural, one {Import # recipe} other {Import # recipes}}"
 
 #: src/screens/inventory-import-downloads.jsx
-#~ msgid "Descargar referencias"
-#~ msgstr "Download references"
-
-#: src/screens/inventory-import-downloads.jsx
 msgid "Formato de descarga"
 msgstr "Download format"
 
@@ -6226,10 +5583,6 @@ msgid "Preparando descarga…"
 msgstr "Preparing download…"
 
 #: src/screens/inventory-import-table.jsx
-#~ msgid "Nombre o referencia"
-#~ msgstr "Name or reference"
-
-#: src/screens/inventory-import-table.jsx
 msgid "Filas"
 msgstr "Rows"
 
@@ -6239,8 +5592,7 @@ msgstr "Name and code"
 
 #. placeholder {0}: error.rowNumber
 #. placeholder {0}: index + 1
-#: src/screens/inventory-import-table.jsx
-#: src/screens/purchase-entry-dialog.jsx
+#: src/screens/inventory-import-table.jsx src/screens/purchase-entry-dialog.jsx
 msgid "Fila {0}"
 msgstr "Row {0}"
 
@@ -6254,99 +5606,11 @@ msgid "Página {0} de {pages}"
 msgstr "Page {0} of {pages}"
 
 #: src/screens/inventory-item-editor.jsx
-#~ msgid "Convierte la unidad de compra a la unidad base del artículo. Un gramo a kilogramo se escribe 1 y 1000, con escala 3."
-#~ msgstr "Convert the purchase unit to the base unit of the item. One gram to kilogram is 1 and 1000, at scale 3."
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Numerador"
-#~ msgstr "Numerator"
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Denominador"
-#~ msgstr "Denominator"
-
-#. placeholder {0}: item.quantityScale
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Escala del artículo: {0} decimales."
-#~ msgstr "Item scale: {0} decimals."
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Escribe el numerador y el denominador como enteros positivos."
-#~ msgstr "Type the numerator and the denominator as positive whole numbers."
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "La conversión da unidades completas a esta escala."
-#~ msgstr "The conversion gives whole units at this scale."
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Elige una política de redondeo para guardar."
-#~ msgstr "Choose a rounding policy to save."
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "El set completo se guarda. Si quitas todas, el artículo queda sin alérgenos."
-#~ msgstr "The whole set is saved. If you clear all of them, the item has no allergens."
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "La API rechaza una referencia repetida."
-#~ msgstr "The API refuses a repeated reference."
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Umbral de stock bajo"
-#~ msgstr "Low stock threshold"
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Sin umbral"
-#~ msgstr "No threshold"
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "En la escala del artículo. 0 se guarda como un umbral real."
-#~ msgstr "At the item scale. A 0 is saved as a real threshold."
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Par de preparación"
-#~ msgstr "Prep par"
-
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/prep-list.jsx
-#~ msgid "Sin par"
-#~ msgstr "No par"
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "En la escala del artículo. La lista de preparación lo resta."
-#~ msgstr "At the item's scale. The prep list subtracts it."
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "La vida útil y el umbral se guardan en la escala del artículo."
-#~ msgstr "The shelf life and the threshold use the item scale."
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Unidad origen"
-#~ msgstr "From unit"
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Unidad destino"
-#~ msgstr "To unit"
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Decimales de cantidad"
-#~ msgstr "Quantity decimals"
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Política de inventario"
-#~ msgstr "Inventory policy"
-
-#: src/screens/inventory-item-editor.jsx
-#~ msgid "Existencia negativa"
-#~ msgstr "Negative stock"
-
-#: src/screens/inventory-item-editor.jsx
 msgid "No puedes administrar el inventario."
 msgstr "You cannot manage inventory."
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/prep-list.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/invoice-inbox.jsx
+#: src/screens/prep-list.jsx src/screens/recipe-workspace.jsx
 msgid "Pide a la persona propietaria que te dé el permiso para administrar el negocio."
 msgstr "Ask the owner to give you permission to manage the business."
 
@@ -6387,8 +5651,7 @@ msgstr "The code starts with a letter. Then use letters, numbers or underscores.
 msgid "Etiqueta de {0}"
 msgstr "Label for {0}"
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/operations-workspace.jsx
 #: src/screens/settings.jsx
 msgid "Activa"
 msgstr "Active"
@@ -6452,8 +5715,7 @@ msgstr "Save conversion"
 msgid "Elige cómo redondear para guardar."
 msgstr "Choose how to round before saving."
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/inventory-item-panel.jsx
 msgid "Alérgenos"
 msgstr "Allergens"
 
@@ -6469,19 +5731,16 @@ msgstr "Create an allergen label in the list first."
 msgid "Guardar alérgenos"
 msgstr "Save allergens"
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/inventory-item-panel.jsx
 #: src/screens/inventory-workspace.jsx
 msgid "Editar artículo"
 msgstr "Edit item"
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/inventory-workspace.jsx
 msgid "Nuevo artículo"
 msgstr "New item"
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/inventory-item-panel.jsx
 msgid "Referencia"
 msgstr "Reference"
 
@@ -6489,10 +5748,8 @@ msgstr "Reference"
 msgid "Usa una referencia distinta para cada artículo."
 msgstr "Use a different reference for each item."
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/recipe-workspace.jsx
-#: src/screens/reembolsos.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/operations-workspace.jsx
+#: src/screens/recipe-workspace.jsx src/screens/reembolsos.jsx
 msgid "Tipo"
 msgstr "Type"
 
@@ -6504,8 +5761,7 @@ msgstr "Allowed decimal places"
 msgid "Control de existencias"
 msgstr "Stock control"
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/inventory-item-panel.jsx
 msgid "Si falta inventario"
 msgstr "When stock runs out"
 
@@ -6513,8 +5769,7 @@ msgstr "When stock runs out"
 msgid "Cantidad mínima"
 msgstr "Minimum quantity"
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/prep-list.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/prep-list.jsx
 msgid "Sin definir"
 msgstr "Not set"
 
@@ -6523,19 +5778,16 @@ msgstr "Not set"
 msgid "En {0}. Marca el artículo cuando queda esta cantidad o menos."
 msgstr "In {0}. Flag the item when this quantity or less remains."
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/recipe-workspace.jsx
 msgid "Vida útil en días"
 msgstr "Shelf life in days"
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/inventory-item-panel.jsx
 #: src/screens/recipe-workspace.jsx
 msgid "Sin vida útil"
 msgstr "No shelf life"
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/prep-list.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/prep-list.jsx
 msgid "Cantidad que quieres tener lista"
 msgstr "Quantity you want ready"
 
@@ -6557,8 +5809,7 @@ msgstr "Used until purchases are recorded."
 msgid "Escribe 0 o un costo mayor, con hasta 2 decimales. Si el costo es demasiado grande, redúcelo."
 msgstr "Enter 0 or a higher cost, with up to 2 decimal places. Reduce the cost if it is too large."
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/inventory-item-panel.jsx
 msgid "Las compras registradas tienen prioridad sobre el costo inicial guardado."
 msgstr "Recorded purchases take priority over the saved initial cost."
 
@@ -6574,28 +5825,13 @@ msgstr "Save the item to add conversions and allergens."
 msgid "Confirmar archivo"
 msgstr "Confirm archive"
 
-#: src/screens/inventory-item-editor.jsx
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/inventory-workspace.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/inventory-item-editor.jsx src/screens/inventory-item-panel.jsx
+#: src/screens/inventory-workspace.jsx src/screens/operations-workspace.jsx
 #: src/screens/staff.jsx
 msgid "Archivar"
 msgstr "Archive"
 
-#: src/screens/inventory-item-panel.jsx
-#~ msgid "El costo viene de las facturas recibidas."
-#~ msgstr "The cost comes from the received invoices."
-
-#: src/screens/inventory-item-panel.jsx
-#~ msgid "Ningún recibo ha fijado el costo de este artículo. Los márgenes no lo incluyen."
-#~ msgstr "No receipt has set the cost of this item. The margins exclude it."
-
-#: src/screens/inventory-item-panel.jsx
-#~ msgid "Negativos"
-#~ msgstr "Negative stock"
-
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-item-panel.jsx src/screens/inventory-workspace.jsx
 msgid "En nivel"
 msgstr "At level"
 
@@ -6603,8 +5839,7 @@ msgstr "At level"
 msgid "Bajo el umbral"
 msgstr "Below the threshold"
 
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-item-panel.jsx src/screens/inventory-workspace.jsx
 msgid "Agotado"
 msgstr "Out of stock"
 
@@ -6612,10 +5847,8 @@ msgstr "Out of stock"
 msgid "Sin existencia registrada"
 msgstr "No recorded stock"
 
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/inventory-workspace.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/registros.jsx
+#: src/screens/inventory-item-panel.jsx src/screens/inventory-workspace.jsx
+#: src/screens/operations-workspace.jsx src/screens/registros.jsx
 msgid "Archivado"
 msgstr "Archived"
 
@@ -6624,8 +5857,7 @@ msgstr "Archived"
 msgid "Detalle de {0}"
 msgstr "Details for {0}"
 
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/inventory-item-panel.jsx src/screens/operations-workspace.jsx
 msgid "Ajustar"
 msgstr "Adjust"
 
@@ -6651,8 +5883,7 @@ msgstr "Low threshold {0} {unit}"
 msgid "Identidad"
 msgstr "Identity"
 
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/inventory-item-panel.jsx src/screens/operations-workspace.jsx
 #: src/screens/settings.jsx
 msgid "Editar"
 msgstr "Edit"
@@ -6665,8 +5896,7 @@ msgstr "Base unit"
 msgid "Vida útil"
 msgstr "Shelf life"
 
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/ventas-report.jsx
+#: src/screens/inventory-item-panel.jsx src/screens/ventas-report.jsx
 msgid "Unidades"
 msgstr "Units"
 
@@ -6695,8 +5925,7 @@ msgstr "Loading the cost…"
 msgid "Agrega un costo inicial o registra una compra."
 msgstr "Add an initial cost or record a purchase."
 
-#: src/screens/inventory-item-panel.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-item-panel.jsx src/screens/inventory-workspace.jsx
 msgid "Agregar costo"
 msgstr "Add cost"
 
@@ -6707,18 +5936,6 @@ msgstr "Edit initial cost"
 #: src/screens/inventory-item-panel.jsx
 msgid "Ninguno declarado"
 msgstr "None declared"
-
-#: src/screens/inventory-planning.jsx
-#~ msgid "Promedio del mismo día de la semana durante ocho semanas. Hoy se cuenta completo. Las compras pendientes no aumentan la disponibilidad."
-#~ msgstr "Average for the same weekday over eight weeks. Today is counted in full. Pending purchases do not increase availability."
-
-#: src/screens/inventory-planning.jsx
-#~ msgid "Cantidad sugerida = consumo previsto + mínimo − disponible. Se redondea a la unidad mínima del artículo; no se crean compras ni movimientos."
-#~ msgstr "Suggested quantity = expected consumption + minimum − available. Quantities round up to the smallest item unit; no purchases or stock movements are created."
-
-#: src/screens/inventory-planning.jsx
-#~ msgid "Error medio de validación"
-#~ msgstr "Mean validation error"
 
 #: src/screens/inventory-planning.jsx
 msgid "Sin estimación"
@@ -6752,8 +5969,7 @@ msgstr "Purchase days, sufficient history, or complete recipes are missing. Revi
 msgid "Compras sugeridas"
 msgstr "Suggested purchases"
 
-#: src/screens/inventory-planning.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/inventory-planning.jsx src/screens/operations-workspace.jsx
 #: src/screens/registros.jsx
 msgid "Disponible"
 msgstr "Available"
@@ -6766,8 +5982,7 @@ msgstr "Expected consumption"
 msgid "Mínimo"
 msgstr "Minimum"
 
-#: src/screens/inventory-planning.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/inventory-planning.jsx src/screens/operations-workspace.jsx
 msgid "Acción"
 msgstr "Action"
 
@@ -6779,14 +5994,12 @@ msgstr "Suggested quantity"
 msgid "Costo estimado"
 msgstr "Estimated cost"
 
-#: src/screens/inventory-planning.jsx
-#: src/screens/loyalty-value.jsx
+#: src/screens/inventory-planning.jsx src/screens/loyalty-value.jsx
 #: src/screens/settings-purchase-days.jsx
 msgid "Sin configurar"
 msgstr "Not configured"
 
-#: src/screens/inventory-planning.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-planning.jsx src/screens/recipe-workspace.jsx
 msgid "Preparar"
 msgstr "Prepare"
 
@@ -6802,8 +6015,7 @@ msgstr "Estimated sales"
 msgid "Unidades estimadas"
 msgstr "Estimated units"
 
-#: src/screens/inventory-planning.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-planning.jsx src/screens/recipe-workspace.jsx
 msgid "Receta"
 msgstr "Recipe"
 
@@ -6815,8 +6027,7 @@ msgstr "Estimate accuracy"
 msgid "Completa"
 msgstr "Complete"
 
-#: src/screens/inventory-planning.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-planning.jsx src/screens/inventory-workspace.jsx
 msgid "Revisar"
 msgstr "Review"
 
@@ -6824,8 +6035,7 @@ msgstr "Review"
 msgid "Sin historial suficiente"
 msgstr "Insufficient history"
 
-#: src/screens/inventory-planning.jsx
-#: src/screens/inventory-workspace.jsx
+#: src/screens/inventory-planning.jsx src/screens/inventory-workspace.jsx
 #: src/screens/members.jsx
 msgid "Ver detalle"
 msgstr "View detail"
@@ -6947,8 +6157,7 @@ msgstr "You do not have permission to record preparations."
 msgid "No se pudo completar la operación. Intenta de nuevo."
 msgstr "The operation could not be completed. Try again."
 
-#: src/screens/inventory-production.jsx
-#: src/screens/prep-list.jsx
+#: src/screens/inventory-production.jsx src/screens/prep-list.jsx
 msgid "Nueva preparación"
 msgstr "New preparation"
 
@@ -6970,8 +6179,7 @@ msgstr "Choose a branch to record a preparation."
 msgid "No se pudieron cargar los artículos, las recetas o los almacenes. Cierra y vuelve a intentar."
 msgstr "Items, recipes, or stock locations could not be loaded. Close and try again."
 
-#: src/screens/inventory-production.jsx
-#: src/screens/prep-list.jsx
+#: src/screens/inventory-production.jsx src/screens/prep-list.jsx
 msgid "Cargando la preparación…"
 msgstr "Loading prep…"
 
@@ -6987,10 +6195,8 @@ msgstr "There are no active items with a recipe to prepare. Create an item recip
 msgid "Artículo a preparar"
 msgstr "Item to prepare"
 
-#: src/screens/inventory-production.jsx
-#: src/screens/invoice-inbox.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/inventory-production.jsx src/screens/invoice-inbox.jsx
+#: src/screens/purchase-entry-dialog.jsx src/screens/recipe-workspace.jsx
 msgid "Elige un artículo"
 msgstr "Choose an item"
 
@@ -6998,8 +6204,7 @@ msgstr "Choose an item"
 msgid "Elige un almacén"
 msgstr "Choose a stock location"
 
-#: src/screens/inventory-production.jsx
-#: src/screens/prep-list.jsx
+#: src/screens/inventory-production.jsx src/screens/prep-list.jsx
 msgid "Cantidad a preparar"
 msgstr "Quantity to make"
 
@@ -7036,42 +6241,6 @@ msgstr "Confirm preparation"
 #: src/screens/inventory-production.jsx
 msgid "Revisar ingredientes"
 msgstr "Review ingredients"
-
-#: src/screens/inventory-workspace.jsx
-#~ msgid "Mostrar archivados"
-#~ msgstr "Show archived"
-
-#: src/screens/inventory-workspace.jsx
-#~ msgid "Solo con costo"
-#~ msgstr "Costed only"
-
-#: src/screens/inventory-workspace.jsx
-#~ msgid "Aún no hay artículos. Crea el primero."
-#~ msgstr "There are no items yet. Create the first one."
-
-#: src/screens/inventory-workspace.jsx
-#~ msgid "Existencia · {locationName}"
-#~ msgstr "On hand · {locationName}"
-
-#: src/screens/inventory-workspace.jsx
-#~ msgid "Umbral bajo"
-#~ msgstr "Low threshold"
-
-#: src/screens/inventory-workspace.jsx
-#~ msgid "{value} días"
-#~ msgstr "{value} days"
-
-#: src/screens/inventory-workspace.jsx
-#~ msgid "Crea un insumo, un producto o un empaque"
-#~ msgstr "Create an ingredient, a product, or a package"
-
-#: src/screens/inventory-workspace.jsx
-#~ msgid "Poner costo"
-#~ msgstr "Set cost"
-
-#: src/screens/inventory-workspace.jsx
-#~ msgid "Ver costos"
-#~ msgstr "View costs"
 
 #: src/screens/inventory-workspace.jsx
 msgid "Todo"
@@ -7216,8 +6385,7 @@ msgstr "threshold"
 
 #. placeholder {0}: item.displayName
 #. placeholder {0}: person.name
-#: src/screens/inventory-workspace.jsx
-#: src/screens/staff.jsx
+#: src/screens/inventory-workspace.jsx src/screens/staff.jsx
 msgid "Acciones de {0}"
 msgstr "Actions for {0}"
 
@@ -7245,46 +6413,6 @@ msgid "Sin resultados"
 msgstr "No results"
 
 #: src/screens/invoice-inbox.jsx
-#~ msgid "Proveedor sin identificar"
-#~ msgstr "Unidentified supplier"
-
-#: src/screens/invoice-inbox.jsx
-#~ msgid "Esta línea no está casada. Casa la línea antes de registrar la entrada."
-#~ msgstr "This line has no match. Match the line before you register the receipt."
-
-#: src/screens/invoice-inbox.jsx
-#~ msgid "Casa cada línea antes de registrar la entrada."
-#~ msgstr "Match every line before you register the receipt."
-
-#: src/screens/invoice-inbox.jsx
-#~ msgid "La factura tiene líneas sin casar. Casa cada línea marcada antes de registrar la entrada."
-#~ msgstr "The invoice has lines with no match. Match every marked line before you register the receipt."
-
-#. placeholder {0}: line.lineNumber
-#: src/screens/invoice-inbox.jsx
-#~ msgid "Casar la línea {0}"
-#~ msgstr "Match line {0}"
-
-#: src/screens/invoice-inbox.jsx
-#~ msgid "Esta línea no está casada. Asigna un artículo antes de registrar la entrada."
-#~ msgstr "Assign an item to this line before recording the receipt."
-
-#. placeholder {0}: tally.unmatched
-#: src/screens/invoice-inbox.jsx
-#~ msgid "{0, plural, one {# línea sin casar} other {# líneas sin casar}}"
-#~ msgstr "{0, plural, one {# unmatched line} other {# unmatched lines}}"
-
-#. placeholder {0}: tally.matched
-#: src/screens/invoice-inbox.jsx
-#~ msgid "{0, plural, one {# línea casada} other {# líneas casadas}}"
-#~ msgstr "{0, plural, one {# matched line} other {# matched lines}}"
-
-#: src/screens/invoice-inbox.jsx
-#: src/screens/invoice-model.js
-#~ msgid "Sin casar"
-#~ msgstr "Unmatched"
-
-#: src/screens/invoice-inbox.jsx
 msgid "La factura tiene líneas sin artículo asignado. Asigna un artículo a cada línea marcada antes de registrar la entrada."
 msgstr "The invoice has lines with no assigned item. Assign an item to each marked line before you register the receipt."
 
@@ -7304,8 +6432,7 @@ msgstr "The order no longer exists. Reload the list."
 msgid "Un artículo ya no existe. Recarga la lista."
 msgstr "An item no longer exists. Reload the list."
 
-#: src/screens/invoice-inbox.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/invoice-inbox.jsx src/screens/recipe-workspace.jsx
 msgid "Revisa los datos. La API no aceptó la operación."
 msgstr "Check the data. The API refused the operation."
 
@@ -7330,8 +6457,7 @@ msgstr "Inventory item"
 msgid "Recordar el SKU del proveedor"
 msgstr "Remember the supplier SKU"
 
-#: src/screens/invoice-inbox.jsx
-#: src/screens/invoice-model.js
+#: src/screens/invoice-inbox.jsx src/screens/invoice-model.js
 msgid "SKU del proveedor"
 msgstr "Supplier SKU"
 
@@ -7355,8 +6481,7 @@ msgstr "Register the receipt"
 msgid "Sin folio"
 msgstr "No folio"
 
-#: src/screens/invoice-inbox.jsx
-#: src/screens/purchase-entry-dialog.jsx
+#: src/screens/invoice-inbox.jsx src/screens/purchase-entry-dialog.jsx
 msgid "Sin proveedor"
 msgstr "No supplier"
 
@@ -7415,8 +6540,7 @@ msgstr "Loading receipt…"
 msgid "Cargando las facturas…"
 msgstr "Loading the invoices…"
 
-#: src/screens/invoice-inbox.jsx
-#: src/screens/purchase-entry-dialog.jsx
+#: src/screens/invoice-inbox.jsx src/screens/purchase-entry-dialog.jsx
 msgid "Registrar compra"
 msgstr "Record purchase"
 
@@ -7428,8 +6552,7 @@ msgstr "Upload invoice XML"
 msgid "Solo archivos XML (CFDI)."
 msgstr "XML files only (CFDI)."
 
-#: src/screens/invoice-inbox.jsx
-#: src/screens/recibos.jsx
+#: src/screens/invoice-inbox.jsx src/screens/recibos.jsx
 msgid "Filtrar por estado"
 msgstr "Filter by status"
 
@@ -7487,10 +6610,8 @@ msgstr "Total of {0} lines."
 msgid "Nº"
 msgstr "No."
 
-#: src/screens/invoice-inbox.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/invoice-inbox.jsx src/screens/operations-workspace.jsx
+#: src/screens/purchase-entry-dialog.jsx src/screens/recipe-workspace.jsx
 msgid "Cantidad"
 msgstr "Quantity"
 
@@ -7498,8 +6619,7 @@ msgstr "Quantity"
 msgid "Cotejo"
 msgstr "Match"
 
-#: src/screens/invoice-inbox.jsx
-#: src/screens/recibos.jsx
+#: src/screens/invoice-inbox.jsx src/screens/recibos.jsx
 #: src/screens/recipe-workspace.jsx
 msgid "Acciones"
 msgstr "Actions"
@@ -7509,8 +6629,7 @@ msgstr "Actions"
 msgid "SKU {0}"
 msgstr "SKU {0}"
 
-#: src/screens/invoice-inbox.jsx
-#: src/screens/invoice-model.js
+#: src/screens/invoice-inbox.jsx src/screens/invoice-model.js
 msgid "Sin artículo asignado"
 msgstr "No assigned item"
 
@@ -7531,8 +6650,7 @@ msgstr "Item with no name in the response"
 msgid "Ver comprobante"
 msgstr "View receipt"
 
-#: src/screens/invoice-inbox.jsx
-#: src/screens/purchase-entry-dialog.jsx
+#: src/screens/invoice-inbox.jsx src/screens/purchase-entry-dialog.jsx
 msgid "Registrar compra del XML"
 msgstr "Record XML purchase"
 
@@ -7543,10 +6661,6 @@ msgstr "Receive against an order"
 #: src/screens/invoice-inbox.jsx
 msgid "Asigna un artículo a cada línea antes de registrar la entrada."
 msgstr "Assign an item to each line before recording the receipt."
-
-#: src/screens/invoice-model.js
-#~ msgid "Casada"
-#~ msgstr "Matched"
 
 #: src/screens/invoice-model.js
 msgid "Cotejo recordado"
@@ -7595,22 +6709,6 @@ msgstr "You paid {previous} before"
 #: src/screens/invoice-model.js
 msgid "El pedido esperaba {order}"
 msgstr "The order expected {order}"
-
-#: src/screens/login.jsx
-#~ msgid "Supervisa la operación de tu negocio al momento, desde un solo panel."
-#~ msgstr "Oversee your business as it happens, from one panel."
-
-#: src/screens/login.jsx
-#~ msgid "Inicia sesión para entrar a tu panel."
-#~ msgstr "Sign in to open your dashboard."
-
-#: src/screens/login.jsx
-#~ msgid "Escríbenos tu correo y te mandamos un enlace para recuperarla."
-#~ msgstr "Enter your email and we will send you a link to recover it."
-
-#: src/screens/login.jsx
-#~ msgid "Si hay una cuenta con ese correo, te mandamos un enlace para reestablecer tu contraseña. Caduca en 15 minutos."
-#~ msgstr "If there is an account with that email, we sent a link to reset your password. It expires in 15 minutes."
 
 #: src/screens/login.jsx
 msgid "Te enviamos un código de seis dígitos a tu correo."
@@ -7672,13 +6770,11 @@ msgstr "Password"
 msgid "Tu contraseña"
 msgstr "Your password"
 
-#: src/screens/login.jsx
-#: src/screens/reset-password.jsx
+#: src/screens/login.jsx src/screens/reset-password.jsx
 msgid "Ocultar contraseña"
 msgstr "Hide password"
 
-#: src/screens/login.jsx
-#: src/screens/reset-password.jsx
+#: src/screens/login.jsx src/screens/reset-password.jsx
 msgid "Mostrar contraseña"
 msgstr "Show password"
 
@@ -7730,11 +6826,6 @@ msgstr "Check your email"
 msgid "Si hay una cuenta con ese correo, te mandamos un enlace para restablecer tu contraseña. Caduca en 15 minutos."
 msgstr "If an account exists with that email, we sent a link to reset your password. It expires in 15 minutes."
 
-#. placeholder {0}: CASH_TABS.length
-#: src/screens/loyalty-value.jsx
-#~ msgid "de {0}"
-#~ msgstr "of {0}"
-
 #: src/screens/loyalty-value.jsx
 msgid "Recompensa"
 msgstr "Reward"
@@ -7757,10 +6848,8 @@ msgstr "Available sections"
 msgid "de {0} secciones"
 msgstr "of {0} sections"
 
-#: src/screens/loyalty-value.jsx
-#: src/screens/operations-workspace.jsx
-#: src/screens/products-billing.jsx
-#: src/screens/profile.jsx
+#: src/screens/loyalty-value.jsx src/screens/operations-workspace.jsx
+#: src/screens/products-billing.jsx src/screens/profile.jsx
 msgid "Activo"
 msgstr "Active"
 
@@ -7771,45 +6860,6 @@ msgstr "View and top-ups"
 #: src/screens/loyalty-value.jsx
 msgid "Resumen de Lealtad y valor"
 msgstr "Loyalty and value summary"
-
-#: src/screens/members.jsx
-#~ msgid "total"
-#~ msgstr "total"
-
-#. placeholder {0}: c.visitsThisCycle || 0
-#: src/screens/members.jsx
-#~ msgid "{0} ciclo"
-#~ msgstr "{0} cycle"
-
-#: src/screens/members.jsx
-#~ msgid "Saldo · monedero"
-#~ msgstr "Balance · wallet"
-
-#: src/screens/members.jsx
-#~ msgid "LTV estimado"
-#~ msgstr "Estimated LTV"
-
-#: src/screens/members.jsx
-#~ msgid "Número de tarjeta"
-#~ msgstr "Card number"
-
-#: src/screens/members.jsx
-#~ msgid "Progreso en ciclo actual"
-#~ msgstr "Progress in current cycle"
-
-#. placeholder {0}: c.visitsThisCycle || 0
-#: src/screens/members.jsx
-#~ msgid "{0, plural, one {# visita completada} other {# visitas completadas}}"
-#~ msgstr "{0, plural, one {# visit completed} other {# visits completed}}"
-
-#. placeholder {0}: c.visitsRequired
-#: src/screens/members.jsx
-#~ msgid "meta: {0}"
-#~ msgstr "goal: {0}"
-
-#: src/screens/members.jsx
-#~ msgid "meta sin configurar"
-#~ msgstr "goal not set"
 
 #: src/screens/members.jsx
 msgid "Más recientes"
@@ -7894,8 +6944,7 @@ msgstr "Could not load the members"
 msgid "Miembros"
 msgstr "Members"
 
-#: src/screens/members.jsx
-#: src/screens/operations-workspace.jsx
+#: src/screens/members.jsx src/screens/operations-workspace.jsx
 #: src/screens/recibos.jsx
 msgid "Tarjeta"
 msgstr "Card"
@@ -7972,8 +7021,7 @@ msgstr "Copied"
 msgid "Copiar tarjeta"
 msgstr "Copy card"
 
-#: src/screens/members.jsx
-#: src/screens/recibos.jsx
+#: src/screens/members.jsx src/screens/recibos.jsx
 msgid "Actividad"
 msgstr "Activity"
 
@@ -8035,8 +7083,7 @@ msgstr "The menu classes could not be read."
 
 #. placeholder {0}: shortDate(data.from)
 #. placeholder {1}: shortDate(data.to)
-#: src/screens/menu-engineering.jsx
-#: src/screens/variance.jsx
+#: src/screens/menu-engineering.jsx src/screens/variance.jsx
 msgid "Del {0} al {1}"
 msgstr "From {0} to {1}"
 
@@ -8080,24 +7127,6 @@ msgstr "Popularity is this dish's share of the units sold in the period. The men
 msgid "La clase sale de esas dos cifras, no de una opinión. Si un platillo no se puede costear, no tiene clase: primero arregla su receta."
 msgstr "The class comes from those two figures, not from an opinion. If a dish cannot be costed it has no class: fix its recipe first."
 
-#. placeholder {0}: selected?.requiredPermissions?.join(t` o `) || '—'
-#: src/screens/operations-workspace.jsx
-#~ msgid "Permiso: {0}"
-#~ msgstr "Permission: {0}"
-
-#: src/screens/operations-workspace.jsx
-#~ msgid "Detalle"
-#~ msgstr "Detail"
-
-#. placeholder {0}: permissions.length
-#: src/screens/operations-workspace.jsx
-#~ msgid "{0, plural, one {# permiso efectivo} other {# permisos efectivos}}"
-#~ msgstr "{0, plural, one {# effective permission} other {# effective permissions}}"
-
-#: src/screens/operations-workspace.jsx
-#~ msgid "Precio en centavos"
-#~ msgstr "Price in cents"
-
 #: src/screens/operations-workspace.jsx
 msgid "No tienes el permiso requerido para esta operación."
 msgstr "You do not have the permission required for this operation."
@@ -8134,13 +7163,11 @@ msgstr "Users and memberships"
 msgid "Dispositivos POS"
 msgstr "POS devices"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/staff.jsx
+#: src/screens/operations-workspace.jsx src/screens/staff.jsx
 msgid "Catálogo"
 msgstr "Catalog"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 #: src/screens/ventas-report.jsx
 msgid "Recibos"
 msgstr "Receipts"
@@ -8149,8 +7176,7 @@ msgstr "Receipts"
 msgid "Reembolsos y anulaciones"
 msgstr "Refunds and voids"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/staff.jsx
+#: src/screens/operations-workspace.jsx src/screens/staff.jsx
 msgid "Wallet"
 msgstr "Wallet"
 
@@ -8170,8 +7196,7 @@ msgstr "Recovery center"
 msgid "Operar"
 msgstr "Operate"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 msgid "Reimprimir"
 msgstr "Reprint"
 
@@ -8187,8 +7212,7 @@ msgstr "Recover"
 msgid "Reembolsar"
 msgstr "Refund"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/registros.jsx
+#: src/screens/operations-workspace.jsx src/screens/registros.jsx
 msgid "En uso"
 msgstr "In use"
 
@@ -8196,13 +7220,11 @@ msgstr "In use"
 msgid "Impreso"
 msgstr "Printed"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 msgid "Sin imprimir"
 msgstr "Not printed"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 msgid "En cola"
 msgstr "Queued"
 
@@ -8298,18 +7320,15 @@ msgstr "Operation"
 msgid "Ajuste"
 msgstr "Adjustment"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/variance.jsx
+#: src/screens/operations-workspace.jsx src/screens/variance.jsx
 msgid "Merma"
 msgstr "Waste"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/variance.jsx
+#: src/screens/operations-workspace.jsx src/screens/variance.jsx
 msgid "Daño"
 msgstr "Damage"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/settings.jsx
+#: src/screens/operations-workspace.jsx src/screens/settings.jsx
 msgid "Dirección"
 msgstr "Direction"
 
@@ -8472,8 +7491,7 @@ msgstr "Sellable variants"
 msgid "Cada variante es una forma que se cobra: Caliente, Frío, tamaño o presentación. El precio final es el precio base más el ajuste."
 msgstr "Each variant is a sellable form: Hot, Cold, size, or presentation. The final price is the base price plus the adjustment."
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/operations-workspace.jsx src/screens/recipe-workspace.jsx
 msgid "Variante"
 msgstr "Variant"
 
@@ -8517,8 +7535,7 @@ msgstr "A group collects extras or line choices: milk, sweetener, or add-ons. Se
 msgid "Leche, Extras, Endulzante…"
 msgstr "Milk, Extras, Sweetener…"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/sales-analysis-groups.jsx
+#: src/screens/operations-workspace.jsx src/screens/sales-analysis-groups.jsx
 msgid "Nombre del grupo"
 msgstr "Group name"
 
@@ -8674,20 +7691,17 @@ msgstr "Over"
 msgid "Faltante"
 msgstr "Short"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 #: src/screens/reembolsos.jsx
 msgid "Anulación"
 msgstr "Void"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 #: src/screens/reembolsos.jsx
 msgid "Reembolso parcial"
 msgstr "Partial refund"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 #: src/screens/reembolsos.jsx
 msgid "Reembolso total"
 msgstr "Full refund"
@@ -8737,14 +7751,12 @@ msgstr "Shift history"
 msgid "Esperaba {0}, contó {1} · cerró {2}"
 msgstr "Expected {0}, counted {1} · closed {2}"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 #: src/screens/ventas-report.jsx
 msgid "Efectivo"
 msgstr "Cash"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/staff.jsx
+#: src/screens/operations-workspace.jsx src/screens/staff.jsx
 msgid "Venta"
 msgstr "Sale"
 
@@ -8761,25 +7773,21 @@ msgstr "No receipt found for this sale."
 msgid "Descuento {0}"
 msgstr "Discount {0}"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/orders.jsx
+#: src/screens/operations-workspace.jsx src/screens/orders.jsx
 #: src/screens/recibos.jsx
 msgid "Subtotal"
 msgstr "Subtotal"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/orders.jsx
+#: src/screens/operations-workspace.jsx src/screens/orders.jsx
 #: src/screens/recibos.jsx
 msgid "Descuento"
 msgstr "Discount"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 msgid "Impuestos"
 msgstr "Tax"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 #: src/screens/staff.jsx
 msgid "Pago"
 msgstr "Payment"
@@ -8831,13 +7839,11 @@ msgstr "Receipts: {0} · all printed."
 msgid "Recibos: {0}."
 msgstr "Receipts: {0}."
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 msgid "Impresos"
 msgstr "Printed"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/recibos.jsx
+#: src/screens/operations-workspace.jsx src/screens/recibos.jsx
 msgid "Fallidos"
 msgstr "Failed"
 
@@ -8852,28 +7858,23 @@ msgstr "issued {0}"
 msgid "Excepciones: {0} · {1} devuelto."
 msgstr "Exceptions: {0} · {1} refunded."
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/reembolsos.jsx
+#: src/screens/operations-workspace.jsx src/screens/reembolsos.jsx
 msgid "Sin reembolsos ni anulaciones en esta vista."
 msgstr "No refunds or voids in this view."
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/reembolsos.jsx
+#: src/screens/operations-workspace.jsx src/screens/reembolsos.jsx
 msgid "Devuelto"
 msgstr "Refunded"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/reembolsos.jsx
+#: src/screens/operations-workspace.jsx src/screens/reembolsos.jsx
 msgid "Anulaciones"
 msgstr "Voids"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/reembolsos.jsx
+#: src/screens/operations-workspace.jsx src/screens/reembolsos.jsx
 msgid "Con aprobación"
 msgstr "Approved"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/reembolsos.jsx
+#: src/screens/operations-workspace.jsx src/screens/reembolsos.jsx
 #: src/screens/registros.jsx
 msgid "Movimientos"
 msgstr "Movements"
@@ -8882,23 +7883,19 @@ msgstr "Movements"
 msgid "aprobado por gerente"
 msgstr "approved by a manager"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/reembolsos.jsx
+#: src/screens/operations-workspace.jsx src/screens/reembolsos.jsx
 msgid "Los reembolsos y las anulaciones se hacen en la caja, con el cliente presente. Aquí los revisas: quién, por qué y quién autorizó."
 msgstr "Refunds and voids are made at the register, with the customer present. Here you review them: who, why, and who approved."
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/registros.jsx
+#: src/screens/operations-workspace.jsx src/screens/registros.jsx
 msgid "{noSale} aperturas de cajón sin venta — conviene revisarlas."
 msgstr "{noSale} no-sale drawer opens — worth a review."
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/registros.jsx
+#: src/screens/operations-workspace.jsx src/screens/registros.jsx
 msgid "Cajas en orden. Ninguna apertura de cajón sin venta."
 msgstr "Registers in order. No no-sale drawer opens."
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/registros.jsx
+#: src/screens/operations-workspace.jsx src/screens/registros.jsx
 msgid "Sin venta"
 msgstr "No-sale"
 
@@ -8927,8 +7924,7 @@ msgstr "Whole business"
 msgid "Requiere permiso: {0}"
 msgstr "Requires permission: {0}"
 
-#: src/screens/operations-workspace.jsx
-#: src/screens/operations.jsx
+#: src/screens/operations-workspace.jsx src/screens/operations.jsx
 msgid " o "
 msgstr " or "
 
@@ -9107,233 +8103,30 @@ msgstr "Total time"
 msgid "en curso · {0}"
 msgstr "in progress · {0}"
 
-#: src/screens/overview.jsx
-#~ msgid "Pausar"
-#~ msgstr "Pause"
-
-#: src/screens/overview.jsx
-#~ msgid "Inscritos en el programa de lealtad"
-#~ msgstr "Enrolled in the loyalty program"
-
-#: src/screens/overview.jsx
-#~ msgid "Sin cambio calculado"
-#~ msgstr "No change calculated"
-
-#: src/screens/overview.jsx
-#~ msgid "Nuevos sin calcular"
-#~ msgstr "New not calculated"
-
-#: src/screens/overview.jsx
-#~ msgid "Cumpleaños sin calcular"
-#~ msgstr "Birthdays not calculated"
-
-#: src/screens/overview.jsx
-#~ msgid "Saldos altos sin calcular"
-#~ msgstr "High balances not calculated"
-
-#: src/screens/overview.jsx
-#~ msgid "sin comparar"
-#~ msgstr "no comparison"
-
-#: src/screens/overview.jsx
-#~ msgid "Sin alertas operativas."
-#~ msgstr "No operational alerts."
-
-#: src/screens/overview.jsx
-#~ msgid "Hoy · ConversaFlow"
-#~ msgstr "Today · ConversaFlow"
-
-#: src/screens/overview.jsx
-#~ msgid "Hoy · Umi Cash"
-#~ msgstr "Today · Umi Cash"
-
-#: src/screens/overview.jsx
-#~ msgid "EN VIVO"
-#~ msgstr "LIVE"
-
-#: src/screens/overview.jsx
-#~ msgid "Pedido nuevo"
-#~ msgstr "New order"
-
-#: src/screens/overview.jsx
-#~ msgid "Pedido actualizado"
-#~ msgstr "Order updated"
-
-#: src/screens/overview.jsx
-#~ msgid "Platillo actualizado"
-#~ msgstr "Item updated"
-
-#: src/screens/overview.jsx
-#~ msgid "Pedido cancelado"
-#~ msgstr "Order cancelled"
-
-#: src/screens/overview.jsx
-#~ msgid "Prioridad cambiada"
-#~ msgstr "Priority changed"
-
-#: src/screens/overview.jsx
-#~ msgid "Pedido recordado"
-#~ msgstr "Order recalled"
-
-#: src/screens/overview.jsx
-#~ msgid "Recuperación requerida"
-#~ msgstr "Recovery required"
-
-#: src/screens/overview.jsx
-#~ msgid "Pausado · aviso especial activo"
-#~ msgstr "Paused · special notice active"
-
-#: src/screens/overview.jsx
-#~ msgid "Tarjetas de regalo abiertas"
-#~ msgstr "Open gift cards"
-
-#: src/screens/overview.jsx
-#~ msgid "Recompensas canjeadas · 7d"
-#~ msgstr "Rewards redeemed · 7d"
-
-#: src/screens/overview.jsx
-#~ msgid "28 días"
-#~ msgstr "28 days"
-
-#. placeholder {0}: formatNumber(ov.newThisWeek)
-#: src/screens/overview.jsx
-#~ msgid "+{0} nuevos esta semana"
-#~ msgstr "+{0} new this week"
-
-#. placeholder {0}: ov.birthdayActivatable
-#: src/screens/overview.jsx
-#~ msgid "{0} cumpleaños activables"
-#~ msgstr "{0} birthdays activatable"
-
-#. placeholder {0}: ov.highBalanceCount
-#: src/screens/overview.jsx
-#~ msgid "{0} con saldo > $1,000"
-#~ msgstr "{0} with balance > $1,000"
-
-#: src/screens/overview.jsx
-#~ msgid "Ingresos del mes"
-#~ msgstr "Revenue this month"
-
-#: src/screens/overview.jsx
-#~ msgid "Estaciones de cocina"
-#~ msgstr "Kitchen stations"
-
-#: src/screens/overview.jsx
-#~ msgid "Cada estación del KDS y cómo responde ahora."
-#~ msgstr "Every KDS station and how it responds right now."
-
-#: src/screens/overview.jsx
-#~ msgid "estaciones"
-#~ msgstr "stations"
-
-#: src/screens/overview.jsx
-#~ msgid "Actualizar las estaciones"
-#~ msgstr "Refresh the stations"
-
-#: src/screens/overview.jsx
-#~ msgid "cerrado"
-#~ msgstr "closed"
-
-#: src/screens/overview.jsx
-#~ msgid "Centro de acción"
-#~ msgstr "Action center"
-
-#. placeholder {0}: alerts.length
-#: src/screens/overview.jsx
-#~ msgid "{0, plural, one {# pendiente.} other {# pendientes.}}"
-#~ msgstr "{0, plural, one {# pending.} other {# pending.}}"
-
-#: src/screens/overview.jsx
-#~ msgid "Nada pendiente ahora mismo."
-#~ msgstr "Nothing pending right now."
-
-#: src/screens/overview.jsx
-#~ msgid "Ver pedidos"
-#~ msgstr "View orders"
-
-#: src/screens/overview.jsx
-#~ msgid "Escaneo cada 60 s · última verificación {nowLabel}"
-#~ msgstr "Scan every 60 s · last check {nowLabel}"
-
-#: src/screens/overview.jsx
-#~ msgid "Re-escanear"
-#~ msgstr "Rescan"
-
-#: src/screens/overview.jsx
-#~ msgid "Pedidos WhatsApp"
-#~ msgstr "WhatsApp orders"
-
-#. placeholder {0}: ov.avgTicketMXN
-#: src/screens/overview.jsx
-#~ msgid "pedidos · ticket promedio $ {0}"
-#~ msgstr "orders · average ticket $ {0}"
-
-#: src/screens/overview.jsx
-#~ msgid "pedidos · ticket promedio sin calcular"
-#~ msgstr "orders · average ticket not calculated"
-
-#: src/screens/overview.jsx
-#~ msgid "Aceptados"
-#~ msgstr "Accepted"
-
-#: src/screens/overview.jsx
-#~ msgid "Actividad del monedero"
-#~ msgstr "Wallet activity"
-
-#: src/screens/overview.jsx
-#~ msgid "MXN procesado hoy"
-#~ msgstr "MXN processed today"
-
-#: src/screens/overview.jsx
-#~ msgid "Recargas"
-#~ msgstr "Top-ups"
-
-#: src/screens/overview.jsx
-#~ msgid "movimientos"
-#~ msgstr "movements"
-
-#: src/screens/overview.jsx
-#~ msgid "Canjes"
-#~ msgstr "Redemptions"
-
-#: src/screens/overview.jsx
-#~ msgid "No se pudo cargar el periodo anterior. La comparación no está disponible."
-#~ msgstr "The previous period could not load. The comparison is unavailable."
-
-#: src/screens/overview.jsx
-#~ msgid "Consulta los módulos disponibles para tu función."
-#~ msgstr "Open the modules available for your role."
-
-#: src/screens/overview.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/overview.jsx src/screens/sales-purchase-analysis.jsx
 #: src/screens/sales-widgets.jsx
 msgid "Tickets de venta"
 msgstr "Sales receipts"
 
-#: src/screens/overview.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/overview.jsx src/screens/sales-purchase-analysis.jsx
 #: src/screens/sales-widgets.jsx
 msgid "Piezas por ticket"
 msgstr "Units per receipt"
 
-#: src/screens/overview.jsx
-#: src/screens/sales-widgets.jsx
+#: src/screens/overview.jsx src/screens/sales-widgets.jsx
 #: src/screens/ventas-report.jsx
 msgid "Venta por día"
 msgstr "Sales by day"
 
-#: src/screens/overview.jsx
-#: src/screens/sales-widgets.jsx
+#: src/screens/overview.jsx src/screens/sales-widgets.jsx
 msgid "Horas con más venta"
 msgstr "Hours with the most sales"
 
-#: src/screens/overview.jsx
-#: src/screens/sales-widgets.jsx
+#: src/screens/overview.jsx src/screens/sales-widgets.jsx
 msgid "Productos que se compran juntos"
 msgstr "Products bought together"
 
-#: src/screens/overview.jsx
-#: src/screens/sales-widgets.jsx
+#: src/screens/overview.jsx src/screens/sales-widgets.jsx
 msgid "Piezas en cada ticket"
 msgstr "Units in each ticket"
 
@@ -9379,8 +8172,7 @@ msgstr "Last 30 days"
 msgid "Explorar ventas"
 msgstr "Explore sales"
 
-#: src/screens/overview.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/overview.jsx src/screens/sales-purchase-analysis.jsx
 msgid "Actualizando ventas…"
 msgstr "Updating sales…"
 
@@ -9406,13 +8198,11 @@ msgstr "View 30 days"
 msgid "Historial desde {0}"
 msgstr "History since {0}"
 
-#: src/screens/overview.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/overview.jsx src/screens/sales-purchase-analysis.jsx
 msgid "La afinidad de compras no está disponible para este periodo. Los totales y las categorías siguen disponibles."
 msgstr "Purchase affinity is unavailable for this period. Totals and categories remain available."
 
-#: src/screens/overview.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/overview.jsx src/screens/sales-purchase-analysis.jsx
 msgid "Reintentar análisis"
 msgstr "Retry analysis"
 
@@ -10079,14 +8869,6 @@ msgid "Liberar una reserva del monedero"
 msgstr "Release a wallet reservation"
 
 #: src/screens/prep-list.jsx
-#~ msgid "Aún no hay artículos con par. Define el par en Inventario."
-#~ msgstr "No items have a par yet. Set the par in Inventory."
-
-#: src/screens/prep-list.jsx
-#~ msgid "Par"
-#~ msgstr "Par"
-
-#: src/screens/prep-list.jsx
 msgid "No puedes administrar la preparación."
 msgstr "You cannot manage prep."
 
@@ -10106,8 +8888,7 @@ msgstr "Print labels"
 msgid "Define en Inventario la cantidad que quieres tener lista para cada artículo."
 msgstr "Set the quantity you want ready for each item in Inventory."
 
-#: src/screens/prep-list.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/prep-list.jsx src/screens/recipe-workspace.jsx
 msgid "Unidad"
 msgstr "Unit"
 
@@ -10158,8 +8939,7 @@ msgstr "Trialing"
 msgid "Pago pendiente"
 msgstr "Payment due"
 
-#: src/screens/products-billing.jsx
-#: src/screens/settings.jsx
+#: src/screens/products-billing.jsx src/screens/settings.jsx
 msgid "En pausa"
 msgstr "Paused"
 
@@ -10195,8 +8975,7 @@ msgstr "Administrator"
 msgid "Encargado"
 msgstr "Manager"
 
-#: src/screens/profile.jsx
-#: src/screens/staff.jsx
+#: src/screens/profile.jsx src/screens/staff.jsx
 msgid "Personal"
 msgstr "Staff"
 
@@ -10220,8 +8999,7 @@ msgstr "Email and password"
 msgid "No hay una sesión activa."
 msgstr "No active session."
 
-#: src/screens/profile.jsx
-#: src/shell.jsx
+#: src/screens/profile.jsx src/shell.jsx
 msgid "Cerrar sesión"
 msgstr "Sign out"
 
@@ -10237,8 +9015,7 @@ msgstr "User ID"
 msgid "Acceso en este café"
 msgstr "Access at this café"
 
-#: src/screens/profile.jsx
-#: src/screens/staff.jsx
+#: src/screens/profile.jsx src/screens/staff.jsx
 msgid "Rol"
 msgstr "Role"
 
@@ -10278,8 +9055,7 @@ msgstr "Sign-in method"
 msgid "La sesión se renueva"
 msgstr "Session renews"
 
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/purchase-entry-session.js
+#: src/screens/purchase-entry-dialog.jsx src/screens/purchase-entry-session.js
 msgid "No se pudo recuperar la compra. Conserva esta pestaña y pide ayuda."
 msgstr "Could not recover the purchase. Keep this tab open and ask for help."
 
@@ -10287,8 +9063,7 @@ msgstr "Could not recover the purchase. Keep this tab open and ask for help."
 msgid "No se pudieron cargar los artículos, proveedores o destinos. Cierra y vuelve a intentar."
 msgstr "Could not load the items, suppliers or destinations. Close and try again."
 
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/purchase-entry-model.js
+#: src/screens/purchase-entry-dialog.jsx src/screens/purchase-entry-model.js
 msgid "Elige dónde entra el inventario."
 msgstr "Choose where to receive the inventory."
 
@@ -10398,8 +9173,7 @@ msgstr "Quantity {0}"
 msgid "Unidad del artículo"
 msgstr "Item unit"
 
-#: src/screens/purchase-entry-dialog.jsx
-#: src/screens/recipe-workspace.jsx
+#: src/screens/purchase-entry-dialog.jsx src/screens/recipe-workspace.jsx
 msgid "Costo por unidad"
 msgstr "Cost per unit"
 
@@ -10529,8 +9303,7 @@ msgstr "The purchase result is still unknown. Retry the same purchase."
 msgid "Este intento ya terminó o cambió. Revisa la compra pendiente."
 msgstr "This attempt has ended or changed. Check the pending purchase."
 
-#: src/screens/recibos.jsx
-#: src/screens/ventas-report.jsx
+#: src/screens/recibos.jsx src/screens/ventas-report.jsx
 msgid "Terminal manual"
 msgstr "Manual terminal"
 
@@ -10582,8 +9355,7 @@ msgstr "Issued"
 msgid "aprobado"
 msgstr "approved"
 
-#: src/screens/recibos.jsx
-#: src/screens/reembolsos.jsx
+#: src/screens/recibos.jsx src/screens/reembolsos.jsx
 msgid "en esta vista"
 msgstr "in this view"
 
@@ -10618,116 +9390,6 @@ msgstr "No receipt matches your search."
 #: src/screens/recibos.jsx
 msgid "Abre un recibo para ver la venta con sus conceptos, impuestos y forma de pago. El recibo oficial se imprime en la caja; aquí puedes ordenar una COPIA controlada cuando el cliente la pide."
 msgstr "Open a receipt to see the sale: its items, taxes and payment method. The official receipt prints at the register. You can order a controlled COPY here when the customer asks for it."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "La explosión baja cada sub-receta hasta el insumo. Un insumo sin recepción no tiene precio, y por eso no se muestra un cero."
-#~ msgstr "The explosion goes down through every sub-recipe to the ingredient. An ingredient with no receipt has no price, so no zero shows."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Leyendo el costeo del servidor…"
-#~ msgstr "Reading the server cost…"
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Costeo del servidor"
-#~ msgstr "Server costing"
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Una línea no da unidades completas del insumo. El servidor no publica un costo para esta receta."
-#~ msgstr "A line does not divide into whole units of the ingredient. The server publishes no cost for this recipe."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Componentes"
-#~ msgstr "Components"
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Agregar componente"
-#~ msgstr "Add component"
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Agrega el primer componente para calcular el costo."
-#~ msgstr "Add the first component to calculate the cost."
-
-#. placeholder {0}: index + 1
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Cantidad del componente {0}"
-#~ msgstr "Quantity of component {0}"
-
-#. placeholder {0}: index + 1
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Quitar el componente {0}"
-#~ msgstr "Remove component {0}"
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Sin costo base. Registra una recepción de compra."
-#~ msgstr "No cost basis. Record a purchase receipt."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Una cantidad no da unidades completas del artículo. Ajusta el rendimiento o la cantidad. El costo es desconocido, no cero."
-#~ msgstr "A quantity does not divide into whole units of the item. Adjust the yield or the quantity. The cost is unknown, not zero."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Falta el costo de estos artículos. El costo es desconocido, no cero."
-#~ msgstr "These items have no cost. Their cost is unknown, not zero."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Agrega un componente para calcular el costo."
-#~ msgstr "Add a component to calculate the cost."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "El costo por unidad usa el precio de compra de cada insumo y se redondea una sola vez. Al guardar, la lista muestra el costo que calculó el servidor."
-#~ msgstr "The unit cost uses the purchase price of each ingredient and is rounded only once. After you save, the list shows the cost the server calculated."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "El costo es el de una unidad de rendimiento, calculado con el precio de compra de cada insumo."
-#~ msgstr "The cost is for one unit of yield, calculated from the purchase price of each ingredient."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Insumo comprado."
-#~ msgstr "Purchased ingredient."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "El costo de esta sub-receta aún no se calcula. Revisa los precios de sus insumos."
-#~ msgstr "The cost of this sub-recipe is not calculated yet. Check the prices of its ingredients."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Costo por unidad de rendimiento"
-#~ msgstr "Cost per unit of yield"
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Guardar escribe una versión nueva y retira la anterior."
-#~ msgstr "Saving writes a new version and retires the old one."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "La receta anterior se conserva en el historial."
-#~ msgstr "The previous recipe stays in the history."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "No se pudo guardar la receta."
-#~ msgstr "Could not save the recipe."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "El costo es el de una unidad de rendimiento, calculado con el precio de compra de cada ingrediente."
-#~ msgstr "The cost is for one yield unit, calculated from each ingredient purchase price."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Registra una compra para conocer su costo."
-#~ msgstr "Record a purchase to know its cost."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Registra una compra de estos ingredientes para conocer el costo."
-#~ msgstr "Record a purchase of these ingredients to know the cost."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "El costo se calcula con las compras registradas de tus ingredientes."
-#~ msgstr "The cost uses recorded purchases of your ingredients."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "El desglose muestra los ingredientes de cada receta. Un ingrediente sin compras registradas aún no tiene precio."
-#~ msgstr "The breakdown shows the ingredients of each recipe. An ingredient with no recorded purchases has no price yet."
-
-#: src/screens/recipe-workspace.jsx
-#~ msgid "Ingrediente comprado."
-#~ msgstr "Purchased ingredient."
 
 #: src/screens/recipe-workspace.jsx
 msgid "Sub-receta"
@@ -11059,8 +9721,7 @@ msgstr "Original receipt"
 msgid "Aprobación"
 msgstr "Approval"
 
-#: src/screens/reembolsos.jsx
-#: src/screens/sales-purchase-analysis.jsx
+#: src/screens/reembolsos.jsx src/screens/sales-purchase-analysis.jsx
 msgid "Fecha"
 msgstr "Date"
 
@@ -11205,54 +9866,7 @@ msgstr "Create group"
 msgid "Un administrador del negocio puede modificar los grupos."
 msgstr "A business administrator can change the groups."
 
-#: src/screens/sales-purchase-analysis.jsx
-#~ msgid "El promedio del negocio usa sus ventas y tickets totales. Para comparar sucursales, elige todas las sucursales en el selector del Dashboard."
-#~ msgstr "The business average uses total sales and receipts. To compare branches, select all branches in the Dashboard selector."
-
-#. placeholder {0}: group.a
-#. placeholder {1}: percent(group.confidenceAtoB)
-#. placeholder {2}: group.b
-#: src/screens/sales-purchase-analysis.jsx
-#~ msgid "Entre quienes compraron {0}, {1} también compraron {2}."
-#~ msgstr "Among purchases with {0}, {1} also included {2}."
-
-#. placeholder {0}: report.timezone
-#: src/screens/sales-purchase-analysis.jsx
-#~ msgid "Las horas corresponden al pedido, en {0}. Las fechas usan el día operativo del negocio."
-#~ msgstr "Hours use the order time in {0}. Dates use the business operational day."
-
-#. placeholder {0}: report.firstSaleDate ?? '—'
-#. placeholder {1}: report.capturedAt
-#: src/screens/sales-purchase-analysis.jsx
-#~ msgid "Historial de ventas desde {0}. Datos consultados: {1}. El día y el mes actuales pueden estar incompletos."
-#~ msgstr "Sales history starts on {0}. Data queried at {1}. The current day and month can be incomplete."
-
-#: src/screens/sales-purchase-analysis.jsx
-#~ msgid "Las devoluciones confirmadas hasta esta consulta ajustan la fecha y la hora del pedido original."
-#~ msgstr "Refunds confirmed by the time of this query adjust the original order date and hour."
-
-#: src/screens/sales-purchase-analysis.jsx
-#~ msgid "Las ventas se cuentan al hacer el pedido. Las devoluciones se restan en su fecha de confirmación, aunque la venta sea anterior al periodo."
-#~ msgstr "Sales use the order date. Refunds use their confirmation date, even if the sale precedes the period."
-
-#. placeholder {0}: report.from
-#. placeholder {1}: report.to
-#: src/screens/sales-purchase-analysis.jsx
-#~ msgid "Periodo consultado: {0} a {1}."
-#~ msgstr "Selected period: {0} to {1}."
-
-#. placeholder {0}: report.firstSaleDate ?? '—'
-#: src/screens/sales-purchase-analysis.jsx
-#~ msgid "Historial de ventas desde {0}. Datos consultados: {capturedAt}. El día y el mes actuales pueden estar incompletos."
-#~ msgstr "Sales history starts on {0}. Data queried at {capturedAt}. The current day and month can be incomplete."
-
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/sales-widgets.jsx
-#~ msgid "El análisis combina demasiados productos. Consulta un periodo menor."
-#~ msgstr "The analysis combines too many products. Select a shorter period."
-
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/sales-widgets.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/sales-widgets.jsx
 msgid "No tienes permiso para consultar estas ventas."
 msgstr "You do not have permission to view these sales."
 
@@ -11272,8 +9886,7 @@ msgstr "Could not load the analysis. Check the filters and try again."
 msgid "Sucursal del análisis"
 msgstr "Branch for analysis"
 
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/staff.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/staff.jsx
 msgid "Desde"
 msgstr "Since"
 
@@ -11317,8 +9930,7 @@ msgstr "Select group"
 msgid "Consultar"
 msgstr "Apply"
 
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/sales-widgets.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/sales-widgets.jsx
 msgid "Ticket promedio sin propina"
 msgstr "Average sale per receipt, excluding tips"
 
@@ -11342,8 +9954,7 @@ msgstr "Sales discounts"
 msgid "Ventas y ticket promedio"
 msgstr "Sales and average receipt"
 
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/sales-widgets.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/sales-widgets.jsx
 msgid "Sin tickets para calcular"
 msgstr "No tickets to calculate"
 
@@ -11458,8 +10069,7 @@ msgstr "{0} receipts have no identified products with remaining units. They rema
 msgid "Las compras conjuntas muestran los productos de los tickets originales del periodo. Las devoluciones afectan los importes y las piezas netas."
 msgstr "Joint purchases show original products from sales receipts in the period. Refunds affect amounts and net units."
 
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/sales-widgets.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/sales-widgets.jsx
 msgid "No hay movimientos en este periodo."
 msgstr "There are no movements in this period."
 
@@ -11471,8 +10081,7 @@ msgstr "Hours, days and months"
 msgid "Comparar por"
 msgstr "Compare by"
 
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/ventas-report.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/ventas-report.jsx
 msgid "Hora"
 msgstr "Hour"
 
@@ -11505,8 +10114,7 @@ msgstr "The table shows periods with movements. An hour with few sales requires 
 msgid "Los meses permiten comparar el historial disponible. Confirmar una temporada requiere observar ciclos completos y comparar periodos equivalentes."
 msgstr "Months allow comparison of available history. A seasonal pattern requires complete cycles and equivalent periods."
 
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/sales-widgets.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/sales-widgets.jsx
 msgid "La afinidad de compras no está disponible para este periodo."
 msgstr "Purchase affinity is unavailable for this period."
 
@@ -11522,8 +10130,7 @@ msgstr "Joint purchases"
 msgid "Horas y tendencias"
 msgstr "Hours and trends"
 
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/settings.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/settings.jsx
 msgid "Sucursales"
 msgstr "Locations"
 
@@ -11560,8 +10167,7 @@ msgid "¿Cuántas piezas lleva cada ticket?"
 msgstr "How many units does each receipt contain?"
 
 #. placeholder {0}: row.units
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/sales-widgets.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/sales-widgets.jsx
 msgid "{0} piezas"
 msgstr "{0} units"
 
@@ -11598,8 +10204,7 @@ msgstr "Loading purchases…"
 
 #. placeholder {0}: formatTime(capturedAt, { timeZone: timezone })
 #. placeholder {0}: formatTime(result.data.capturedAt, { timeZone: result.data.timezone })
-#: src/screens/sales-purchase-analysis.jsx
-#: src/screens/sales-widgets.jsx
+#: src/screens/sales-purchase-analysis.jsx src/screens/sales-widgets.jsx
 msgid "No se pudo actualizar. Estos importes son de las {0}."
 msgstr "The update failed. These amounts are from {0}."
 
@@ -11708,8 +10313,7 @@ msgid "Resumen por correo al dueño después de las 09:00 del negocio, como máx
 msgstr "Email summary to the owner after 09:00 in the business time zone, at most once a day. Requires a configured email channel."
 
 #: src/screens/settings-inventory-alerts.jsx
-#: src/screens/settings-purchase-days.jsx
-#: src/screens/settings.jsx
+#: src/screens/settings-purchase-days.jsx src/screens/settings.jsx
 msgid "Cargando ajustes…"
 msgstr "Loading settings…"
 
@@ -11724,30 +10328,6 @@ msgstr "Purchase days"
 #: src/screens/settings-purchase-days.jsx
 msgid "Selecciona los días en que sueles comprar."
 msgstr "Select the days when you usually make purchases."
-
-#: src/screens/settings.jsx
-#~ msgid "Los cambios de Cash se guardan solo porque Umi Cash está activo."
-#~ msgstr "Cash changes are saved only because Umi Cash is active."
-
-#: src/screens/settings.jsx
-#~ msgid "Cash no está activo: solo se guardan ajustes de negocio y operación."
-#~ msgstr "Cash is not active: only business and operation settings are saved."
-
-#: src/screens/settings.jsx
-#~ msgid "ID de cuenta"
-#~ msgstr "Account ID"
-
-#: src/screens/settings.jsx
-#~ msgid "Sin activar"
-#~ msgstr "Not active"
-
-#: src/screens/settings.jsx
-#~ msgid "Premios por sellos"
-#~ msgstr "Prizes for stamps"
-
-#: src/screens/settings.jsx
-#~ msgid "Alta de clientes"
-#~ msgstr "Customer sign-up"
 
 #: src/screens/settings.jsx
 msgid "Casual"
@@ -12304,76 +10884,6 @@ msgid "Activar con Umi por WhatsApp"
 msgstr "Activate with Umi on WhatsApp"
 
 #: src/screens/staff.jsx
-#~ msgid "Roles y permisos"
-#~ msgstr "Roles and permissions"
-
-#: src/screens/staff.jsx
-#~ msgid "Equipo y acceso al POS"
-#~ msgstr "Team and POS access"
-
-#. placeholder {0}: activeStaff.filter((person) => person.role === 'ADMIN').length
-#: src/screens/staff.jsx
-#~ msgid "{0} con rol Admin."
-#~ msgstr "{0} with the Admin role."
-
-#: src/screens/staff.jsx
-#~ msgid "Define lo que cada rol puede hacer en el POS y el Dashboard."
-#~ msgstr "Define what each role can do in the POS and the Dashboard."
-
-#: src/screens/staff.jsx
-#~ msgid "personas"
-#~ msgstr "people"
-
-#: src/screens/staff.jsx
-#~ msgid "roles"
-#~ msgstr "roles"
-
-#. placeholder {0}: roles.find((role) => role.id === filter)?.name || ''
-#: src/screens/staff.jsx
-#~ msgid "No hay personas con el rol {0}."
-#~ msgstr "There are no people with the role {0}."
-
-#: src/screens/staff.jsx
-#~ msgid "Persona"
-#~ msgstr "Person"
-
-#: src/screens/staff.jsx
-#~ msgid "Acceso al POS"
-#~ msgstr "POS access"
-
-#. placeholder {0}: person.name
-#: src/screens/staff.jsx
-#~ msgid "Administrar acceso de {0}"
-#~ msgstr "Manage access for {0}"
-
-#. placeholder {0}: person.name
-#: src/screens/staff.jsx
-#~ msgid "Desactivar a {0}"
-#~ msgstr "Deactivate {0}"
-
-#. placeholder {0}: role.sourceTemplateKey
-#: src/screens/staff.jsx
-#~ msgid "Plantilla {0}"
-#~ msgstr "Template {0}"
-
-#: src/screens/staff.jsx
-#~ msgid "Los permisos del rol se administran en Roles y permisos."
-#~ msgstr "Role permissions are managed under Roles and permissions."
-
-#: src/screens/staff.jsx
-#~ msgid "Pierde el acceso a UmiPOS en cuanto confirmes. Si está trabajando en una caja, su sesión se cierra en ese momento y se le pedirá el PIN otra vez: el pedido que tenía abierto se queda en esa caja y vuelve a aparecer cuando entre de nuevo."
-#~ msgstr "They lose access to UmiPOS as soon as you confirm. If they are working at a till, that session ends right then and they will be asked for their PIN again: the order they had open stays at that till, and comes back when they sign in."
-
-#: src/screens/staff.jsx
-#~ msgid "No se borra nada: el historial de sus turnos y ventas se conserva, y puedes devolverle el acceso desde esta misma pantalla cuando quieras."
-#~ msgstr "Nothing is deleted: their shift and sales history is kept, and you can hand the access back from this same screen whenever you want."
-
-#: src/screens/staff.jsx
-#: src/screens/ventas-report.jsx
-#~ msgid "Barista"
-#~ msgstr "Barista"
-
-#: src/screens/staff.jsx
 msgid "Admin"
 msgstr "Admin"
 
@@ -12389,8 +10899,7 @@ msgstr "Hardware"
 msgid "Caja registradora"
 msgstr "Cash register"
 
-#: src/screens/staff.jsx
-#: src/shell.jsx
+#: src/screens/staff.jsx src/shell.jsx
 msgid "Negocio"
 msgstr "Business"
 
@@ -12777,18 +11286,6 @@ msgid "La merma, el daño, el ajuste de conteo y la pérdida de rendimiento tien
 msgstr "Waste, damage, count correction and yield loss have a name. The rest does not, and that is the number to chase."
 
 #: src/screens/ventas-report.jsx
-#~ msgid "en el periodo"
-#~ msgstr "in the period"
-
-#: src/screens/ventas-report.jsx
-#~ msgid "por orden"
-#~ msgstr "per order"
-
-#: src/screens/ventas-report.jsx
-#~ msgid "Ventas netas"
-#~ msgstr "Net sales"
-
-#: src/screens/ventas-report.jsx
 msgid "7 días"
 msgstr "7 days"
 
@@ -13012,3 +11509,1078 @@ msgstr "Sections"
 #: src/shell.jsx
 msgid "Navegación rápida de Cash"
 msgstr "Cash quick navigation"
+
+#: src/screens/orders.jsx
+msgid "Solicitud para recoger"
+msgstr "Pickup request"
+
+#: src/screens/orders.jsx
+msgid "Todavía no se envía a cocina. El teléfono lo escribió el cliente; no está verificado."
+msgstr "This request has not reached the kitchen. The customer supplied the phone number; it is unverified."
+
+#: src/screens/orders.jsx
+msgid "Contacté al cliente y confirmó el pedido y el pago al recoger."
+msgstr "I contacted the customer, who confirmed the order and payment on collection."
+
+#: src/screens/orders.jsx
+msgid "Aceptar y enviar a cocina"
+msgstr "Accept and send to kitchen"
+
+#: src/screens/orders.jsx
+msgid "Rechazar solicitud"
+msgstr "Reject request"
+
+#: src/screens/orders.jsx
+msgid "La solicitud venció. Recházala; el cliente debe enviar otra."
+msgstr "The request expired. Reject it; the customer must submit another request."
+
+#: src/screens/settings.jsx
+msgid "Pedidos para recoger desde el menú"
+msgstr "Pickup orders from the menu"
+
+#: src/screens/settings.jsx
+msgid "Pago al recoger. El personal confirma el contacto y acepta cada solicitud en Pedidos antes de enviarla a cocina."
+msgstr "Payment on collection. Staff confirm contact and accept each request in Orders before they send it to the kitchen."
+
+#: src/screens/orders.jsx
+msgid "No pudimos cargar las solicitudes de mesa. Actualiza para reintentar."
+msgstr "We could not load table requests. Refresh to try again."
+
+#: src/screens/orders.jsx
+msgid "Solicitudes de mesa"
+msgstr "Table requests"
+
+#: src/screens/orders.jsx
+msgid "Pide la cuenta"
+msgstr "Requests the bill"
+
+#: src/screens/orders.jsx
+msgid "Solicita ayuda"
+msgstr "Requests help"
+
+#: src/screens/orders.jsx
+msgid "Marcar como atendida"
+msgstr "Mark as attended"
+
+#: src/screens/settings.jsx
+msgid "Solicitudes de ayuda y cuenta desde la mesa"
+msgstr "Help and bill requests from the table"
+
+#: src/screens/settings.jsx
+msgid "El personal debe atender estas solicitudes desde Pedidos."
+msgstr "Staff must attend these requests in Orders."
+
+#: src/screens/settings.jsx
+msgid "Teléfono público del restaurante"
+msgstr "Public restaurant phone"
+
+#: src/screens/settings.jsx
+msgid "Este número será visible en el menú digital."
+msgstr "This number will be visible on the digital menu."
+
+#: src/screens/settings.jsx
+msgid "Instagram público del restaurante"
+msgstr "Public restaurant Instagram"
+
+#: src/app.jsx
+#~ msgid "Módulo"
+#~ msgstr "Module"
+
+#: src/app.jsx
+#~ msgid "producto"
+#~ msgstr "product"
+
+#: src/app.jsx
+#~ msgid "{name} no está activo en este café"
+#~ msgstr "{name} is not active for this café"
+
+#: src/app.jsx
+#~ msgid "Esta sección necesita {productName}. El super admin lo puede revisar en Productos y facturación; no hay controles hasta activar el producto."
+#~ msgstr "This section needs {productName}. The super admin can review it under Products and billing; there are no controls until the product is active."
+
+#: src/components/page-head.jsx
+#~ msgid "{value} {of} {noun}"
+#~ msgstr "{value} {of} {noun}"
+
+#: src/data.jsx
+#~ msgid "Elige una imagen PNG o JPG."
+#~ msgstr "Choose a PNG or JPG image."
+
+#: src/lib/module-registry.js src/screens/catalog-inventory.jsx src/shell.jsx
+#~ msgid "Catálogo e inventario"
+#~ msgstr "Catalog and inventory"
+
+#: src/screens/caja-turnos.jsx
+#~ msgid "Efectivo esperado en caja"
+#~ msgstr "Expected cash in drawer"
+
+#. placeholder {0}: signedMoney(worst.varianceMinorUnits, currency)
+#. placeholder {1}: worst.businessDate
+#: src/screens/caja-turnos.jsx
+#~ msgid "Peor día: {0}, el {1}"
+#~ msgstr "Worst day: {0}, on {1}"
+
+#: src/screens/caja-turnos.jsx
+#~ msgid "Custodia de efectivo"
+#~ msgstr "Cash custody"
+
+#: src/screens/caja-turnos.jsx
+#~ msgid "{daysCovered} días comerciales en la ventana de turnos cargada."
+#~ msgstr "{daysCovered} business days in the loaded shift window."
+
+#: src/screens/caja-turnos.jsx
+#~ msgid "La ventana de turnos cargada cubre un día comercial."
+#~ msgstr "The loaded shift window covers one business day."
+
+#: src/screens/caja-turnos.jsx
+#~ msgid "Conteo ciego"
+#~ msgstr "Blind count"
+
+#: src/screens/catalog-inventory.jsx
+#~ msgid "Facturas"
+#~ msgstr "Invoices"
+
+#: src/screens/category-sales.jsx
+#~ msgid "El desglose por categoría no está disponible. Actualiza la consulta para reintentar."
+#~ msgstr "The category breakdown is unavailable. Refresh the report to try again."
+
+#: src/screens/category-sales.jsx
+#~ msgid "Ver informe"
+#~ msgstr "View full report"
+
+#: src/screens/customers.jsx
+#~ msgid "plataforma de clientes"
+#~ msgstr "customer platform"
+
+#: src/screens/customers.jsx
+#~ msgid "Un perfil por cliente: WhatsApp, pedidos, lealtad, monedero y notas."
+#~ msgstr "One profile per customer: WhatsApp, orders, loyalty, wallet, and notes."
+
+#. placeholder {0}: formatNumber(metrics.totalCustomers || 0)
+#: src/screens/customers.jsx
+#~ msgid "<0>{0}</0> en total"
+#~ msgstr "<0>{0}</0> total"
+
+#. placeholder {0}: formatNumber(metrics.needsReview || 0)
+#: src/screens/customers.jsx
+#~ msgid "<0>{0}</0> por revisar"
+#~ msgstr "<0>{0}</0> to review"
+
+#. placeholder {0}: formatNumber(metrics.memoryReady || 0)
+#: src/screens/customers.jsx
+#~ msgid "<0>{0}</0> con memoria"
+#~ msgstr "<0>{0}</0> with memory"
+
+#: src/screens/customers.jsx
+#~ msgid "Sellos (1–50)"
+#~ msgstr "Stamps (1–50)"
+
+#. placeholder {0}: account.visitsThisCycle || 0
+#: src/screens/customers.jsx
+#~ msgid "{0} en este ciclo"
+#~ msgstr "{0} this cycle"
+
+#: src/screens/devices.jsx
+#~ msgid "Consultando terminales…"
+#~ msgstr "Checking terminals…"
+
+#: src/screens/devices.jsx
+#~ msgid "Sin registro de esta sucursal"
+#~ msgstr "No register in this branch"
+
+#: src/screens/devices.jsx
+#~ msgid "Desconectar"
+#~ msgstr "Disconnect"
+
+#: src/screens/devices.jsx
+#~ msgid "Editar caja"
+#~ msgstr "Edit register"
+
+#: src/screens/devices.jsx
+#~ msgid "UmiPOS · Dispositivo"
+#~ msgstr "UmiPOS · Device"
+
+#: src/screens/devices.jsx
+#~ msgid "Gestionar caja"
+#~ msgstr "Manage register"
+
+#: src/screens/devices.jsx
+#~ msgid "{liveCount} KDS en vivo"
+#~ msgstr "{liveCount} KDS live"
+
+#. placeholder {0}: posCards.length
+#: src/screens/devices.jsx
+#~ msgid "{0, plural, one {# caja UmiPOS} other {# cajas UmiPOS}}"
+#~ msgstr "{0, plural, one {# UmiPOS register} other {# UmiPOS registers}}"
+
+#: src/screens/devices.jsx
+#~ msgid "p. ej. Cocina Caliente 2"
+#~ msgstr "e.g. Hot Kitchen 2"
+
+#: src/screens/devices.jsx
+#~ msgid "No hay estaciones todavía. Crea una para asignar este dispositivo."
+#~ msgstr "There are no stations yet. Create one to assign this device."
+
+#: src/screens/devices.jsx
+#~ msgid "Nombre de la estación"
+#~ msgstr "Station name"
+
+#: src/screens/devices.jsx
+#~ msgid "PIN de primer pareo"
+#~ msgstr "First-pairing PIN"
+
+#: src/screens/devices.jsx
+#~ msgid "Esperando solicitud del iPad"
+#~ msgstr "Waiting for the iPad request"
+
+#: src/screens/devices.jsx
+#~ msgid "estación"
+#~ msgstr "station"
+
+#. placeholder {0}: formatTime(pairing.expires_at)
+#: src/screens/devices.jsx
+#~ msgid "Expira {0}"
+#~ msgstr "Expires {0}"
+
+#: src/screens/devices.jsx
+#~ msgid "Escribe este PIN en el iPad del KDS. Cuando aparezca en las solicitudes pendientes, apruébalo desde esta pantalla."
+#~ msgstr "Enter this PIN on the KDS iPad. When it appears in pending requests, approve it from this screen."
+
+#: src/screens/devices.jsx
+#~ msgid "Solicitudes activas"
+#~ msgstr "Active requests"
+
+#: src/screens/devices.jsx
+#~ msgid "Escribe este código en UmiPOS. Después, aprueba la solicitud en esta pantalla."
+#~ msgstr "Enter this code in UmiPOS. Then approve the request on this screen."
+
+#: src/screens/devices.jsx
+#~ msgid "Generando…"
+#~ msgstr "Generating…"
+
+#: src/screens/devices.jsx
+#~ msgid "PIN generado"
+#~ msgstr "PIN generated"
+
+#: src/screens/devices.jsx
+#~ msgid "Generar PIN"
+#~ msgstr "Generate PIN"
+
+#: src/screens/devices.jsx
+#~ msgid "El dispositivo y sus estaciones quedarán vinculados a esta sucursal."
+#~ msgstr "The device and its stations will be linked to this location."
+
+#: src/screens/gift-cards.jsx
+#~ msgid "Saldo abierto en esta página"
+#~ msgstr "Open balance on this page"
+
+#: src/screens/gift-cards.jsx
+#~ msgid "Canjeado en esta página"
+#~ msgstr "Redeemed on this page"
+
+#: src/screens/gift-cards.jsx
+#~ msgid "CANJEADA"
+#~ msgstr "REDEEMED"
+
+#: src/screens/gift-cards.jsx
+#~ msgid "ABIERTA"
+#~ msgstr "OPEN"
+
+#: src/screens/inventory-copy.js src/screens/inventory-item-editor.jsx
+#~ msgid "Las unidades no se dividen exactamente a esta escala. Elige redondear hacia abajo, hacia arriba o al más cercano."
+#~ msgstr "The units do not divide evenly at this scale. Choose round down, round up or round half up."
+
+#: src/screens/inventory-copy.js
+#~ msgid "Permitir y marcar"
+#~ msgstr "Allow and flag"
+
+#. placeholder {0}: missing.length
+#. placeholder {1}: missing.length === 1 ? 'insumo' : 'insumos'
+#: src/screens/inventory-costing.jsx
+#~ msgid "Este platillo no se puede costear. Falta el precio de {0} {1}:"
+#~ msgstr "This dish cannot be costed. The price of {0} {1} is missing:"
+
+#: src/screens/inventory-costing.jsx
+#~ msgid "Su insumo nunca se ha recibido, así que no hay precio"
+#~ msgstr "Its ingredient has never been received, so there is no price"
+
+#: src/screens/inventory-costing.jsx
+#~ msgid "Registra una recepción de compra de ese insumo."
+#~ msgstr "Record a purchase receipt for that ingredient."
+
+#: src/screens/inventory-costing.jsx
+#~ msgid "Ningún platillo tiene costo todavía. Mientras un insumo no se reciba, su precio se desconoce, y con él el de todos los platillos que lo usan."
+#~ msgstr "No dish has a cost yet. Until an ingredient is received its price is unknown, and so is the price of every dish that uses it."
+
+#. placeholder {0}: data.basis.length
+#. placeholder {1}: data.basis.filter((item) => item.unitCostMinor == null).length
+#: src/screens/inventory-costing.jsx
+#~ msgid "{0} insumos · {1} sin recepciones"
+#~ msgstr "{0} ingredients · {1} with no receipts"
+
+#: src/screens/inventory-costing.jsx
+#~ msgid "Este negocio no tiene insumos en inventario todavía."
+#~ msgstr "This business has no ingredients in inventory yet."
+
+#: src/screens/inventory-costing.jsx
+#~ msgid "El costo de un insumo es el promedio ponderado de lo que realmente se pagó al recibirlo, no lo que se pidió. Un insumo sin recepciones no tiene precio, y por eso no aparece como cero."
+#~ msgstr "An ingredient's cost is the weighted average of what was actually paid when it arrived, not what was ordered. An ingredient with no receipts has no price, which is why it is not shown as zero."
+
+#: src/screens/inventory-import-dialog.jsx
+#~ msgid "Revisa el archivo antes de confirmar. Los códigos existentes pueden actualizar sus registros."
+#~ msgstr "Review the file before confirming. Existing codes can update their records."
+
+#: src/screens/inventory-import-dialog.jsx
+#~ msgid "Importar {count} artículos"
+#~ msgstr "Import {count} items"
+
+#: src/screens/inventory-import-dialog.jsx
+#~ msgid "Importar {count} recetas"
+#~ msgstr "Import {count} recipes"
+
+#: src/screens/inventory-import-dialog.jsx
+#~ msgid "Las existencias se registran con compras o ajustes. Este archivo no cambia el stock."
+#~ msgstr "Record stock through purchases or adjustments. This file does not change stock."
+
+#: src/screens/inventory-import-dialog.jsx
+#~ msgid "Usa la plantilla vacía. La guía explica cada campo y los códigos permitidos. Los ejemplos están en otro archivo."
+#~ msgstr "Use the empty template. The guide explains each field and the allowed codes. Examples are in a separate file."
+
+#: src/screens/inventory-import-downloads.jsx
+#~ msgid "Descargar referencias"
+#~ msgstr "Download references"
+
+#: src/screens/inventory-import-table.jsx
+#~ msgid "Nombre o referencia"
+#~ msgstr "Name or reference"
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Convierte la unidad de compra a la unidad base del artículo. Un gramo a kilogramo se escribe 1 y 1000, con escala 3."
+#~ msgstr "Convert the purchase unit to the base unit of the item. One gram to kilogram is 1 and 1000, at scale 3."
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Numerador"
+#~ msgstr "Numerator"
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Denominador"
+#~ msgstr "Denominator"
+
+#. placeholder {0}: item.quantityScale
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Escala del artículo: {0} decimales."
+#~ msgstr "Item scale: {0} decimals."
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Escribe el numerador y el denominador como enteros positivos."
+#~ msgstr "Type the numerator and the denominator as positive whole numbers."
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "La conversión da unidades completas a esta escala."
+#~ msgstr "The conversion gives whole units at this scale."
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Elige una política de redondeo para guardar."
+#~ msgstr "Choose a rounding policy to save."
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "El set completo se guarda. Si quitas todas, el artículo queda sin alérgenos."
+#~ msgstr "The whole set is saved. If you clear all of them, the item has no allergens."
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "La API rechaza una referencia repetida."
+#~ msgstr "The API refuses a repeated reference."
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Umbral de stock bajo"
+#~ msgstr "Low stock threshold"
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Sin umbral"
+#~ msgstr "No threshold"
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "En la escala del artículo. 0 se guarda como un umbral real."
+#~ msgstr "At the item scale. A 0 is saved as a real threshold."
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Par de preparación"
+#~ msgstr "Prep par"
+
+#: src/screens/inventory-item-editor.jsx src/screens/prep-list.jsx
+#~ msgid "Sin par"
+#~ msgstr "No par"
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "En la escala del artículo. La lista de preparación lo resta."
+#~ msgstr "At the item's scale. The prep list subtracts it."
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "La vida útil y el umbral se guardan en la escala del artículo."
+#~ msgstr "The shelf life and the threshold use the item scale."
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Unidad origen"
+#~ msgstr "From unit"
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Unidad destino"
+#~ msgstr "To unit"
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Decimales de cantidad"
+#~ msgstr "Quantity decimals"
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Política de inventario"
+#~ msgstr "Inventory policy"
+
+#: src/screens/inventory-item-editor.jsx
+#~ msgid "Existencia negativa"
+#~ msgstr "Negative stock"
+
+#: src/screens/inventory-item-panel.jsx
+#~ msgid "El costo viene de las facturas recibidas."
+#~ msgstr "The cost comes from the received invoices."
+
+#: src/screens/inventory-item-panel.jsx
+#~ msgid "Ningún recibo ha fijado el costo de este artículo. Los márgenes no lo incluyen."
+#~ msgstr "No receipt has set the cost of this item. The margins exclude it."
+
+#: src/screens/inventory-item-panel.jsx
+#~ msgid "Negativos"
+#~ msgstr "Negative stock"
+
+#: src/screens/inventory-planning.jsx
+#~ msgid "Promedio del mismo día de la semana durante ocho semanas. Hoy se cuenta completo. Las compras pendientes no aumentan la disponibilidad."
+#~ msgstr "Average for the same weekday over eight weeks. Today is counted in full. Pending purchases do not increase availability."
+
+#: src/screens/inventory-planning.jsx
+#~ msgid "Cantidad sugerida = consumo previsto + mínimo − disponible. Se redondea a la unidad mínima del artículo; no se crean compras ni movimientos."
+#~ msgstr "Suggested quantity = expected consumption + minimum − available. Quantities round up to the smallest item unit; no purchases or stock movements are created."
+
+#: src/screens/inventory-planning.jsx
+#~ msgid "Error medio de validación"
+#~ msgstr "Mean validation error"
+
+#: src/screens/inventory-workspace.jsx
+#~ msgid "Mostrar archivados"
+#~ msgstr "Show archived"
+
+#: src/screens/inventory-workspace.jsx
+#~ msgid "Solo con costo"
+#~ msgstr "Costed only"
+
+#: src/screens/inventory-workspace.jsx
+#~ msgid "Aún no hay artículos. Crea el primero."
+#~ msgstr "There are no items yet. Create the first one."
+
+#: src/screens/inventory-workspace.jsx
+#~ msgid "Existencia · {locationName}"
+#~ msgstr "On hand · {locationName}"
+
+#: src/screens/inventory-workspace.jsx
+#~ msgid "Umbral bajo"
+#~ msgstr "Low threshold"
+
+#: src/screens/inventory-workspace.jsx
+#~ msgid "{value} días"
+#~ msgstr "{value} days"
+
+#: src/screens/inventory-workspace.jsx
+#~ msgid "Crea un insumo, un producto o un empaque"
+#~ msgstr "Create an ingredient, a product, or a package"
+
+#: src/screens/inventory-workspace.jsx
+#~ msgid "Poner costo"
+#~ msgstr "Set cost"
+
+#: src/screens/inventory-workspace.jsx
+#~ msgid "Ver costos"
+#~ msgstr "View costs"
+
+#: src/screens/invoice-inbox.jsx
+#~ msgid "Proveedor sin identificar"
+#~ msgstr "Unidentified supplier"
+
+#: src/screens/invoice-inbox.jsx
+#~ msgid "Esta línea no está casada. Casa la línea antes de registrar la entrada."
+#~ msgstr "This line has no match. Match the line before you register the receipt."
+
+#: src/screens/invoice-inbox.jsx
+#~ msgid "Casa cada línea antes de registrar la entrada."
+#~ msgstr "Match every line before you register the receipt."
+
+#: src/screens/invoice-inbox.jsx
+#~ msgid "La factura tiene líneas sin casar. Casa cada línea marcada antes de registrar la entrada."
+#~ msgstr "The invoice has lines with no match. Match every marked line before you register the receipt."
+
+#. placeholder {0}: line.lineNumber
+#: src/screens/invoice-inbox.jsx
+#~ msgid "Casar la línea {0}"
+#~ msgstr "Match line {0}"
+
+#: src/screens/invoice-inbox.jsx
+#~ msgid "Esta línea no está casada. Asigna un artículo antes de registrar la entrada."
+#~ msgstr "Assign an item to this line before recording the receipt."
+
+#. placeholder {0}: tally.unmatched
+#: src/screens/invoice-inbox.jsx
+#~ msgid "{0, plural, one {# línea sin casar} other {# líneas sin casar}}"
+#~ msgstr "{0, plural, one {# unmatched line} other {# unmatched lines}}"
+
+#. placeholder {0}: tally.matched
+#: src/screens/invoice-inbox.jsx
+#~ msgid "{0, plural, one {# línea casada} other {# líneas casadas}}"
+#~ msgstr "{0, plural, one {# matched line} other {# matched lines}}"
+
+#: src/screens/invoice-inbox.jsx src/screens/invoice-model.js
+#~ msgid "Sin casar"
+#~ msgstr "Unmatched"
+
+#: src/screens/invoice-model.js
+#~ msgid "Casada"
+#~ msgstr "Matched"
+
+#: src/screens/login.jsx
+#~ msgid "Supervisa la operación de tu negocio al momento, desde un solo panel."
+#~ msgstr "Oversee your business as it happens, from one panel."
+
+#: src/screens/login.jsx
+#~ msgid "Inicia sesión para entrar a tu panel."
+#~ msgstr "Sign in to open your dashboard."
+
+#: src/screens/login.jsx
+#~ msgid "Escríbenos tu correo y te mandamos un enlace para recuperarla."
+#~ msgstr "Enter your email and we will send you a link to recover it."
+
+#: src/screens/login.jsx
+#~ msgid "Si hay una cuenta con ese correo, te mandamos un enlace para reestablecer tu contraseña. Caduca en 15 minutos."
+#~ msgstr "If there is an account with that email, we sent a link to reset your password. It expires in 15 minutes."
+
+#. placeholder {0}: CASH_TABS.length
+#: src/screens/loyalty-value.jsx
+#~ msgid "de {0}"
+#~ msgstr "of {0}"
+
+#: src/screens/members.jsx
+#~ msgid "total"
+#~ msgstr "total"
+
+#. placeholder {0}: c.visitsThisCycle || 0
+#: src/screens/members.jsx
+#~ msgid "{0} ciclo"
+#~ msgstr "{0} cycle"
+
+#: src/screens/members.jsx
+#~ msgid "Saldo · monedero"
+#~ msgstr "Balance · wallet"
+
+#: src/screens/members.jsx
+#~ msgid "LTV estimado"
+#~ msgstr "Estimated LTV"
+
+#: src/screens/members.jsx
+#~ msgid "Número de tarjeta"
+#~ msgstr "Card number"
+
+#: src/screens/members.jsx
+#~ msgid "Progreso en ciclo actual"
+#~ msgstr "Progress in current cycle"
+
+#. placeholder {0}: c.visitsThisCycle || 0
+#: src/screens/members.jsx
+#~ msgid "{0, plural, one {# visita completada} other {# visitas completadas}}"
+#~ msgstr "{0, plural, one {# visit completed} other {# visits completed}}"
+
+#. placeholder {0}: c.visitsRequired
+#: src/screens/members.jsx
+#~ msgid "meta: {0}"
+#~ msgstr "goal: {0}"
+
+#: src/screens/members.jsx
+#~ msgid "meta sin configurar"
+#~ msgstr "goal not set"
+
+#. placeholder {0}: selected?.requiredPermissions?.join(t` o `) || '—'
+#: src/screens/operations-workspace.jsx
+#~ msgid "Permiso: {0}"
+#~ msgstr "Permission: {0}"
+
+#: src/screens/operations-workspace.jsx
+#~ msgid "Detalle"
+#~ msgstr "Detail"
+
+#. placeholder {0}: permissions.length
+#: src/screens/operations-workspace.jsx
+#~ msgid "{0, plural, one {# permiso efectivo} other {# permisos efectivos}}"
+#~ msgstr "{0, plural, one {# effective permission} other {# effective permissions}}"
+
+#: src/screens/operations-workspace.jsx
+#~ msgid "Precio en centavos"
+#~ msgstr "Price in cents"
+
+#: src/screens/overview.jsx
+#~ msgid "Pausar"
+#~ msgstr "Pause"
+
+#: src/screens/overview.jsx
+#~ msgid "Inscritos en el programa de lealtad"
+#~ msgstr "Enrolled in the loyalty program"
+
+#: src/screens/overview.jsx
+#~ msgid "Sin cambio calculado"
+#~ msgstr "No change calculated"
+
+#: src/screens/overview.jsx
+#~ msgid "Nuevos sin calcular"
+#~ msgstr "New not calculated"
+
+#: src/screens/overview.jsx
+#~ msgid "Cumpleaños sin calcular"
+#~ msgstr "Birthdays not calculated"
+
+#: src/screens/overview.jsx
+#~ msgid "Saldos altos sin calcular"
+#~ msgstr "High balances not calculated"
+
+#: src/screens/overview.jsx
+#~ msgid "sin comparar"
+#~ msgstr "no comparison"
+
+#: src/screens/overview.jsx
+#~ msgid "Sin alertas operativas."
+#~ msgstr "No operational alerts."
+
+#: src/screens/overview.jsx
+#~ msgid "Hoy · ConversaFlow"
+#~ msgstr "Today · ConversaFlow"
+
+#: src/screens/overview.jsx
+#~ msgid "Hoy · Umi Cash"
+#~ msgstr "Today · Umi Cash"
+
+#: src/screens/overview.jsx
+#~ msgid "EN VIVO"
+#~ msgstr "LIVE"
+
+#: src/screens/overview.jsx
+#~ msgid "Pedido nuevo"
+#~ msgstr "New order"
+
+#: src/screens/overview.jsx
+#~ msgid "Pedido actualizado"
+#~ msgstr "Order updated"
+
+#: src/screens/overview.jsx
+#~ msgid "Platillo actualizado"
+#~ msgstr "Item updated"
+
+#: src/screens/overview.jsx
+#~ msgid "Pedido cancelado"
+#~ msgstr "Order cancelled"
+
+#: src/screens/overview.jsx
+#~ msgid "Prioridad cambiada"
+#~ msgstr "Priority changed"
+
+#: src/screens/overview.jsx
+#~ msgid "Pedido recordado"
+#~ msgstr "Order recalled"
+
+#: src/screens/overview.jsx
+#~ msgid "Recuperación requerida"
+#~ msgstr "Recovery required"
+
+#: src/screens/overview.jsx
+#~ msgid "Pausado · aviso especial activo"
+#~ msgstr "Paused · special notice active"
+
+#: src/screens/overview.jsx
+#~ msgid "Tarjetas de regalo abiertas"
+#~ msgstr "Open gift cards"
+
+#: src/screens/overview.jsx
+#~ msgid "Recompensas canjeadas · 7d"
+#~ msgstr "Rewards redeemed · 7d"
+
+#: src/screens/overview.jsx
+#~ msgid "28 días"
+#~ msgstr "28 days"
+
+#. placeholder {0}: formatNumber(ov.newThisWeek)
+#: src/screens/overview.jsx
+#~ msgid "+{0} nuevos esta semana"
+#~ msgstr "+{0} new this week"
+
+#. placeholder {0}: ov.birthdayActivatable
+#: src/screens/overview.jsx
+#~ msgid "{0} cumpleaños activables"
+#~ msgstr "{0} birthdays activatable"
+
+#. placeholder {0}: ov.highBalanceCount
+#: src/screens/overview.jsx
+#~ msgid "{0} con saldo > $1,000"
+#~ msgstr "{0} with balance > $1,000"
+
+#: src/screens/overview.jsx
+#~ msgid "Ingresos del mes"
+#~ msgstr "Revenue this month"
+
+#: src/screens/overview.jsx
+#~ msgid "Estaciones de cocina"
+#~ msgstr "Kitchen stations"
+
+#: src/screens/overview.jsx
+#~ msgid "Cada estación del KDS y cómo responde ahora."
+#~ msgstr "Every KDS station and how it responds right now."
+
+#: src/screens/overview.jsx
+#~ msgid "estaciones"
+#~ msgstr "stations"
+
+#: src/screens/overview.jsx
+#~ msgid "Actualizar las estaciones"
+#~ msgstr "Refresh the stations"
+
+#: src/screens/overview.jsx
+#~ msgid "cerrado"
+#~ msgstr "closed"
+
+#: src/screens/overview.jsx
+#~ msgid "Centro de acción"
+#~ msgstr "Action center"
+
+#. placeholder {0}: alerts.length
+#: src/screens/overview.jsx
+#~ msgid "{0, plural, one {# pendiente.} other {# pendientes.}}"
+#~ msgstr "{0, plural, one {# pending.} other {# pending.}}"
+
+#: src/screens/overview.jsx
+#~ msgid "Nada pendiente ahora mismo."
+#~ msgstr "Nothing pending right now."
+
+#: src/screens/overview.jsx
+#~ msgid "Ver pedidos"
+#~ msgstr "View orders"
+
+#: src/screens/overview.jsx
+#~ msgid "Escaneo cada 60 s · última verificación {nowLabel}"
+#~ msgstr "Scan every 60 s · last check {nowLabel}"
+
+#: src/screens/overview.jsx
+#~ msgid "Re-escanear"
+#~ msgstr "Rescan"
+
+#: src/screens/overview.jsx
+#~ msgid "Pedidos WhatsApp"
+#~ msgstr "WhatsApp orders"
+
+#. placeholder {0}: ov.avgTicketMXN
+#: src/screens/overview.jsx
+#~ msgid "pedidos · ticket promedio $ {0}"
+#~ msgstr "orders · average ticket $ {0}"
+
+#: src/screens/overview.jsx
+#~ msgid "pedidos · ticket promedio sin calcular"
+#~ msgstr "orders · average ticket not calculated"
+
+#: src/screens/overview.jsx
+#~ msgid "Aceptados"
+#~ msgstr "Accepted"
+
+#: src/screens/overview.jsx
+#~ msgid "Actividad del monedero"
+#~ msgstr "Wallet activity"
+
+#: src/screens/overview.jsx
+#~ msgid "MXN procesado hoy"
+#~ msgstr "MXN processed today"
+
+#: src/screens/overview.jsx
+#~ msgid "Recargas"
+#~ msgstr "Top-ups"
+
+#: src/screens/overview.jsx
+#~ msgid "movimientos"
+#~ msgstr "movements"
+
+#: src/screens/overview.jsx
+#~ msgid "Canjes"
+#~ msgstr "Redemptions"
+
+#: src/screens/overview.jsx
+#~ msgid "No se pudo cargar el periodo anterior. La comparación no está disponible."
+#~ msgstr "The previous period could not load. The comparison is unavailable."
+
+#: src/screens/overview.jsx
+#~ msgid "Consulta los módulos disponibles para tu función."
+#~ msgstr "Open the modules available for your role."
+
+#: src/screens/prep-list.jsx
+#~ msgid "Aún no hay artículos con par. Define el par en Inventario."
+#~ msgstr "No items have a par yet. Set the par in Inventory."
+
+#: src/screens/prep-list.jsx
+#~ msgid "Par"
+#~ msgstr "Par"
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "La explosión baja cada sub-receta hasta el insumo. Un insumo sin recepción no tiene precio, y por eso no se muestra un cero."
+#~ msgstr "The explosion goes down through every sub-recipe to the ingredient. An ingredient with no receipt has no price, so no zero shows."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Leyendo el costeo del servidor…"
+#~ msgstr "Reading the server cost…"
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Costeo del servidor"
+#~ msgstr "Server costing"
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Una línea no da unidades completas del insumo. El servidor no publica un costo para esta receta."
+#~ msgstr "A line does not divide into whole units of the ingredient. The server publishes no cost for this recipe."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Componentes"
+#~ msgstr "Components"
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Agregar componente"
+#~ msgstr "Add component"
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Agrega el primer componente para calcular el costo."
+#~ msgstr "Add the first component to calculate the cost."
+
+#. placeholder {0}: index + 1
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Cantidad del componente {0}"
+#~ msgstr "Quantity of component {0}"
+
+#. placeholder {0}: index + 1
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Quitar el componente {0}"
+#~ msgstr "Remove component {0}"
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Sin costo base. Registra una recepción de compra."
+#~ msgstr "No cost basis. Record a purchase receipt."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Una cantidad no da unidades completas del artículo. Ajusta el rendimiento o la cantidad. El costo es desconocido, no cero."
+#~ msgstr "A quantity does not divide into whole units of the item. Adjust the yield or the quantity. The cost is unknown, not zero."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Falta el costo de estos artículos. El costo es desconocido, no cero."
+#~ msgstr "These items have no cost. Their cost is unknown, not zero."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Agrega un componente para calcular el costo."
+#~ msgstr "Add a component to calculate the cost."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "El costo por unidad usa el precio de compra de cada insumo y se redondea una sola vez. Al guardar, la lista muestra el costo que calculó el servidor."
+#~ msgstr "The unit cost uses the purchase price of each ingredient and is rounded only once. After you save, the list shows the cost the server calculated."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "El costo es el de una unidad de rendimiento, calculado con el precio de compra de cada insumo."
+#~ msgstr "The cost is for one unit of yield, calculated from the purchase price of each ingredient."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Insumo comprado."
+#~ msgstr "Purchased ingredient."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "El costo de esta sub-receta aún no se calcula. Revisa los precios de sus insumos."
+#~ msgstr "The cost of this sub-recipe is not calculated yet. Check the prices of its ingredients."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Costo por unidad de rendimiento"
+#~ msgstr "Cost per unit of yield"
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Guardar escribe una versión nueva y retira la anterior."
+#~ msgstr "Saving writes a new version and retires the old one."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "La receta anterior se conserva en el historial."
+#~ msgstr "The previous recipe stays in the history."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "No se pudo guardar la receta."
+#~ msgstr "Could not save the recipe."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "El costo es el de una unidad de rendimiento, calculado con el precio de compra de cada ingrediente."
+#~ msgstr "The cost is for one yield unit, calculated from each ingredient purchase price."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Registra una compra para conocer su costo."
+#~ msgstr "Record a purchase to know its cost."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Registra una compra de estos ingredientes para conocer el costo."
+#~ msgstr "Record a purchase of these ingredients to know the cost."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "El costo se calcula con las compras registradas de tus ingredientes."
+#~ msgstr "The cost uses recorded purchases of your ingredients."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "El desglose muestra los ingredientes de cada receta. Un ingrediente sin compras registradas aún no tiene precio."
+#~ msgstr "The breakdown shows the ingredients of each recipe. An ingredient with no recorded purchases has no price yet."
+
+#: src/screens/recipe-workspace.jsx
+#~ msgid "Ingrediente comprado."
+#~ msgstr "Purchased ingredient."
+
+#: src/screens/sales-purchase-analysis.jsx
+#~ msgid "El promedio del negocio usa sus ventas y tickets totales. Para comparar sucursales, elige todas las sucursales en el selector del Dashboard."
+#~ msgstr "The business average uses total sales and receipts. To compare branches, select all branches in the Dashboard selector."
+
+#. placeholder {0}: group.a
+#. placeholder {1}: percent(group.confidenceAtoB)
+#. placeholder {2}: group.b
+#: src/screens/sales-purchase-analysis.jsx
+#~ msgid "Entre quienes compraron {0}, {1} también compraron {2}."
+#~ msgstr "Among purchases with {0}, {1} also included {2}."
+
+#. placeholder {0}: report.timezone
+#: src/screens/sales-purchase-analysis.jsx
+#~ msgid "Las horas corresponden al pedido, en {0}. Las fechas usan el día operativo del negocio."
+#~ msgstr "Hours use the order time in {0}. Dates use the business operational day."
+
+#. placeholder {0}: report.firstSaleDate ?? '—'
+#. placeholder {1}: report.capturedAt
+#: src/screens/sales-purchase-analysis.jsx
+#~ msgid "Historial de ventas desde {0}. Datos consultados: {1}. El día y el mes actuales pueden estar incompletos."
+#~ msgstr "Sales history starts on {0}. Data queried at {1}. The current day and month can be incomplete."
+
+#: src/screens/sales-purchase-analysis.jsx
+#~ msgid "Las devoluciones confirmadas hasta esta consulta ajustan la fecha y la hora del pedido original."
+#~ msgstr "Refunds confirmed by the time of this query adjust the original order date and hour."
+
+#: src/screens/sales-purchase-analysis.jsx
+#~ msgid "Las ventas se cuentan al hacer el pedido. Las devoluciones se restan en su fecha de confirmación, aunque la venta sea anterior al periodo."
+#~ msgstr "Sales use the order date. Refunds use their confirmation date, even if the sale precedes the period."
+
+#. placeholder {0}: report.from
+#. placeholder {1}: report.to
+#: src/screens/sales-purchase-analysis.jsx
+#~ msgid "Periodo consultado: {0} a {1}."
+#~ msgstr "Selected period: {0} to {1}."
+
+#. placeholder {0}: report.firstSaleDate ?? '—'
+#: src/screens/sales-purchase-analysis.jsx
+#~ msgid "Historial de ventas desde {0}. Datos consultados: {capturedAt}. El día y el mes actuales pueden estar incompletos."
+#~ msgstr "Sales history starts on {0}. Data queried at {capturedAt}. The current day and month can be incomplete."
+
+#: src/screens/sales-purchase-analysis.jsx src/screens/sales-widgets.jsx
+#~ msgid "El análisis combina demasiados productos. Consulta un periodo menor."
+#~ msgstr "The analysis combines too many products. Select a shorter period."
+
+#: src/screens/settings.jsx
+#~ msgid "Los cambios de Cash se guardan solo porque Umi Cash está activo."
+#~ msgstr "Cash changes are saved only because Umi Cash is active."
+
+#: src/screens/settings.jsx
+#~ msgid "Cash no está activo: solo se guardan ajustes de negocio y operación."
+#~ msgstr "Cash is not active: only business and operation settings are saved."
+
+#: src/screens/settings.jsx
+#~ msgid "ID de cuenta"
+#~ msgstr "Account ID"
+
+#: src/screens/settings.jsx
+#~ msgid "Sin activar"
+#~ msgstr "Not active"
+
+#: src/screens/settings.jsx
+#~ msgid "Premios por sellos"
+#~ msgstr "Prizes for stamps"
+
+#: src/screens/settings.jsx
+#~ msgid "Alta de clientes"
+#~ msgstr "Customer sign-up"
+
+#: src/screens/staff.jsx
+#~ msgid "Roles y permisos"
+#~ msgstr "Roles and permissions"
+
+#: src/screens/staff.jsx
+#~ msgid "Equipo y acceso al POS"
+#~ msgstr "Team and POS access"
+
+#. placeholder {0}: activeStaff.filter((person) => person.role === 'ADMIN').length
+#: src/screens/staff.jsx
+#~ msgid "{0} con rol Admin."
+#~ msgstr "{0} with the Admin role."
+
+#: src/screens/staff.jsx
+#~ msgid "Define lo que cada rol puede hacer en el POS y el Dashboard."
+#~ msgstr "Define what each role can do in the POS and the Dashboard."
+
+#: src/screens/staff.jsx
+#~ msgid "personas"
+#~ msgstr "people"
+
+#: src/screens/staff.jsx
+#~ msgid "roles"
+#~ msgstr "roles"
+
+#. placeholder {0}: roles.find((role) => role.id === filter)?.name || ''
+#: src/screens/staff.jsx
+#~ msgid "No hay personas con el rol {0}."
+#~ msgstr "There are no people with the role {0}."
+
+#: src/screens/staff.jsx
+#~ msgid "Persona"
+#~ msgstr "Person"
+
+#: src/screens/staff.jsx
+#~ msgid "Acceso al POS"
+#~ msgstr "POS access"
+
+#. placeholder {0}: person.name
+#: src/screens/staff.jsx
+#~ msgid "Administrar acceso de {0}"
+#~ msgstr "Manage access for {0}"
+
+#. placeholder {0}: person.name
+#: src/screens/staff.jsx
+#~ msgid "Desactivar a {0}"
+#~ msgstr "Deactivate {0}"
+
+#. placeholder {0}: role.sourceTemplateKey
+#: src/screens/staff.jsx
+#~ msgid "Plantilla {0}"
+#~ msgstr "Template {0}"
+
+#: src/screens/staff.jsx
+#~ msgid "Los permisos del rol se administran en Roles y permisos."
+#~ msgstr "Role permissions are managed under Roles and permissions."
+
+#: src/screens/staff.jsx
+#~ msgid "Pierde el acceso a UmiPOS en cuanto confirmes. Si está trabajando en una caja, su sesión se cierra en ese momento y se le pedirá el PIN otra vez: el pedido que tenía abierto se queda en esa caja y vuelve a aparecer cuando entre de nuevo."
+#~ msgstr "They lose access to UmiPOS as soon as you confirm. If they are working at a till, that session ends right then and they will be asked for their PIN again: the order they had open stays at that till, and comes back when they sign in."
+
+#: src/screens/staff.jsx
+#~ msgid "No se borra nada: el historial de sus turnos y ventas se conserva, y puedes devolverle el acceso desde esta misma pantalla cuando quieras."
+#~ msgstr "Nothing is deleted: their shift and sales history is kept, and you can hand the access back from this same screen whenever you want."
+
+#: src/screens/staff.jsx src/screens/ventas-report.jsx
+#~ msgid "Barista"
+#~ msgstr "Barista"
+
+#: src/screens/ventas-report.jsx
+#~ msgid "en el periodo"
+#~ msgstr "in the period"
+
+#: src/screens/ventas-report.jsx
+#~ msgid "por orden"
+#~ msgstr "per order"
+
+#: src/screens/ventas-report.jsx
+#~ msgid "Ventas netas"
+#~ msgstr "Net sales"

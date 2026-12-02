@@ -8,7 +8,7 @@ import {
 } from './kitchen-domain';
 import { PgService } from '../../shared/database/pg.service';
 import { getRequestContext } from '../../shared/database/request-context';
-import { commercialCancellationSql } from './kitchen-commercial-state';
+import { commercialCancellationSql, syncMenuOrderStatus } from './kitchen-commercial-state';
 import {
   authorizeUnassigned,
   changeUnassigned,
@@ -2020,6 +2020,14 @@ export class KdsRepository {
           requestedCourse,
         ],
       );
+      if (input.order.source_order_id) {
+        await syncMenuOrderStatus(
+          client,
+          input.order.merchant_id,
+          input.order.source_order_id,
+          nextStatus,
+        );
+      }
       const kind = kitchenEventKind(input.commandType);
       const event = await client.query<{ event_id: string; sequence: string }>(
         `INSERT INTO merchant.kitchen_event

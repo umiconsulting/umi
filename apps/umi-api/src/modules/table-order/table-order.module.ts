@@ -1,3 +1,6 @@
+import { TableServiceRequestsService } from './table-service-requests.service';
+import { PickupReviewController } from './pickup-review.controller';
+import { PublicMenuOrdersService } from './public-menu-orders.service';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { IntegrityModule } from '../integrity/integrity.module';
@@ -7,6 +10,7 @@ import { TableOrderCredentialController } from './table-order-credential.control
 import { TableOrderController } from './table-order.controller';
 import { TableOrderRepository } from './table-order.repository';
 import { TableOrderService } from './table-order.service';
+import { PublicMenuController } from './public-menu.controller';
 
 /**
  * Table-order intake (§8I step 2, ADR 2026-09-13 §9).
@@ -20,8 +24,18 @@ import { TableOrderService } from './table-order.service';
  */
 @Module({
   imports: [AuthModule, IntegrityModule, PosCartModule, PosCatalogModule],
-  controllers: [TableOrderController, TableOrderCredentialController],
-  providers: [TableOrderRepository, TableOrderService],
+  controllers: [
+    PickupReviewController,
+    TableOrderController,
+    TableOrderCredentialController,
+    PublicMenuController,
+  ],
+  providers: [
+    TableOrderRepository,
+    TableOrderService,
+    PublicMenuOrdersService,
+    TableServiceRequestsService,
+  ],
   exports: [TableOrderService],
 })
 export class TableOrderModule {}

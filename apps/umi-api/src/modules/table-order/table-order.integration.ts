@@ -1,3 +1,5 @@
+import { TableServiceRequestsService } from './table-service-requests.service';
+import { PublicMenuOrdersService } from './public-menu-orders.service';
 import { randomUUID } from 'node:crypto';
 import type { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -24,6 +26,7 @@ import { PosCartRepository } from '../pos-cart/pos-cart.repository';
 import { PosSaleRepository } from '../pos-sale/pos-sale.repository';
 import { PosCartService } from '../pos-cart/pos-cart.service';
 import { PosCatalogRepository } from '../pos-catalog/pos-catalog.repository';
+import { KdsRepository } from '../kds/kds.repository';
 import { TableOrderController } from './table-order.controller';
 import { TableOrderCredentialGuard } from './table-order-credential.guard';
 import { TableOrderRateLimitGuard } from './table-order-rate-limit.guard';
@@ -567,6 +570,14 @@ describe('table-order intake · §8I, "a QR order appears in the POS cart and on
     const moduleRef = await Test.createTestingModule({
       controllers: [TableOrderController],
       providers: [
+        {
+          provide: PublicMenuOrdersService,
+          useValue: new PublicMenuOrdersService(credentials, orders, pg, integrity),
+        },
+        {
+          provide: TableServiceRequestsService,
+          useValue: new TableServiceRequestsService(credentials, pg, integrity),
+        },
         { provide: TableOrderService, useValue: orders },
         { provide: TableOrderRepository, useValue: credentials },
         TableOrderCredentialGuard,
@@ -723,6 +734,73 @@ describe('table-order intake · §8I, "a QR order appears in the POS cart and on
       totalMinorUnits: ORDER_TOTAL,
       customerName: null,
     });
+
+    // El estado real de cocina llega al pedido comercial y al recibo privado.
+    const kitchen = new KdsRepository(pg);
+    const ticketId = await readValue(
+      `SELECT id::text AS value FROM merchant.kitchen_order
+       WHERE merchant_id=$1::uuid AND source_order_id=$2::uuid`,
+      [MERCHANT, placed.orderId],
+    );
+    const stages = [
+      ['start_preparation', 'preparing', 'preparing'],
+      ['mark_order_ready', 'ready', 'ready'],
+      ['complete', 'ready', 'completed'],
+    ] as const;
+    for (const [commandType, status, receiptStatus] of stages) {
+      const order = (await kitchen.loadOrderForScope(MERCHANT, ticketId, ticketId))!;
+      const key = randomUUID();
+      const command = {
+        session: {
+          deviceId: null,
+          merchantId: MERCHANT,
+          locationId: LOCATION,
+          stationId: STATION,
+          deviceName: 'Menu verification',
+          permissions: ['kitchen.prepare', 'kitchen.ready', 'kitchen.complete'],
+        },
+        order,
+        actorUserId: USER,
+        commandId: key,
+        idempotencyKey: key,
+        payloadFingerprint: hashTableOrderToken(key),
+        correlationId: key,
+        expectedVersion: order.version!,
+        commandType,
+        targetStatus: null,
+        itemIds: [],
+        reasonCode: null,
+        reasonNote: null,
+        priority: null,
+      };
+      const advanced = await kitchen.executeKitchenCommand(command);
+      expect(advanced.status).toBe('succeeded');
+      expect(await kitchen.executeKitchenCommand(command)).toEqual(advanced);
+      expect(
+        await readValue('SELECT status AS value FROM merchant.customer_order WHERE id=$1::uuid', [
+          placed.orderId,
+        ]),
+      ).toBe(status);
+      expect(
+        await scoped(() =>
+          app!
+            .get(PublicMenuOrdersService)
+            .tableStatus(credential!, placed.orderId, dto.idempotencyKey),
+        ),
+      ).toMatchObject({ status: receiptStatus, orderId: placed.orderId });
+    }
+    expect(
+      await readValue(
+        'SELECT count(*)::text AS value FROM merchant.order_event WHERE order_id=$1',
+        [placed.orderId],
+      ),
+    ).toBe('3');
+    // Entregar no cobra: el POS conserva el pedido entrante y sus importes.
+    expect(
+      (
+        await scoped(() => carts.incomingOrders(user, MERCHANT, LOCATION, OPERATOR_SESSION))
+      ).orders.find((order) => order.orderId === placed.orderId),
+    ).toMatchObject({ status: 'ready', totalMinorUnits: ORDER_TOTAL });
   }, 180_000);
 
   // ── 2 · What the guest may not name ─────────────────────────────────────────

@@ -53,6 +53,59 @@ export interface CredentialRow {
 export class TableOrderRepository {
   constructor(private readonly pg: PgService) {}
 
+  /** Resolve a public handle before the request has a merchant context. */
+  async publicMerchant(handle: string) {
+    const { rows } = await this.pg.query<{
+      id: string;
+      name: string;
+      handle: string;
+      currency: string;
+    }>(
+      `SELECT id::text, name, handle, currency FROM merchant.merchant
+       WHERE handle = $1 AND status = 'active' LIMIT 1`,
+      [handle],
+    );
+    return rows[0] ?? null;
+  }
+
+  async publicProfile(merchantId: string, locationId: string | null) {
+    const { rows } = await this.pg.tquery<{
+      logoUrl: string | null;
+      address: string | null;
+      latitude: number | null;
+      longitude: number | null;
+      timezone: string;
+      hours: unknown;
+      pickupEnabled: boolean;
+      serviceEnabled: boolean;
+      publicPhone: string | null;
+      publicInstagramHandle: string | null;
+    }>(
+      merchantId,
+      `SELECT m.logo_url AS "logoUrl", l.address,
+      l.lat::float8 AS latitude, l.lng::float8 AS longitude,
+      coalesce(l.timezone,m.timezone) AS timezone,
+      coalesce(l.open_hours,m.open_hours) AS hours, coalesce(l.menu_pickup_enabled,false) AS "pickupEnabled", coalesce(l.menu_table_service_enabled,false) AS "serviceEnabled", l.public_phone AS "publicPhone", l.public_instagram_handle AS "publicInstagramHandle"
+      FROM merchant.merchant m LEFT JOIN merchant.location l
+        ON l.merchant_id=m.id AND l.id=$2::uuid AND l.status='active'
+      WHERE m.id=$1::uuid AND m.status='active'`,
+      [merchantId, locationId],
+    );
+    return rows[0] ?? null;
+  }
+
+  async publicLocations(merchantId: string) {
+    const { rows } = await this.pg.tquery<{ id: string; name: string }>(
+      merchantId,
+      `SELECT l.id::text, l.name FROM merchant.location l
+       JOIN merchant.merchant m ON m.id=l.merchant_id AND m.status='active'
+       WHERE l.merchant_id=$1::uuid AND l.status='active'
+       ORDER BY lower(l.name), l.id LIMIT 500`,
+      [merchantId],
+    );
+    return rows;
+  }
+
   /**
    * The credential a guest's token names, or null.
    *
@@ -75,7 +128,7 @@ export class TableOrderRepository {
          JOIN merchant.location l ON l.id = c.location_id AND l.merchant_id = c.merchant_id
         WHERE c.token_hash = $1
           AND c.revoked_at IS NULL
-          AND l.status = 'active'
+          AND l.status = 'active' AND m.status='active'
         LIMIT 1`,
       [tokenHash],
     );
@@ -100,7 +153,7 @@ export class TableOrderRepository {
       `SELECT m.name AS "merchantName", l.name AS "locationName", m.currency
          FROM merchant.merchant m
          JOIN merchant.location l ON l.merchant_id = m.id
-        WHERE m.id = $1::uuid AND l.id = $2::uuid`,
+        WHERE m.id = $1::uuid AND l.id = $2::uuid AND m.status='active' AND l.status='active'`,
       [merchantId, locationId],
     );
     return rows[0] ?? null;
@@ -220,12 +273,13 @@ export class TableOrderRepository {
       credentialId: string;
       guestName: string | null;
       guestPhone: string | null;
+      trackingKeyHash: string;
     },
   ): Promise<void> {
     await client.query(
       `INSERT INTO merchant.table_order
-         (order_id, merchant_id, location_id, table_id, credential_id, guest_name, guest_phone)
-       VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6,$7)`,
+         (order_id, merchant_id, location_id, table_id, credential_id, guest_name, guest_phone, tracking_key_hash)
+       VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6,$7,$8)`,
       [
         input.orderId,
         input.merchantId,
@@ -234,6 +288,7 @@ export class TableOrderRepository {
         input.credentialId,
         input.guestName,
         input.guestPhone,
+        input.trackingKeyHash,
       ],
     );
   }

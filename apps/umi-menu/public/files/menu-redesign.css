@@ -2,31 +2,31 @@
    Customer menu adaptation. The v5 interaction model stays in menu-v6.html. */
 @font-face {
   font-family: 'IBM Plex Sans';
-  src: url('../files/IBMPlexSans-Regular.ttf');
+  src: url('../files/IBMPlexSans-Regular.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'IBM Plex Sans';
-  src: url('../files/IBMPlexSans-Medium.ttf');
+  src: url('../files/IBMPlexSans-Medium.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: 'IBM Plex Sans';
-  src: url('../files/IBMPlexSans-SemiBold.ttf');
+  src: url('../files/IBMPlexSans-SemiBold.woff2') format('woff2');
   font-weight: 600 800;
   font-display: swap;
 }
 @font-face {
   font-family: 'Bricolage Grotesque';
-  src: url('../files/BricolageGrotesque12pt-SemiBold.ttf');
+  src: url('../files/BricolageGrotesque12pt-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
   font-family: 'Bricolage Grotesque';
-  src: url('../files/BricolageGrotesque12pt-Bold.ttf');
+  src: url('../files/BricolageGrotesque12pt-Bold.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
@@ -731,4 +731,188 @@ h4 {
   .modal-actions .primary {
     padding-inline: 12px;
   }
+}
+
+.connection-notice {
+  margin-block: 0.75rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #edf1fa;
+  color: #243b74;
+}
+.connection-notice p {
+  margin: 0;
+}
+.connection-notice button {
+  margin-top: 0.75rem;
+}
+
+.search-scope {
+  margin-bottom: 1rem;
+}
+.empty-results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.modal-body h2,
+.modal-body .description,
+.option-group legend,
+.line-options,
+.photo-viewer-top h2 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.modal-body .description {
+  white-space: pre-line;
+}
+.option-row > span {
+  min-width: 0;
+}
+
+.cart-edit {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  margin-top: 0.25rem;
+}
+.skip-menu {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: white;
+  transform: translateY(-200%);
+}
+.skip-menu:focus {
+  transform: translateY(0);
+}
+
+/* Reserve the catalog before the API and fonts finish loading. */
+.menu-status.is-loading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.categories {
+  min-height: 50px;
+}
+#products {
+  min-height: 60vh;
+}
+.product-skeleton {
+  height: 240px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  background: var(--white);
+}
+.product-skeleton span {
+  display: block;
+  height: 55%;
+  border-radius: var(--radius);
+  background: var(--canvas);
+}
+.product-skeleton span + span {
+  width: 65%;
+  height: 1rem;
+  margin-top: 1.25rem;
+}
+@media (max-width: 600px) {
+  .product-skeleton {
+    height: 220px;
+  }
+}
+
+/* Product choices remain together in one dialog, in catalogue order. */
+#product-dialog .illustrative-photo {
+  height: 144px;
+}
+#product-dialog .illustrative-photo > .menu-photo-placeholder {
+  min-height: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.product-configuration {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.25rem;
+}
+.product-configuration .option-group {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.configuration-title,
+.product-selection h3 {
+  margin: 0;
+  font: 600 16px var(--body);
+}
+.selection-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.selection-rule,
+.option-progress {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  margin-block: 0.5rem;
+}
+.option-group[data-complete='true'] .option-progress {
+  color: var(--navy);
+}
+.option-row:has(input:checked) {
+  background: var(--canvas);
+  border-radius: 6px;
+}
+.option-price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.product-selection {
+  padding: 1rem;
+  margin-top: 1rem;
+  border-radius: var(--radius);
+  background: var(--canvas);
+  overflow-wrap: anywhere;
+}
+.product-selection p {
+  margin-block: 0.5rem 0;
+}
+.checkout-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+}
+.checkout-total strong {
+  font: 600 24px var(--display);
+  overflow-wrap: anywhere;
+}
+.field-error {
+  color: #9a2525;
+  font-size: 14px;
+  margin-block: 0.35rem 0.75rem;
+}
+.field[aria-invalid='true'] {
+  border-color: #9a2525;
+  outline-color: #9a2525;
 }

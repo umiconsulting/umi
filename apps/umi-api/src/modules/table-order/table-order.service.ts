@@ -1,3 +1,5 @@
+import { pickupAvailableNow, PICKUP_MAX_UNITS } from './public-menu-policy';
+import { DAY_KEYS, parseOpenHours, windowsOn, timeToMinutes } from '../business-hours/open-hours';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import {
@@ -9,8 +11,10 @@ import {
   type RevokeTableOrderCredentialRequest,
   type TableOrderMenuItem,
   type TableOrderMenu,
+  type PublicMenuResponse,
 } from '@umi/contract';
 import { PgService } from '../../shared/database/pg.service';
+import { getRequestContext } from '../../shared/database/request-context';
 import { writeOrder } from '../../shared/orders/order-writer';
 import type { AuthUser, MerchantAccess } from '../auth/auth.types';
 import { resolveLocationAuthority } from '../auth/location-authority';
@@ -85,6 +89,44 @@ export class TableOrderService {
    * till paginates and the guest page does not (see {@link menu}). */
   private static readonly MENU_LIMIT = 500;
 
+  async publicMenu(handle: string, locationId?: string): Promise<PublicMenuResponse> {
+    if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(handle)) throw menuNotFound();
+    const merchant = await this.repo.publicMerchant(handle);
+    if (!merchant) throw menuNotFound();
+    const ctx = getRequestContext();
+    if (!ctx) throw new Error('Public menu requires a request context');
+    ctx.merchantId = merchant.id;
+    ctx.locationId = null;
+    const locations = await this.repo.publicLocations(merchant.id);
+    const selected = locationId
+      ? locations.find((location) => location.id === locationId)
+      : locations.length === 1
+        ? locations[0]
+        : null;
+    if ((locationId && !selected) || !locations.length) throw menuNotFound();
+    ctx.locationId = selected?.id ?? null;
+    return {
+      merchantHandle: merchant.handle,
+      merchantName: merchant.name,
+      profile: await this.publicProfile(merchant.id, selected?.id ?? null),
+      currency: merchant.currency,
+      paymentAtCounter: true,
+      locations,
+      locationId: selected?.id ?? null,
+      locationName: selected?.name ?? null,
+      pickup: selected
+        ? await this.pickupPolicy(merchant.id, selected.id)
+        : {
+            enabled: false,
+            availableNow: false,
+            paymentOnCollection: true,
+            requiresStaffAcceptance: true,
+            maxUnits: PICKUP_MAX_UNITS,
+          },
+      items: selected ? await this.menuItems(merchant.id, selected.id, merchant.currency) : [],
+    };
+  }
+
   // ── The guest's two routes ──────────────────────────────────────────────────
 
   /**
@@ -93,9 +135,7 @@ export class TableOrderService {
    * plus each product's modifier groups so the page can build the choices the write
    * path will validate.
    *
-   * A product sold in variants is included but flagged (`hasVariants`), because the
-   * honest answer for "the large latte" is "order it with your waiter" rather than a
-   * base price with the variant silently missing.
+   * Active variants carry availability and price deltas. Order intake requires a choice.
    */
   async menu(credential: ResolvedTableOrderCredential): Promise<TableOrderMenu> {
     const context = await this.repo.context(credential.merchantId, credential.locationId);
@@ -108,38 +148,123 @@ export class TableOrderService {
     // removed from the layout. Fail closed, and say what the guest can do.
     if (!context || tableLabel === null) throw credentialInvalid();
 
-    const items = await this.catalog.products({
-      merchantId: credential.merchantId,
-      locationId: credential.locationId,
+    return {
+      merchantName: context.merchantName,
+      profile: await this.publicProfile(credential.merchantId, credential.locationId),
+      locationName: context.locationName,
+      tableLabel,
+      serviceRequestsSupported:
+        (await this.repo.publicProfile(credential.merchantId, credential.locationId))
+          ?.serviceEnabled ?? false,
+      currency: context.currency,
+      paymentAtCounter: true,
+      items: await this.menuItems(credential.merchantId, credential.locationId, context.currency),
+    };
+  }
+
+  private async pickupPolicy(merchantId: string, locationId: string) {
+    const row = await this.repo.publicProfile(merchantId, locationId);
+    return {
+      enabled: row?.pickupEnabled ?? false,
+      availableNow: row ? pickupAvailableNow(row) : false,
+      paymentOnCollection: true as const,
+      requiresStaffAcceptance: true as const,
+      maxUnits: PICKUP_MAX_UNITS,
+    };
+  }
+
+  private async publicProfile(merchantId: string, locationId: string | null) {
+    const row = await this.repo.publicProfile(merchantId, locationId);
+    if (!row) throw menuNotFound();
+    const hours = parseOpenHours(row.hours);
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: row.timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
+    const part = (type: string) => parts.find((p) => p.type === type)!.value;
+    const date = `${part('year')}-${part('month')}-${part('day')}`;
+    const dow = new Date(`${date}T12:00:00Z`).getUTCDay();
+    const windows = (value: ReturnType<typeof windowsOn>) =>
+      value === null
+        ? null
+        : value.slice(0, 20).map((w) => {
+            const time = (v: string) => {
+              const n = timeToMinutes(v)!;
+              return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+            };
+            return { open: time(w.open), close: time(w.close) };
+          });
+    return {
+      phone: row.publicPhone,
+      instagramUrl: row.publicInstagramHandle
+        ? `https://www.instagram.com/${encodeURIComponent(row.publicInstagramHandle)}/`
+        : null,
+      logoUrl: row.logoUrl?.startsWith('https://') ? row.logoUrl : null,
+      address: row.address,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      timezone: row.timezone,
+      weeklyHours: [1, 2, 3, 4, 5, 6, 0].map((day) => ({
+        day: DAY_KEYS[day],
+        windows: windows(windowsOn(hours, day)),
+      })),
+      today: { date, windows: windows(windowsOn(hours, dow, date)) },
+    };
+  }
+
+  private async menuItems(
+    merchantId: string,
+    locationId: string,
+    currency: string,
+  ): Promise<TableOrderMenuItem[]> {
+    const catalog = await this.catalog.products({
+      merchantId,
+      locationId,
       limit: TableOrderService.MENU_LIMIT,
     });
+    const items = catalog.filter(
+      (item) =>
+        item.saleAction === 'merchandise' &&
+        item.availability !== 'disabled' &&
+        item.availability !== 'out_of_assortment',
+    );
     const productIds = items.map((item) => item.id);
     // One set-based read for the whole menu, alongside the other two (§8.5): the list is
     // DERIVED from each product's recipe (D8), so it must be read when the menu is read
     // and never stored on a row.
-    const [groups, variantProducts, allergens] = await Promise.all([
-      this.optionGroups(credential.merchantId, productIds),
-      this.variantProducts(credential.merchantId, productIds),
-      this.repo.allergensByProduct(credential.merchantId, productIds),
+    const [groups, variants, allergens] = await Promise.all([
+      this.optionGroups(merchantId, productIds),
+      this.catalog.variantsByProduct(merchantId, locationId, productIds, currency),
+      this.repo.allergensByProduct(merchantId, productIds),
     ]);
 
-    return {
-      merchantName: context.merchantName,
-      locationName: context.locationName,
-      tableLabel,
-      currency: context.currency,
-      paymentAtCounter: true,
-      items: items.map((item) => ({
-        productId: item.id,
-        name: item.name,
-        description: item.description,
-        price: item.price,
-        allergens: allergens.get(item.id) ?? [],
-        availability: item.availability,
-        hasVariants: variantProducts.has(item.id),
-        optionGroups: groups.get(item.id) ?? [],
+    return items.map((item) => ({
+      productId: item.id,
+      name: item.name,
+      description: item.description,
+      category: item.category
+        ? {
+            id: item.category.id,
+            name: item.category.name,
+            displayOrder: item.category.displayOrder,
+          }
+        : null,
+      imageUrl: item.primaryMedia?.url?.startsWith('https://') ? item.primaryMedia.url : null,
+      price: item.price,
+      allergens: allergens.get(item.id) ?? [],
+      availability: item.availability,
+      hasVariants: Boolean(variants.get(item.id)?.length),
+      variants: variants.get(item.id) ?? [],
+      optionGroups: (groups.get(item.id) ?? []).map((group) => ({
+        ...group,
+        modifiers: group.modifiers.map((modifier) => ({
+          ...modifier,
+          priceDelta: { ...modifier.priceDelta, currency },
+        })),
       })),
-    };
+    }));
   }
 
   /**
@@ -188,6 +313,77 @@ export class TableOrderService {
     throw refusal(outcome.failureCode);
   }
 
+  async priceGuestLines(
+    client: TransactionContext['client'],
+    merchantId: string,
+    locationId: string,
+    currency: string,
+    requestedLines: PlaceTableOrderRequest['lines'],
+  ) {
+    const lines: Array<{
+      productId: string;
+      name: string;
+      variantName: string | null;
+      quantity: number;
+      unitPriceCents: number;
+      note: string | null;
+      modifiers: Array<{
+        modifierId: string;
+        name: string;
+        quantity: number;
+        priceDeltaCents: number;
+      }>;
+    }> = [];
+    const variants = await this.catalog.variantsByProduct(
+      merchantId,
+      locationId,
+      requestedLines.map((line) => line.productId),
+      currency,
+      client,
+    );
+    for (const line of requestedLines) {
+      const choices = variants.get(line.productId) ?? [];
+      const selected = choices.find((variant) => variant.id === line.variantId);
+      if (
+        (choices.length && !selected) ||
+        (line.variantId && (!selected || selected.availability !== 'enabled'))
+      ) {
+        return {
+          ok: false as const,
+          code: 'VARIANT_NOT_AVAILABLE',
+          failureClass: 'validation' as const,
+          retryable: true,
+        };
+      }
+      const priced = await this.cart.price(client, merchantId, locationId, {
+        productId: line.productId,
+        variantId: line.variantId ?? null,
+        modifierSelections: line.modifiers,
+      });
+      if (!priced) return this.lineRefusal(merchantId, locationId, line.productId);
+      const modifierTotal = priced.modifiers.reduce(
+        (sum, modifier) => sum + modifier.priceDelta * modifier.quantity,
+        0,
+      );
+      lines.push({
+        productId: priced.productId,
+        name: priced.productName,
+        variantName: priced.variantName,
+        quantity: line.quantity,
+        unitPriceCents: priced.basePrice + priced.variantDelta + modifierTotal,
+        note: line.note,
+        modifiers: priced.modifiers.map((modifier) => ({
+          modifierId: modifier.modifierId,
+          name: modifier.name,
+          quantity: modifier.quantity,
+          priceDeltaCents: modifier.priceDelta,
+        })),
+      });
+    }
+
+    return { ok: true as const, value: lines };
+  }
+
   private async runPlaceOrder(
     transaction: TransactionContext,
     credential: ResolvedTableOrderCredential,
@@ -210,60 +406,15 @@ export class TableOrderService {
 
     // ── 2. Price every line from the server's catalog, and refuse the ones the
     //       product's own rules do not allow.
-    const lines: Array<{
-      productId: string;
-      name: string;
-      quantity: number;
-      unitPriceCents: number;
-      note: string | null;
-      modifiers: Array<{
-        modifierId: string;
-        name: string;
-        quantity: number;
-        priceDeltaCents: number;
-      }>;
-    }> = [];
-    for (const line of dto.lines) {
-      const priced = await this.cart.price(client, merchantId, locationId, {
-        productId: line.productId,
-        variantId: null,
-        modifierSelections: line.modifiers,
-      });
-      if (!priced) return this.lineRefusal(merchantId, locationId, line.productId);
-      const modifierTotal = priced.modifiers.reduce(
-        (sum, modifier) => sum + modifier.priceDelta * modifier.quantity,
-        0,
-      );
-      lines.push({
-        productId: priced.productId,
-        name: priced.productName,
-        quantity: line.quantity,
-        // Variant delta is always zero here (no variant is accepted), and it is added
-        // rather than assumed away so that this arithmetic stays the till's.
-        unitPriceCents: priced.basePrice + priced.variantDelta + modifierTotal,
-        note: line.note,
-        modifiers: priced.modifiers.map((modifier) => ({
-          modifierId: modifier.modifierId,
-          name: modifier.name,
-          quantity: modifier.quantity,
-          priceDeltaCents: modifier.priceDelta,
-        })),
-      });
-    }
-
-    // ── 3. A product sold in variants cannot be ordered from here (see the contract).
-    const variantIds = await this.variantProducts(
+    const pricedLines = await this.priceGuestLines(
+      client,
       merchantId,
-      lines.map((line) => line.productId),
+      locationId,
+      orderContext.currency,
+      dto.lines,
     );
-    if (lines.some((line) => variantIds.has(line.productId))) {
-      return {
-        ok: false,
-        code: 'VARIANT_NOT_AVAILABLE',
-        failureClass: 'validation',
-        retryable: true,
-      };
-    }
+    if (!pricedLines.ok) return pricedLines;
+    const lines = pricedLines.value;
 
     // ── 4. THE order, through THE writer. Idempotent on `externalRef` as well as on
     //       the journal, so even a race cannot produce two orders for one submission.
@@ -284,6 +435,7 @@ export class TableOrderService {
       lines: lines.map((line) => ({
         productId: line.productId,
         name: line.name,
+        variantName: line.variantName,
         quantity: line.quantity,
         unitPriceCents: line.unitPriceCents,
         notes: line.note,
@@ -318,6 +470,7 @@ export class TableOrderService {
       credentialId: credential.credentialId,
       guestName: dto.guestName,
       guestPhone: dto.guestPhone,
+      trackingKeyHash: hashTableOrderToken(dto.idempotencyKey),
     });
 
     const total = await this.repo.orderTotal(client, written.orderId);
@@ -347,6 +500,7 @@ export class TableOrderService {
         unitCount,
         placedAt: new Date().toISOString(),
         created: true,
+        trackingSupported: true,
       },
     };
   }
@@ -367,7 +521,7 @@ export class TableOrderService {
     merchantId: string,
     locationId: string,
     productId: string,
-  ): Promise<BusinessOutcome<TableOrderPlaced>> {
+  ): Promise<Extract<BusinessOutcome<never>, { ok: false }>> {
     const [row] = await this.catalog.products({ merchantId, locationId, productId, limit: 1 });
     const code =
       row && row.availability === 'enabled'
@@ -399,8 +553,8 @@ export class TableOrderService {
               m.id::text AS "modifierId", m.name AS "modifierName",
               m.price_delta::text AS "priceDelta"
          FROM merchant.product_option_group g
-         LEFT JOIN merchant.product_modifier m ON m.option_group_id = g.id
-        WHERE g.product_id = ANY($1::uuid[])
+         LEFT JOIN merchant.product_modifier m ON m.option_group_id = g.id AND m.active
+        WHERE g.product_id = ANY($1::uuid[]) AND g.active
         ORDER BY g.product_id, g.name, g.id, m.name, m.id`,
       [productIds],
     );
@@ -427,18 +581,6 @@ export class TableOrderService {
       }
     }
     return result;
-  }
-
-  /** The products among `productIds` that are sold in active variants. */
-  private async variantProducts(merchantId: string, productIds: string[]): Promise<Set<string>> {
-    if (productIds.length === 0) return new Set();
-    const { rows } = await this.pg.tquery<{ productId: string }>(
-      merchantId,
-      `SELECT DISTINCT product_id::text AS "productId" FROM merchant.product_variant
-        WHERE product_id = ANY($1::uuid[]) AND active`,
-      [productIds],
-    );
-    return new Set(rows.map((row) => row.productId));
   }
 
   // ── The owner's door: issue, revoke, list ───────────────────────────────────
@@ -614,6 +756,13 @@ export function tableOrderReference(tableLabel: string, idempotencyKey: string):
 /** The one refusal a bad token earns, wherever it is raised. Uniform on purpose: the
  * guest cannot act on the difference between unknown and revoked, and saying "revoked"
  * where a token was mistyped tells an attacker the token was once real. */
+function menuNotFound(): NotFoundException {
+  return new NotFoundException({
+    code: 'RESOURCE_NOT_FOUND',
+    message: 'Este menú no está disponible. Revisa el enlace o elige otra sucursal.',
+  });
+}
+
 function credentialInvalid(): NotFoundException {
   return new NotFoundException({
     code: 'TABLE_ORDER_CREDENTIAL_INVALID',

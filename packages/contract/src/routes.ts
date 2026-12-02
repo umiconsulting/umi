@@ -15,6 +15,27 @@ import { buildPath, routePath, merchantBase } from './route-table';
 export { merchantBase };
 
 export const routes = {
+  pickupOrders: {
+    tableRequests: (merchantId: string): string =>
+      buildPath('pickupOrders.tableRequests', { merchantId }),
+    resolveTableRequest: (merchantId: string, requestId: string): string =>
+      buildPath('pickupOrders.resolveTableRequest', { merchantId, requestId }),
+    review: (merchantId: string, orderId: string): string =>
+      buildPath('pickupOrders.review', { merchantId, orderId }),
+  },
+  publicMenu: {
+    pickup: (handle: string): string => buildPath('publicMenu.pickup', { handle }),
+    status: (handle: string, orderId: string): string =>
+      buildPath('publicMenu.status', { handle, orderId }),
+    menu: (handle: string): string => buildPath('publicMenu.menu', { handle }),
+  },
+  tableOrder: {
+    serviceRequest: (token: string): string => buildPath('tableOrder.serviceRequest', { token }),
+    status: (token: string, orderId: string): string =>
+      buildPath('tableOrder.status', { token, orderId }),
+    menu: (token: string): string => buildPath('tableOrder.menu', { token }),
+    place: (token: string): string => buildPath('tableOrder.place', { token }),
+  },
   metrics: {
     query: (merchantId: string) => buildPath('metrics.query', { merchantId }),
     insight: (merchantId: string) => buildPath('metrics.insight', { merchantId }),

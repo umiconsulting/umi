@@ -1280,6 +1280,44 @@ async function revokeDevice(deviceId, reason) {
   });
 }
 
+function useTableServiceRequests(refresh) {
+  const ctx = useMerchant();
+  return _useAsync(
+    () => {
+      if (!ctx.selectedMerchantId) return Promise.resolve({ requests: [] });
+      return _apiFetch(
+        routes.pickupOrders.tableRequests(ctx.selectedMerchantId) +
+          (ctx.selectedLocationId
+            ? `?locationId=${encodeURIComponent(ctx.selectedLocationId)}`
+            : ''),
+      );
+    },
+    _deps(ctx, [refresh]),
+    { requests: [] },
+  );
+}
+async function resolveTableServiceRequest(requestId, body) {
+  const merchantId = window.localStorage.getItem('umi-dashboard-selected-merchant');
+  const locationId = window.localStorage.getItem('umi-dashboard-selected-location');
+  if (!merchantId) throw new Error(t`No hay un negocio seleccionado`);
+  return _apiFetch(
+    routes.pickupOrders.resolveTableRequest(merchantId, requestId) +
+      (locationId ? `?locationId=${encodeURIComponent(locationId)}` : ''),
+    { method: 'POST', body: JSON.stringify(body) },
+  );
+}
+
+async function reviewPickupOrder(orderId, body) {
+  const merchantId = window.localStorage.getItem('umi-dashboard-selected-merchant');
+  const locationId = window.localStorage.getItem('umi-dashboard-selected-location');
+  if (!merchantId) throw new Error(t`No hay un negocio seleccionado`);
+  return _apiFetch(
+    routes.pickupOrders.review(merchantId, orderId) +
+      (locationId ? `?locationId=${encodeURIComponent(locationId)}` : ''),
+    { method: 'POST', body: JSON.stringify(body) },
+  );
+}
+
 async function transitionOrder(orderId, targetStatus, extra) {
   const merchantId = window.localStorage.getItem('umi-dashboard-selected-merchant');
   const locationId = window.localStorage.getItem('umi-dashboard-selected-location');
@@ -2131,6 +2169,9 @@ export {
   updateDevice,
   revokeDevice,
   transitionOrder,
+  reviewPickupOrder,
+  useTableServiceRequests,
+  resolveTableServiceRequest,
   createKdsStation,
   updateKdsStation,
   deleteKdsStation,

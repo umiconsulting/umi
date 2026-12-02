@@ -1900,8 +1900,14 @@ function LocationProfileRow({ profile, showAliases, first = false }) {
     address: profile.address || '',
     latitude: profile.latitude == null ? '' : String(profile.latitude),
     longitude: profile.longitude == null ? '' : String(profile.longitude),
+    publicPhone: profile.publicPhone || '',
+    publicInstagramHandle: profile.publicInstagramHandle || '',
   });
   const [status, setStatus] = useState(profile.status || 'active');
+  const [menuTableServiceEnabled, setMenuTableServiceEnabled] = useState(
+    profile.menuTableServiceEnabled === true,
+  );
+  const [menuPickupEnabled, setMenuPickupEnabled] = useState(profile.menuPickupEnabled === true);
   const [aliases, setAliases] = useState(profile.aliases || []);
   const [descriptor, setDescriptor] = useState(profile.descriptor || '');
   const [draft, setDraft] = useState('');
@@ -1921,6 +1927,10 @@ function LocationProfileRow({ profile, showAliases, first = false }) {
     form.latitude.trim() !== baseLat ||
     form.longitude.trim() !== baseLng ||
     status !== (base.status || 'active') ||
+    menuPickupEnabled !== (base.menuPickupEnabled === true) ||
+    menuTableServiceEnabled !== (base.menuTableServiceEnabled === true) ||
+    form.publicPhone.trim().replace(/[\s()-]/g, '') !== (base.publicPhone || '') ||
+    form.publicInstagramHandle.trim().replace(/^@/, '') !== (base.publicInstagramHandle || '') ||
     JSON.stringify(aliases) !== JSON.stringify(base.aliases || []) ||
     descriptor !== (base.descriptor || '');
 
@@ -1950,6 +1960,10 @@ function LocationProfileRow({ profile, showAliases, first = false }) {
         latitude: coordOrNull(form.latitude),
         longitude: coordOrNull(form.longitude),
         status,
+        menuPickupEnabled,
+        menuTableServiceEnabled,
+        publicPhone: form.publicPhone.trim().replace(/[\s()-]/g, '') || null,
+        publicInstagramHandle: form.publicInstagramHandle.trim().replace(/^@/, '') || null,
       };
       // Only when this row is showing them. Sending [] and '' from a row that never
       // rendered the fields would erase nicknames a bot depends on.
@@ -1991,7 +2005,7 @@ function LocationProfileRow({ profile, showAliases, first = false }) {
 
           The SAME line carries the editor when open — the name becomes the field
           that edits it, rather than a heading repeating what the field below says. */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         {open ? (
           <input
             className="input"
@@ -1999,7 +2013,7 @@ function LocationProfileRow({ profile, showAliases, first = false }) {
             value={form.name}
             onChange={update('name')}
             maxLength={100}
-            style={{ width: 240, height: 34, fontWeight: 600 }}
+            style={{ width: 240, maxWidth: '100%', height: 34, fontWeight: 600 }}
           />
         ) : (
           <div style={{ fontWeight: 600, fontSize: 13.5, opacity: closed ? 0.6 : 1 }}>
@@ -2066,6 +2080,74 @@ function LocationProfileRow({ profile, showAliases, first = false }) {
       {open && (
         <>
           <AddressFields form={form} update={update} setForm={setForm} geo={geo} />
+          <label style={{ display: 'flex', alignItems: 'start', gap: 12, padding: '12px 0' }}>
+            <input
+              type="checkbox"
+              checked={menuTableServiceEnabled}
+              onChange={(e) => setMenuTableServiceEnabled(e.target.checked)}
+              disabled={saving}
+              style={{ width: 20, height: 20 }}
+            />
+            <span>
+              <strong>
+                <Trans>Solicitudes de ayuda y cuenta desde la mesa</Trans>
+              </strong>
+              <span style={{ display: 'block', fontSize: 13, color: 'var(--ink-3)' }}>
+                <Trans>El personal debe atender estas solicitudes desde Pedidos.</Trans>
+              </span>
+            </span>
+          </label>
+          <div className="field">
+            <label className="field-label" htmlFor={`${uid}-public-phone`}>
+              <Trans>Teléfono público del restaurante</Trans>
+            </label>
+            <input
+              id={`${uid}-public-phone`}
+              className="input"
+              type="tel"
+              value={form.publicPhone}
+              onChange={update('publicPhone')}
+              placeholder="+526671234567"
+              maxLength={24}
+            />
+            <p className="field-hint">
+              <Trans>Este número será visible en el menú digital.</Trans>
+            </p>
+          </div>
+          <div className="field">
+            <label className="field-label" htmlFor={`${uid}-public-instagram`}>
+              <Trans>Instagram público del restaurante</Trans>
+            </label>
+            <input
+              id={`${uid}-public-instagram`}
+              className="input"
+              value={form.publicInstagramHandle}
+              onChange={update('publicInstagramHandle')}
+              placeholder="restaurante"
+              maxLength={31}
+            />
+          </div>
+          <label style={{ display: 'flex', alignItems: 'start', gap: 12, padding: '12px 0' }}>
+            <input
+              type="checkbox"
+              checked={menuPickupEnabled}
+              onChange={(e) => setMenuPickupEnabled(e.target.checked)}
+              disabled={saving}
+              style={{ width: 20, height: 20 }}
+            />
+            <span>
+              <strong>
+                <Trans>Pedidos para recoger desde el menú</Trans>
+              </strong>
+              <span style={{ display: 'block', color: 'var(--ink-3)', fontSize: 13 }}>
+                <Trans>
+                  Pago al recoger. El personal confirma el contacto y acepta cada solicitud en
+                  Pedidos antes de enviarla a cocina.
+                </Trans>
+              </span>
+            </span>
+          </label>
+
           {showAliases && (
             <>
               <div className="field" style={{ margin: 0 }}>

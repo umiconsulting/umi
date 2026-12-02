@@ -327,7 +327,7 @@ declare r record;
     'purchase_order_line', 'purchase_order_receipt', 'purchase_order_receipt_line',
     'receipt_counter',
     'stock_lot', 'supplier', 'supplier_invoice', 'supplier_invoice_line',
-    'table_order', 'table_order_credential', 'table_reservation', 'table_state'
+    'table_order', 'table_order_credential', 'table_reservation', 'table_state', 'menu_pickup_order', 'table_service_request'
   ]::text[];
 begin
   for r in
@@ -546,7 +546,7 @@ declare
     'purchase_order_line', 'purchase_order_receipt', 'purchase_order_receipt_line',
     'receipt_counter',
     'stock_lot', 'supplier', 'supplier_invoice', 'supplier_invoice_line',
-    'table_order', 'table_order_credential', 'table_reservation', 'table_state'
+    'table_order', 'table_order_credential', 'table_reservation', 'table_state', 'menu_pickup_order', 'table_service_request'
   ];
 begin
   for t in

@@ -9,6 +9,7 @@ export default defineConfig({
   entry: [
     'src/index.ts',
     'src/routes.ts',
+    'src/table-order.ts',
     'src/route-table.ts',
     'src/entitlements.ts',
     'src/platform.ts',
