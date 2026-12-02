@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -43,12 +44,22 @@ export class ScanDto {
   @Max(50)
   redeemQuantity?: number;
 
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  })
   @IsOptional()
   @IsString()
   @MinLength(1)
   @MaxLength(200)
   externalReceiptNumber?: string;
 
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  })
   @IsOptional()
   @IsString()
   @MinLength(8)
