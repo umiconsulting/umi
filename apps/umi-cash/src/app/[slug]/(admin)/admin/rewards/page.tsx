@@ -34,10 +34,17 @@ export default function RewardsPage() {
   const [active, setActive] = useState<RewardConfig | null>(null);
   const [upgrade, setUpgrade] = useState<RewardConfig | null>(null);
   const [history, setHistory] = useState<RewardConfig[]>([]);
-  const [policy, setPolicy] = useState<RewardPolicyConfig>({ mode: 'accumulate', expiryDays: null, startedAt: null });
-  const [policyMode, setPolicyMode] = useState<'accumulate' | 'single_cycle'>('accumulate');
+  const [policy, setPolicy] = useState<RewardPolicyConfig>({
+    mode: 'accumulate',
+    accumulationPolicy: 'accumulate',
+    expiryDays: null,
+    requireReceiptOnRedeem: false,
+    startedAt: null,
+  });
+  const [accumulationPolicy, setAccumulationPolicy] = useState<'accumulate' | 'block_at_cap'>('accumulate');
   const [policyExpiryEnabled, setPolicyExpiryEnabled] = useState(false);
   const [policyExpiryDays, setPolicyExpiryDays] = useState<number>(30);
+  const [requireReceiptOnRedeem, setRequireReceiptOnRedeem] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<TierForm>(EMPTY_TIER);
@@ -58,11 +65,23 @@ export default function RewardsPage() {
     setActive(data.active);
     setUpgrade(data.upgrade ?? null);
     setHistory(data.history || []);
-    const loadedPolicy: RewardPolicyConfig = data.policy ?? { mode: 'accumulate', expiryDays: null, startedAt: null };
+    const loadedPolicy: RewardPolicyConfig = data.policy ?? {
+      mode: 'accumulate',
+      accumulationPolicy: 'accumulate',
+      expiryDays: null,
+      requireReceiptOnRedeem: false,
+      startedAt: null,
+    };
+    const resolvedAccumulation =
+      loadedPolicy.accumulationPolicy ??
+      (loadedPolicy.mode === 'single_cycle' ? 'block_at_cap' : 'accumulate');
     setPolicy(loadedPolicy);
-    setPolicyMode(loadedPolicy.mode);
-    setPolicyExpiryEnabled(loadedPolicy.mode === 'single_cycle' || loadedPolicy.expiryDays !== null);
+    setAccumulationPolicy(resolvedAccumulation);
+    setPolicyExpiryEnabled(loadedPolicy.expiryDays !== null);
     setPolicyExpiryDays(loadedPolicy.expiryDays ?? 30);
+    setRequireReceiptOnRedeem(
+      loadedPolicy.requireReceiptOnRedeem ?? loadedPolicy.mode === 'single_cycle',
+    );
     if (data.active) setForm(tierFormFrom(data.active));
     if (data.upgrade) {
       setUpgradeOn(true);
@@ -75,8 +94,8 @@ export default function RewardsPage() {
   }
 
   const upgradeInvalid = upgradeOn && upgradeForm.visitsRequired <= form.visitsRequired;
-  const expiryActive = policyMode === 'single_cycle' || policyExpiryEnabled;
-  const expiryInvalid = expiryActive && (!Number.isInteger(policyExpiryDays) || policyExpiryDays < 1 || policyExpiryDays > 365);
+  const expiryInvalid =
+    policyExpiryEnabled && (!Number.isInteger(policyExpiryDays) || policyExpiryDays < 1 || policyExpiryDays > 365);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -86,11 +105,17 @@ export default function RewardsPage() {
     const summary = upgradeOn
       ? `¿Cambiar a "${form.rewardName}" a las ${form.visitsRequired} visitas y "${upgradeForm.rewardName}" a las ${upgradeForm.visitsRequired}?`
       : `¿Cambiar la recompensa a "${form.rewardName}"?`;
-    const policySummary = policyMode === 'single_cycle'
-      ? `\nPolítica: un ciclo a la vez (vigencia ${policyExpiryDays} días, folio de recibo obligatorio al canjear).`
-      : policyExpiryEnabled
-        ? `\nPolítica: acumular recompensas (vencen a los ${policyExpiryDays} días de ganarlas).`
-        : '\nPolítica: acumular recompensas sin vencimiento.';
+    const accLabel =
+      accumulationPolicy === 'block_at_cap'
+        ? 'frenar visitas al completar el ciclo'
+        : 'acumular recompensas';
+    const expiryLabel = policyExpiryEnabled
+      ? `vencen a los ${policyExpiryDays} días`
+      : 'sin vencimiento';
+    const receiptLabel = requireReceiptOnRedeem
+      ? 'recibo obligatorio al canjear'
+      : 'sin recibo obligatorio';
+    const policySummary = `\nPolítica: ${accLabel} · ${expiryLabel} · ${receiptLabel} (aplica solo a recompensas nuevas).`;
     if (!confirm(`${summary}${policySummary}\n\nEl progreso de los clientes se conserva.`)) return;
     setSaving(true);
     setMessage('');
@@ -102,8 +127,9 @@ export default function RewardsPage() {
         ...tierPayload(form),
         upgrade: upgradeOn ? tierPayload(upgradeForm) : null,
         policy: {
-          mode: policyMode,
-          expiryDays: expiryActive ? policyExpiryDays : null,
+          accumulationPolicy,
+          expiryDays: policyExpiryEnabled ? policyExpiryDays : null,
+          requireReceiptOnRedeem,
         },
       }),
     });
@@ -184,11 +210,12 @@ export default function RewardsPage() {
           )}
           <div className="mt-4 pt-3 text-xs" style={{ borderTop: '1px solid rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.8)' }}>
             Política:{' '}
-            {policy.mode === 'single_cycle'
-              ? `Un ciclo a la vez · vencen en ${policy.expiryDays ?? 30} días`
-              : policy.expiryDays != null
-                ? `Acumular recompensas · vencen en ${policy.expiryDays} días`
-                : 'Acumular recompensas · sin vencimiento'}
+            {(policy.accumulationPolicy ?? (policy.mode === 'single_cycle' ? 'block_at_cap' : 'accumulate')) === 'block_at_cap'
+              ? 'Frenar visitas al completar el ciclo'
+              : 'Acumular recompensas'}
+            {' · '}
+            {policy.expiryDays != null ? `vencen en ${policy.expiryDays} días` : 'sin vencimiento'}
+            {(policy.requireReceiptOnRedeem ?? policy.mode === 'single_cycle') ? ' · recibo obligatorio' : ''}
           </div>
         </div>
       )}
@@ -385,79 +412,78 @@ export default function RewardsPage() {
             )}
           </Surface>
 
-          {/* Reward cycle policy */}
-          <Surface className="p-4 space-y-3">
+          {/* Reward policy: 3 independent rules */}
+          <Surface className="p-4 space-y-4">
             <div>
               <Label>Política de recompensas</Label>
               <p className="text-xs mt-1" style={{ color: 'var(--color-ink-light)' }}>
-                Define si los clientes pueden acumular premios o si deben canjear al completar el ciclo.
+                Cada regla funciona de forma independiente y solo aplica a recompensas ganadas a partir de este cambio.
               </p>
             </div>
             <div className="space-y-2">
               <label
                 className="flex items-start gap-3 p-3 rounded-xl cursor-pointer border transition-colors"
                 style={{
-                  borderColor: policyMode === 'accumulate' ? 'var(--color-ink)' : 'var(--color-surface-dark)',
-                  background: policyMode === 'accumulate' ? 'var(--color-surface-dark)' : 'transparent',
+                  borderColor: accumulationPolicy === 'accumulate' ? 'var(--color-ink)' : 'var(--color-surface-dark)',
+                  background: accumulationPolicy === 'accumulate' ? 'var(--color-surface-dark)' : 'transparent',
                 }}
               >
                 <input
                   type="radio"
-                  name="rewardPolicy"
+                  name="accumulationPolicy"
                   value="accumulate"
-                  checked={policyMode === 'accumulate'}
-                  onChange={() => setPolicyMode('accumulate')}
+                  checked={accumulationPolicy === 'accumulate'}
+                  onChange={() => setAccumulationPolicy('accumulate')}
                   className="mt-0.5 accent-coffee-dark"
                 />
                 <div>
                   <div className="text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>Acumular recompensas</div>
                   <p className="text-xs mt-0.5" style={{ color: 'var(--color-ink-light)' }}>
-                    Los clientes acumulan premios sin vencimiento y pueden seguir registrando visitas.
+                    Los clientes pueden seguir sumando visitas y acumulando premios en su tarjeta.
                   </p>
                 </div>
               </label>
               <label
                 className="flex items-start gap-3 p-3 rounded-xl cursor-pointer border transition-colors"
                 style={{
-                  borderColor: policyMode === 'single_cycle' ? 'var(--color-ink)' : 'var(--color-surface-dark)',
-                  background: policyMode === 'single_cycle' ? 'var(--color-surface-dark)' : 'transparent',
+                  borderColor: accumulationPolicy === 'block_at_cap' ? 'var(--color-ink)' : 'var(--color-surface-dark)',
+                  background: accumulationPolicy === 'block_at_cap' ? 'var(--color-surface-dark)' : 'transparent',
                 }}
               >
                 <input
                   type="radio"
-                  name="rewardPolicy"
-                  value="single_cycle"
-                  checked={policyMode === 'single_cycle'}
-                  onChange={() => setPolicyMode('single_cycle')}
+                  name="accumulationPolicy"
+                  value="block_at_cap"
+                  checked={accumulationPolicy === 'block_at_cap'}
+                  onChange={() => setAccumulationPolicy('block_at_cap')}
                   className="mt-0.5 accent-coffee-dark"
                 />
                 <div>
-                  <div className="text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>Un ciclo a la vez</div>
+                  <div className="text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>Frenar visitas al completar el ciclo</div>
                   <p className="text-xs mt-0.5" style={{ color: 'var(--color-ink-light)' }}>
-                    Al llegar al límite ({upgradeOn ? upgradeForm.visitsRequired : form.visitsRequired} visitas) exige canjear con número de recibo antes de sumar nuevas visitas.
+                    Al llegar a {upgradeOn ? upgradeForm.visitsRequired : form.visitsRequired} visitas, el cliente debe canjear su premio antes de sumar nuevas visitas.
                   </p>
                 </div>
               </label>
             </div>
-            {policyMode === 'accumulate' && (
-              <label className="flex items-start gap-3 cursor-pointer pt-1">
-                <input
-                  type="checkbox"
-                  checked={policyExpiryEnabled}
-                  onChange={(e) => setPolicyExpiryEnabled(e.target.checked)}
-                  className="w-4 h-4 mt-0.5 rounded accent-coffee-dark flex-shrink-0"
-                />
-                <div>
-                  <div className="text-sm font-medium" style={{ color: 'var(--color-ink)' }}>
-                    Poner límite de días para reclamar
-                  </div>
-                  <p className="text-xs mt-0.5" style={{ color: 'var(--color-ink-light)' }}>
-                    Si está activo, después de esos días de ganarla el cliente ya no podrá reclamar la recompensa.
-                  </p>
+
+            <label className="flex items-start gap-3 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={policyExpiryEnabled}
+                onChange={(e) => setPolicyExpiryEnabled(e.target.checked)}
+                className="w-4 h-4 mt-0.5 rounded accent-coffee-dark flex-shrink-0"
+              />
+              <div>
+                <div className="text-sm font-medium" style={{ color: 'var(--color-ink)' }}>
+                  Poner límite de días para reclamar
                 </div>
-              </label>
-            )}
-            {expiryActive && (
+                <p className="text-xs mt-0.5" style={{ color: 'var(--color-ink-light)' }}>
+                  El plazo empieza al desbloquear la recompensa. Solo aplica a recompensas ganadas a partir de este cambio.
+                </p>
+              </div>
+            </label>
+            {policyExpiryEnabled && (
               <div>
                 <Label>Días para reclamar la recompensa</Label>
                 <Input
@@ -475,6 +501,23 @@ export default function RewardsPage() {
                 )}
               </div>
             )}
+
+            <label className="flex items-start gap-3 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={requireReceiptOnRedeem}
+                onChange={(e) => setRequireReceiptOnRedeem(e.target.checked)}
+                className="w-4 h-4 mt-0.5 rounded accent-coffee-dark flex-shrink-0"
+              />
+              <div>
+                <div className="text-sm font-medium" style={{ color: 'var(--color-ink)' }}>
+                  Exigir número de recibo al canjear
+                </div>
+                <p className="text-xs mt-0.5" style={{ color: 'var(--color-ink-light)' }}>
+                  Pide al cajero capturar un folio de recibo obligatorio antes de entregar la recompensa.
+                </p>
+              </div>
+            </label>
           </Surface>
 
           {message && (

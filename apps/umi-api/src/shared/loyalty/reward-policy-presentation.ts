@@ -2,13 +2,15 @@ import type { RewardProfile } from './reward-profile';
 
 export type RewardPolicyRow = {
   reward_policy?: string;
+  accumulation_policy?: string;
+  require_receipt_on_redeem?: boolean;
   reward_expiry_days?: number | null;
   next_reward_expires_at?: Date | string | null;
   legacy_pending_rewards?: number;
   cycle_reward_available?: boolean;
   visit_blocked_reason?: string | null;
   merchant_timezone?: string;
-  available_rewards?: { rewardName: string; quantity: number; expiresAt: string }[];
+  available_rewards?: { rewardName: string; quantity: number; expiresAt: string | null }[];
   visits_required?: number;
   reward_name?: string | null;
   base_visits_required?: number | null;
@@ -17,9 +19,15 @@ export type RewardPolicyRow = {
 
 export function cardPolicyFields(row: RewardPolicyRow) {
   const expiry = row.next_reward_expires_at;
+  const blockAtCap =
+    row.accumulation_policy === 'block_at_cap' ||
+    (row.accumulation_policy === undefined && row.reward_policy === 'single_cycle');
+  const requireReceiptOnRedeem =
+    row.require_receipt_on_redeem ?? row.reward_policy === 'single_cycle';
   return {
-    rewardPolicy:
-      row.reward_policy === 'single_cycle' ? ('single_cycle' as const) : ('accumulate' as const),
+    rewardPolicy: blockAtCap ? ('single_cycle' as const) : ('accumulate' as const),
+    accumulationPolicy: blockAtCap ? ('block_at_cap' as const) : ('accumulate' as const),
+    requireReceiptOnRedeem,
     rewardExpiryDays: row.reward_expiry_days ?? null,
     nextRewardExpiresAt: expiry ? new Date(expiry).toISOString() : null,
     legacyPendingRewards: Number(row.legacy_pending_rewards ?? 0),
@@ -36,7 +44,10 @@ export function rewardProfileWithSnapshot(
   profile: RewardProfile,
   row: RewardPolicyRow,
 ): RewardProfile {
-  if (row.reward_policy !== 'single_cycle') return profile;
+  const blockAtCap =
+    row.accumulation_policy === 'block_at_cap' ||
+    (row.accumulation_policy === undefined && row.reward_policy === 'single_cycle');
+  if (!blockAtCap) return profile;
   const topVisitsRequired =
     row.cycle_reward_available && row.visits_required && row.visits_required > 0
       ? row.visits_required
@@ -56,9 +67,7 @@ export function rewardProfileWithSnapshot(
           configId: profile.redemptionConfigId,
         }
       : null);
-  const baseVisitsRequired = baseSource
-    ? (snapshotBaseVisits ?? baseSource.visitsRequired)
-    : null;
+  const baseVisitsRequired = baseSource ? (snapshotBaseVisits ?? baseSource.visitsRequired) : null;
   const baseTier =
     baseSource && baseVisitsRequired !== null && baseVisitsRequired < topVisitsRequired
       ? {
@@ -80,8 +89,9 @@ export function rewardProfileWithSnapshot(
 }
 
 export type PolicyPresentation = {
-  availableRewards?: { rewardName: string; quantity: number; expiresAt: string }[];
+  availableRewards?: { rewardName: string; quantity: number; expiresAt: string | null }[];
   rewardPolicy?: string;
+  accumulationPolicy?: string;
   rewardExpiryDays?: number | null;
   nextRewardExpiresAt?: string | null;
   merchantTimezone?: string;
@@ -132,18 +142,25 @@ export function policyRewardCopy(
       `Vence: ${new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short', timeZone: data.merchantTimezone || 'America/Mexico_City' }).format(new Date(data.nextRewardExpiresAt))} (${data.merchantTimezone || 'America/Mexico_City'}).`,
     );
   for (const item of data.availableRewards ?? []) {
-    const expiry = new Intl.DateTimeFormat('es-MX', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-      timeZone: data.merchantTimezone || 'America/Mexico_City',
-    }).format(new Date(item.expiresAt));
-    lines.push(`${item.quantity} × ${item.rewardName}. Vence: ${expiry}.`);
+    if (item.expiresAt) {
+      const expiry = new Intl.DateTimeFormat('es-MX', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: data.merchantTimezone || 'America/Mexico_City',
+      }).format(new Date(item.expiresAt));
+      lines.push(`${item.quantity} × ${item.rewardName}. Vence: ${expiry}.`);
+    } else {
+      lines.push(`${item.quantity} × ${item.rewardName}.`);
+    }
   }
-  const expiryDays = data.rewardExpiryDays ?? 30;
   const triggerVisits = data.baseReward ? data.baseReward.visitsRequired : data.visitsRequired;
-  lines.push(
-    `Conservas las visitas que sobren. El plazo de ${expiryDays} días empieza al llegar a ${triggerVisits}.`,
-  );
+  if (data.rewardExpiryDays != null) {
+    lines.push(
+      `Conservas las visitas que sobren. El plazo de ${data.rewardExpiryDays} días empieza al llegar a ${triggerVisits}.`,
+    );
+  } else {
+    lines.push('Conservas las visitas que sobren.');
+  }
   return { header: 'TU RECOMPENSA', body: lines.join(' ') };
 }
 

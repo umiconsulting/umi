@@ -7,8 +7,18 @@ import { centavosFromPesos, formatMXN, COMMON_TOPUP_AMOUNTS } from '@/lib/curren
 import { useTenant } from '@/context/TenantContext';
 import { authedFetch } from '@/lib/authed-fetch';
 import { describeReadFailure, handleWriteFailure } from '@/lib/request-failure';
-import { LoyaltyOperation, toggleLoyaltyAction, rewardExpiryLabel, loyaltyResponseMessage, rewardVisitCostLabel, defaultLoyaltyActions } from '@/lib/loyalty-operation';
-import type { RewardPolicyFields, RedemptionConfirmation } from '@/types/api';
+import {
+  LoyaltyOperation,
+  defaultActionsFromServer,
+  toggleServerAction,
+  selectedRequiresReceipt,
+  selectedMaxRedeemQuantity,
+  rewardExpiryLabel,
+  loyaltyResponseMessage,
+  rewardVisitCostLabel,
+  defaultLoyaltyActions,
+} from '@/lib/loyalty-operation';
+import type { AvailableScanAction, RewardPolicyFields, RedemptionConfirmation } from '@/types/api';
 import { VISIT_CAP_HINT, visitCapNotice } from '@/lib/visit-cap';
 
 interface CardPreview {
@@ -30,6 +40,7 @@ interface CardPreview {
     lastVisitAt: string | null;
   };
   birthdayReward: { id: string; rewardName: string } | null;
+  availableActions?: AvailableScanAction[];
 }
 
 interface ActionResult {
@@ -185,7 +196,7 @@ export default function ScanPage() {
         // pre-checking REDEEM turned a routine confirm into an accidental canje when
         // the daily visit cap left it as the only armed action (a second scan of the
         // same card redeemed the customer's reward without anyone noticing).
-        const defaults = defaultLoyaltyActions(data.card);
+        const defaults = defaultActionsFromServer(data.availableActions, data.card);
         setReceipt('');
         setRedeemQuantity('1');
         setSelectedActions(defaults);
@@ -213,17 +224,29 @@ export default function ScanPage() {
   async function doActions() {
     if (!preview || processing || loyaltyBusy.current || selectedActions.size === 0) return;
     const redeem = selectedActions.has('REDEEM') || selectedActions.has('REDEEM_BASE');
-    const singleCycle = preview.card.rewardPolicy === 'single_cycle';
-    if (!loyaltyOperation.current.pending && singleCycle && redeem && !receipt.trim()) return;
+    const blockAtCap =
+      preview.card.accumulationPolicy === 'block_at_cap' ||
+      (preview.card.accumulationPolicy === undefined && preview.card.rewardPolicy === 'single_cycle');
+    const requireReceipt = selectedRequiresReceipt(
+      selectedActions,
+      preview.availableActions,
+      preview.card.requireReceiptOnRedeem ?? preview.card.rewardPolicy === 'single_cycle',
+    );
+    const maxRedeemQty = selectedMaxRedeemQuantity(
+      selectedActions,
+      preview.availableActions,
+      blockAtCap ? preview.card.legacyPendingRewards || 1 : preview.card.pendingRewards || 1,
+    );
+    if (!loyaltyOperation.current.pending && requireReceipt && !receipt.trim()) return;
     const trimmedReceipt = receipt.trim();
     const request = loyaltyOperation.current.begin({
-      qrPayload: lastPayloadRef.current, actions: Array.from(selectedActions),
+      qrPayload: lastPayloadRef.current,
+      actions: Array.from(selectedActions),
       ...(redeem
         ? {
-            redeemQuantity:
-              selectedActions.has('REDEEM_BASE') || (singleCycle && !preview.card.legacyPendingRewards)
-                ? 1
-                : Math.max(1, Number(redeemQuantity) || 1),
+            redeemQuantity: selectedActions.has('REDEEM_BASE')
+              ? 1
+              : Math.min(maxRedeemQty, Math.max(1, Number(redeemQuantity) || 1)),
             ...(trimmedReceipt ? { externalReceiptNumber: trimmedReceipt } : {}),
           }
         : {}),
@@ -239,7 +262,9 @@ export default function ScanPage() {
         body: JSON.stringify(request),
       });
       const data = await res.json();
-      if (res.ok && singleCycle && redeem && !data.redemption) throw new Error('La respuesta no confirma el canje.');
+      if (res.ok && requireReceipt && redeem && !data.redemption) {
+        throw new Error('La respuesta no confirma el canje.');
+      }
       loyaltyOperation.current.finish(res.status);
       setResult({ success: res.ok, message: loyaltyResponseMessage(data), redemption: data.redemption });
       if (res.ok) {
@@ -273,7 +298,10 @@ export default function ScanPage() {
 
   function toggleAction(key: string) {
     if (processing || loyaltyOperation.current.pending) return;
-    setSelectedActions((prev) => toggleLoyaltyAction(prev, key, preview?.card.rewardPolicy === 'single_cycle'));
+    const fallbackBlockAtCap =
+      preview?.card.accumulationPolicy === 'block_at_cap' ||
+      (preview?.card.accumulationPolicy === undefined && preview?.card.rewardPolicy === 'single_cycle');
+    setSelectedActions((prev) => toggleServerAction(prev, key, preview?.availableActions, fallbackBlockAtCap));
   }
 
   async function doCharge(e: React.FormEvent) {
@@ -564,18 +592,38 @@ export default function ScanPage() {
             </div>
           </div>
 
-          {preview.card.rewardPolicy === 'single_cycle' && (
+          {(preview.card.accumulationPolicy === 'block_at_cap' ||
+            preview.card.rewardPolicy === 'single_cycle' ||
+            preview.card.nextRewardExpiresAt) && (
             <div className="u-surface p-4 text-sm space-y-1">
               {preview.card.visitBlockedReason && <p>Canjea la recompensa antes de registrar otra visita.</p>}
-              {!!preview.card.legacyPendingRewards && <p>Saldo anterior: {preview.card.legacyPendingRewards} recompensas.</p>}
-              {preview.card.nextRewardExpiresAt && <p>Vence: {rewardExpiryLabel(preview.card.nextRewardExpiresAt, preview.card.merchantTimezone)} ({preview.card.merchantTimezone}).</p>}
-              {preview.card.availableRewards?.map((item, index) => <p key={index}>{item.quantity} × {item.rewardName} · Vence: {rewardExpiryLabel(item.expiresAt, preview.card.merchantTimezone)}</p>)}
-              <p>Elige una recompensa.</p>
-              <p>
-                {preview.card.baseReward
-                  ? `Usa ${preview.card.baseReward.visitsRequired} visitas para ${preview.card.baseReward.rewardName} o ${preview.card.visitsRequired} para ${preview.card.rewardName}. Conserva las que sobren.`
-                  : `Al llegar a ${preview.card.visitsRequired} visitas puedes canjear ${preview.card.rewardName}. Conserva las que sobren.`}
-              </p>
+              {!!preview.card.legacyPendingRewards &&
+                (preview.card.accumulationPolicy === 'block_at_cap' ||
+                  preview.card.rewardPolicy === 'single_cycle') && (
+                  <p>Saldo anterior: {preview.card.legacyPendingRewards} recompensas.</p>
+                )}
+              {preview.card.nextRewardExpiresAt && (
+                <p>
+                  Vence: {rewardExpiryLabel(preview.card.nextRewardExpiresAt, preview.card.merchantTimezone)} ({preview.card.merchantTimezone}).
+                </p>
+              )}
+              {preview.card.availableRewards?.map((item, index) => (
+                <p key={index}>
+                  {item.quantity} × {item.rewardName}
+                  {item.expiresAt ? ` · Vence: ${rewardExpiryLabel(item.expiresAt, preview.card.merchantTimezone)}` : ''}
+                </p>
+              ))}
+              {(preview.card.accumulationPolicy === 'block_at_cap' ||
+                preview.card.rewardPolicy === 'single_cycle') && (
+                <>
+                  <p>Elige una recompensa.</p>
+                  <p>
+                    {preview.card.baseReward
+                      ? `Usa ${preview.card.baseReward.visitsRequired} visitas para ${preview.card.baseReward.rewardName} o ${preview.card.visitsRequired} para ${preview.card.rewardName}. Conserva las que sobren.`
+                      : `Al llegar a ${preview.card.visitsRequired} visitas puedes canjear ${preview.card.rewardName}. Conserva las que sobren.`}
+                  </p>
+                </>
+              )}
             </div>
           )}
           {/* Daily visit cap notice — without this the only trace was the greyed-out
@@ -759,56 +807,98 @@ export default function ScanPage() {
             /* Action checklist + Confirmar */
             <div className="space-y-3">
               {(() => {
-                const visitDisabled = defaultLoyaltyActions(preview.card).size === 0;
-                const redeemDisabled = preview.card.pendingRewards === 0 || (preview.card.rewardPolicy === 'single_cycle' && !preview.card.legacyPendingRewards && preview.card.visitsThisCycle < preview.card.visitsRequired);
-                const visitWaitLabel = preview.card.visitBlockedReason ? 'Elige una recompensa antes de registrar otra visita' : preview.card.visitLimitReached ? VISIT_CAP_HINT : null;
-
                 type Choice = { key: string; label: string; sublabel: string; disabled: boolean; disabledHint?: string; tint?: 'brand' | 'amber' };
-                // On a ladder the next visit counts toward the lower tier until it's
-                // reached, then toward the top.
-                const base = preview.card.baseReward;
-                const nextVisit = preview.card.visitsThisCycle + 1;
-                const visitSublabel = base && nextVisit <= base.visitsRequired
-                  ? `${nextVisit}/${base.visitsRequired} hacia ${base.rewardName}`
-                  : `${nextVisit}/${preview.card.visitsRequired} hacia ${preview.card.rewardName}`;
-                const choices: Choice[] = [
-                  {
-                    key: 'VISIT',
-                    label: 'Registrar visita',
-                    sublabel: visitSublabel,
-                    disabled: visitDisabled,
-                    disabledHint: visitWaitLabel ?? undefined,
-                  },
-                  {
-                    key: 'REDEEM',
-                    label: 'Canjear recompensa',
-                    sublabel: preview.card.rewardPolicy === 'single_cycle' && !preview.card.legacyPendingRewards ? `${preview.card.rewardName} · ${rewardVisitCostLabel(preview.card.visitsThisCycle, preview.card.visitsRequired)}` : preview.card.pendingRewardName ?? preview.card.rewardName,
-                    disabled: redeemDisabled,
-                    disabledHint: redeemDisabled ? (preview.card.rewardPolicy === 'single_cycle' && !preview.card.legacyPendingRewards && preview.card.visitsThisCycle < preview.card.visitsRequired ? `Disponible a las ${preview.card.visitsRequired} visitas` : 'Sin recompensas pendientes') : undefined,
-                    tint: 'amber',
-                  },
-                ];
-                if (base && (base.canRedeem ?? base.ready)) {
-                  // The selected reward consumes its visit cost.
-                  const toTop = Math.max(1, preview.card.visitsRequired - preview.card.visitsThisCycle);
-                  choices.push({
-                    key: 'REDEEM_BASE',
-                    label: `Canjear ${base.rewardName}`,
-                    sublabel: preview.card.rewardPolicy === 'single_cycle' ? `${rewardVisitCostLabel(preview.card.visitsThisCycle, base.visitsRequired)}${preview.card.visitsThisCycle < preview.card.visitsRequired ? ` · o continúa ${toTop} visita${toTop === 1 ? '' : 's'} para ${preview.card.rewardName}` : ''}` : `Reinicia la tarjeta · o ${toTop} visita${toTop === 1 ? '' : 's'} más para ${preview.card.rewardName}`,
-                    disabled: false,
-                    tint: 'amber',
-                  });
-                }
-                if (preview.birthdayReward) {
-                  choices.push({
-                    key: 'BIRTHDAY_REDEEM',
-                    label: 'Canjear regalo de cumpleaños',
-                    sublabel: preview.birthdayReward.rewardName,
-                    disabled: false,
-                    tint: 'brand',
-                  });
+                const blockAtCap =
+                  preview.card.accumulationPolicy === 'block_at_cap' ||
+                  (preview.card.accumulationPolicy === undefined && preview.card.rewardPolicy === 'single_cycle');
+
+                let choices: Choice[];
+                if (Array.isArray(preview.availableActions) && preview.availableActions.length > 0) {
+                  choices = preview.availableActions.map((item) => ({
+                    key: item.action,
+                    label: item.label,
+                    sublabel: item.sublabel ?? '',
+                    disabled: !item.enabled,
+                    disabledHint: item.disabledReason ?? undefined,
+                    tint:
+                      item.tint === 'reward' || item.tint === 'base'
+                        ? 'amber'
+                        : item.tint === 'birthday'
+                          ? 'brand'
+                          : undefined,
+                  }));
+                } else {
+                  const visitDisabled = defaultLoyaltyActions(preview.card).size === 0;
+                  const redeemDisabled =
+                    preview.card.pendingRewards === 0 ||
+                    (blockAtCap && !preview.card.legacyPendingRewards && preview.card.visitsThisCycle < preview.card.visitsRequired);
+                  const visitWaitLabel = preview.card.visitBlockedReason
+                    ? 'Elige una recompensa antes de registrar otra visita'
+                    : preview.card.visitLimitReached
+                      ? VISIT_CAP_HINT
+                      : null;
+                  const base = preview.card.baseReward;
+                  const nextVisit = preview.card.visitsThisCycle + 1;
+                  const visitSublabel =
+                    base && nextVisit <= base.visitsRequired
+                      ? `${nextVisit}/${base.visitsRequired} hacia ${base.rewardName}`
+                      : `${nextVisit}/${preview.card.visitsRequired} hacia ${preview.card.rewardName}`;
+                  choices = [
+                    {
+                      key: 'VISIT',
+                      label: 'Registrar visita',
+                      sublabel: visitSublabel,
+                      disabled: visitDisabled,
+                      disabledHint: visitWaitLabel ?? undefined,
+                    },
+                    {
+                      key: 'REDEEM',
+                      label: 'Canjear recompensa',
+                      sublabel:
+                        blockAtCap && !preview.card.legacyPendingRewards
+                          ? `${preview.card.rewardName} · ${rewardVisitCostLabel(preview.card.visitsThisCycle, preview.card.visitsRequired)}`
+                          : (preview.card.pendingRewardName ?? preview.card.rewardName),
+                      disabled: redeemDisabled,
+                      disabledHint: redeemDisabled
+                        ? blockAtCap && !preview.card.legacyPendingRewards && preview.card.visitsThisCycle < preview.card.visitsRequired
+                          ? `Disponible a las ${preview.card.visitsRequired} visitas`
+                          : 'Sin recompensas pendientes'
+                        : undefined,
+                      tint: 'amber',
+                    },
+                  ];
+                  if (base && (base.canRedeem ?? base.ready)) {
+                    const toTop = Math.max(1, preview.card.visitsRequired - preview.card.visitsThisCycle);
+                    choices.push({
+                      key: 'REDEEM_BASE',
+                      label: `Canjear ${base.rewardName}`,
+                      sublabel: `${rewardVisitCostLabel(preview.card.visitsThisCycle, base.visitsRequired)}${preview.card.visitsThisCycle < preview.card.visitsRequired ? ` · o continúa ${toTop} visita${toTop === 1 ? '' : 's'} para ${preview.card.rewardName}` : ''}`,
+                      disabled: false,
+                      tint: 'amber',
+                    });
+                  }
+                  if (preview.birthdayReward) {
+                    choices.push({
+                      key: 'BIRTHDAY_REDEEM',
+                      label: 'Canjear regalo de cumpleaños',
+                      sublabel: preview.birthdayReward.rewardName,
+                      disabled: false,
+                      tint: 'brand',
+                    });
+                  }
                 }
 
+                const needsReceipt = selectedRequiresReceipt(
+                  selectedActions,
+                  preview.availableActions,
+                  preview.card.requireReceiptOnRedeem ?? preview.card.rewardPolicy === 'single_cycle',
+                );
+                const maxRedeemQty = selectedMaxRedeemQuantity(
+                  selectedActions,
+                  preview.availableActions,
+                  blockAtCap ? preview.card.legacyPendingRewards || 1 : preview.card.pendingRewards || 1,
+                );
+                const showQuantity = selectedActions.has('REDEEM') && maxRedeemQty > 1;
                 const confirmCount = selectedActions.size;
                 const confirmLabel = confirmCount === 0
                   ? 'Selecciona una acción'
@@ -848,14 +938,16 @@ export default function ScanPage() {
                       })}
                     </div>
 
-                    {preview.card.rewardPolicy === 'single_cycle' && (selectedActions.has('REDEEM') || selectedActions.has('REDEEM_BASE')) && (
+                    {(needsReceipt || showQuantity || (loyaltyOperation.current.pending && !processing)) && (
                       <div className="u-surface p-3 space-y-2">
-                        <label className="block text-sm">Número de recibo
-                          <input className="u-input" value={receipt} onChange={(e) => setReceipt(e.target.value)} disabled={processing || loyaltyOperation.current.pending} maxLength={200} />
-                        </label>
-                        {selectedActions.has('REDEEM') && (preview.card.legacyPendingRewards ?? 0) > 0 && (
-                          <label className="block text-sm">Cantidad del saldo anterior
-                            <input className="u-input" type="number" min="1" max={preview.card.legacyPendingRewards} value={redeemQuantity} onChange={(e) => setRedeemQuantity(e.target.value)} disabled={processing || loyaltyOperation.current.pending} />
+                        {needsReceipt && (
+                          <label className="block text-sm">Número de recibo
+                            <input className="u-input" value={receipt} onChange={(e) => setReceipt(e.target.value)} disabled={processing || loyaltyOperation.current.pending} maxLength={200} />
+                          </label>
+                        )}
+                        {showQuantity && (
+                          <label className="block text-sm">Cantidad a canjear
+                            <input className="u-input" type="number" min="1" max={maxRedeemQty} value={redeemQuantity} onChange={(e) => setRedeemQuantity(e.target.value)} disabled={processing || loyaltyOperation.current.pending} />
                           </label>
                         )}
                         {loyaltyOperation.current.pending && !processing && <p className="text-sm">La respuesta es incierta. Reintenta la misma operación para obtener el resultado.</p>}
@@ -863,7 +955,7 @@ export default function ScanPage() {
                     )}
                     <button
                       onClick={doActions}
-                      disabled={processing || confirmCount === 0 || (preview.card.rewardPolicy === 'single_cycle' && (selectedActions.has('REDEEM') || selectedActions.has('REDEEM_BASE')) && !receipt.trim())}
+                      disabled={processing || confirmCount === 0 || (needsReceipt && !receipt.trim())}
                       className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-coffee-dark text-white font-semibold text-sm disabled:opacity-40 hover:bg-coffee-medium transition-colors"
                     >
                       {processing ? 'Procesando...' : confirmLabel}
@@ -956,7 +1048,10 @@ export default function ScanPage() {
                 <p>Canje: {result.redemption.quantity} · {result.redemption.items.map((item) => `${item.quantity} × ${item.rewardName}`).join(', ')}</p>
                 <p>Recompensas restantes: {result.redemption.remainingRewards}</p>
                 <p>Visitas restantes: {preview?.card.visitsThisCycle}</p>
-                <p>Recibo: {result.redemption.externalReceiptNumber} · Operador: {result.redemption.operator.name}</p>
+                <p>
+                  {result.redemption.externalReceiptNumber ? `Recibo: ${result.redemption.externalReceiptNumber} · ` : ''}
+                  Operador: {result.redemption.operator.name}
+                </p>
                 <p>{rewardExpiryLabel(result.redemption.redeemedAt, preview?.card.merchantTimezone)}</p>
               </div>
             )}

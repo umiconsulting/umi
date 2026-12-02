@@ -123,6 +123,13 @@ describe('loyalty stamps · a row is not a magnitude', () => {
    */
   const clearCard = async () => {
     await clearVisits();
+    await pg.query(
+      `DELETE FROM merchant.loyalty_reward_redemption_link WHERE merchant_id = $1::uuid`,
+      [MERCHANT],
+    );
+    await pg.query(`DELETE FROM merchant.loyalty_reward_entitlement WHERE merchant_id = $1::uuid`, [
+      MERCHANT,
+    ]);
     await pg.query(`DELETE FROM merchant.loyalty_redemption WHERE merchant_id = $1::uuid`, [
       MERCHANT,
     ]);
@@ -133,13 +140,27 @@ describe('loyalty stamps · a row is not a magnitude', () => {
     );
   };
 
-  /** What the scan writes when a visit completes a cycle. */
-  const earnRewards = (n: number) =>
-    pg.query(
+  /** What the unified loyalty engine writes when a visit completes a cycle. */
+  const earnRewards = async (n: number) => {
+    await pg.query(
       `UPDATE merchant.loyalty_card SET rewards_earned = rewards_earned + $2
         WHERE merchant_id = $1::uuid`,
       [MERCHANT, n],
     );
+    for (let i = 0; i < n; i++) {
+      await pg.query(
+        `INSERT INTO merchant.loyalty_reward_entitlement
+           (merchant_id, card_id, source, eligible_at, expires_at, tier,
+            base_reward_id, top_reward_id, base_visits_required, top_visits_required)
+         SELECT $1::uuid, $2::uuid, 'earned', clock_timestamp(), NULL, 'top',
+                id, id, stamps_required, stamps_required
+           FROM merchant.loyalty_reward
+          WHERE merchant_id = $1::uuid AND active = true
+          LIMIT 1`,
+        [MERCHANT, CARD],
+      );
+    }
+  };
 
   const addVisit = (stamps: number, source = 'scan') =>
     pg.query(
@@ -267,17 +288,41 @@ describe('loyalty stamps · a row is not a magnitude', () => {
     await clearCard();
     await addVisit(10);
     await earnRewards(1);
+    const ent = (
+      await pg.query<{ id: string }>(
+        `SELECT id::text FROM merchant.loyalty_reward_entitlement WHERE merchant_id = $1::uuid LIMIT 1`,
+        [MERCHANT],
+      )
+    ).rows[0].id;
+    const red = (
+      await pg.query<{ id: string }>(
+        `INSERT INTO merchant.loyalty_redemption (merchant_id, card_id, reason)
+         VALUES ($1::uuid, $2::uuid, 'stamps') RETURNING id::text`,
+        [MERCHANT, CARD],
+      )
+    ).rows[0].id;
     await pg.query(
-      `INSERT INTO merchant.loyalty_redemption (merchant_id, card_id, reason)
-       VALUES ($1::uuid, $2::uuid, 'stamps')`,
-      [MERCHANT, CARD],
+      `INSERT INTO merchant.loyalty_reward_redemption_link
+         (merchant_id, redemption_id, entitlement_id, claimed_tier, stamps_consumed)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, 'top', 0)`,
+      [MERCHANT, red, ent],
+    );
+    await pg.query(
+      `UPDATE merchant.loyalty_reward_entitlement SET redeemed_at = now()
+        WHERE merchant_id = $1::uuid AND id = $2::uuid`,
+      [MERCHANT, ent],
     );
     expect((await state()).pending_rewards).toBe(0);
 
     await pg.query(
       `UPDATE merchant.loyalty_redemption SET reverted_at = now()
-        WHERE merchant_id = $1::uuid`,
-      [MERCHANT],
+        WHERE merchant_id = $1::uuid AND id = $2::uuid`,
+      [MERCHANT, red],
+    );
+    await pg.query(
+      `UPDATE merchant.loyalty_reward_entitlement SET redeemed_at = NULL, recovery = true, recovery_tier = 'top'
+        WHERE merchant_id = $1::uuid AND id = $2::uuid`,
+      [MERCHANT, ent],
     );
     expect((await state()).pending_rewards).toBe(1);
   });

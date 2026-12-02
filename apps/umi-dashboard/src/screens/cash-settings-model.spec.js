@@ -78,30 +78,41 @@ describe('Cash settings model', () => {
 
   it('builds the reward policy patch separately from Cash settings', () => {
     expect(buildRewardPolicyPatch(cashSettingsForm(merchant))).toEqual({
-      mode: 'accumulate',
+      accumulationPolicy: 'accumulate',
       expiryDays: null,
+      requireReceiptOnRedeem: false,
     });
     expect(
       buildRewardPolicyPatch(
         cashSettingsForm({
           ...merchant,
-          rewardPolicy: { mode: 'accumulate', expiryDays: 60 },
+          rewardPolicy: {
+            accumulationPolicy: 'accumulate',
+            expiryDays: 60,
+            requireReceiptOnRedeem: true,
+          },
         }),
       ),
     ).toEqual({
-      mode: 'accumulate',
+      accumulationPolicy: 'accumulate',
       expiryDays: 60,
+      requireReceiptOnRedeem: true,
     });
     expect(
       buildRewardPolicyPatch(
         cashSettingsForm({
           ...merchant,
-          rewardPolicy: { mode: 'single_cycle', expiryDays: 45 },
+          rewardPolicy: {
+            accumulationPolicy: 'block_at_cap',
+            expiryDays: null,
+            requireReceiptOnRedeem: false,
+          },
         }),
       ),
     ).toEqual({
-      mode: 'single_cycle',
-      expiryDays: 45,
+      accumulationPolicy: 'block_at_cap',
+      expiryDays: null,
+      requireReceiptOnRedeem: false,
     });
   });
 });

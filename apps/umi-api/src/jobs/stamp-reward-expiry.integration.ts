@@ -47,8 +47,15 @@ async function card(visits = 8, enabled = true) {
     [merchantId],
   );
   await pool.query(
-    `INSERT INTO merchant.loyalty_reward_policy(merchant_id,mode,expiry_days,started_at) VALUES($1,$2,30,clock_timestamp())`,
-    [merchantId, enabled ? 'single_cycle' : 'accumulate'],
+    `INSERT INTO merchant.loyalty_reward_policy(merchant_id,mode,accumulation_policy,expiry_days,require_receipt_on_redeem,started_at)
+     VALUES($1,$2,$3,$4,$5,clock_timestamp())`,
+    [
+      merchantId,
+      enabled ? 'single_cycle' : 'accumulate',
+      enabled ? 'block_at_cap' : 'accumulate',
+      enabled ? 30 : null,
+      enabled,
+    ],
   );
   const customerId = (
     await pool.query(
@@ -75,8 +82,8 @@ async function card(visits = 8, enabled = true) {
 }
 async function unit(
   target: { merchantId: string; cardId: string },
-  source: 'cycle' | 'legacy',
-  deadline: string,
+  source: 'cycle' | 'legacy' | 'earned',
+  deadline: string | null,
   tier: 'base' | 'top' = 'base',
 ) {
   const row = await pool.query(
@@ -190,9 +197,9 @@ it('expires legacy units and touches the card while it preserves partial progres
   expect(after.touched).toBe(true);
 });
 
-it('keeps disabled policy cards unchanged', async () => {
+it('keeps non-expiring entitlements unchanged', async () => {
   const target = await card(8, false);
-  const id = await unit(target, 'cycle', await deadline(`clock_timestamp()-interval '1 second'`));
+  const id = await unit(target, 'earned', null);
   await processor().sweep();
   expect(
     (
@@ -201,6 +208,27 @@ it('keeps disabled policy cards unchanged', async () => {
       ])
     ).rows[0].expired_at,
   ).toBeNull();
+});
+
+it('expires accumulated entitlements that carry an expiry deadline without moving cycle_anchor', async () => {
+  const target = await card(3, false);
+  await pool.query(
+    `UPDATE merchant.loyalty_reward_policy SET expiry_days=30 WHERE merchant_id=$1`,
+    [target.merchantId],
+  );
+  const id = await unit(target, 'earned', await deadline(`clock_timestamp()-interval '1 second'`));
+  expect((await processor().sweep()).expiredUnits).toBe(1);
+  const row = (
+    await pool.query(
+      `SELECT e.expired_at, c.cycle_anchor
+         FROM merchant.loyalty_reward_entitlement e
+         JOIN merchant.loyalty_card c ON c.merchant_id=e.merchant_id AND c.id=e.card_id
+        WHERE e.id=$1`,
+      [id],
+    )
+  ).rows[0];
+  expect(row.expired_at).not.toBeNull();
+  expect(row.cycle_anchor).toBe(0);
 });
 
 it('groups mixed rewards into one outbox event and sends the group once', async () => {

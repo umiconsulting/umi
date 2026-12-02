@@ -51,3 +51,61 @@ it('routes enabled customer-detail redemption to the canonical receipt and choic
   expect(customerRedemptionDestination('single_cycle', 'el-gran-ribera')).toBe('/el-gran-ribera/admin/scan');
   expect(customerRedemptionDestination('accumulate', 'other')).toBeNull();
 });
+
+it('drives action selection, mutual exclusion, and receipt requirement from server availableActions', async () => {
+  const {
+    defaultActionsFromServer,
+    toggleServerAction,
+    selectedRequiresReceipt,
+    selectedMaxRedeemQuantity,
+  } = await import('./loyalty-operation');
+  const actions = [
+    {
+      action: 'VISIT' as const,
+      label: 'Registrar visita',
+      sublabel: '8/9 visitas',
+      enabled: true,
+      disabledReason: null,
+      defaultSelected: true,
+      exclusiveWith: ['REDEEM' as const, 'REDEEM_BASE' as const],
+      requiresReceipt: false,
+      maxQuantity: 1,
+      tint: 'primary' as const,
+    },
+    {
+      action: 'REDEEM_BASE' as const,
+      label: 'Canjear Capuccino',
+      sublabel: 'Nivel 1 (7 visitas)',
+      enabled: true,
+      disabledReason: null,
+      defaultSelected: false,
+      exclusiveWith: ['VISIT' as const, 'REDEEM' as const],
+      requiresReceipt: true,
+      maxQuantity: 1,
+      tint: 'base' as const,
+    },
+    {
+      action: 'BIRTHDAY_REDEEM' as const,
+      label: 'Regalo de cumpleaños',
+      sublabel: 'Activo',
+      enabled: true,
+      disabledReason: null,
+      defaultSelected: false,
+      exclusiveWith: [],
+      requiresReceipt: false,
+      maxQuantity: 1,
+      tint: 'birthday' as const,
+    },
+  ];
+  const initial = defaultActionsFromServer(actions);
+  expect(Array.from(initial)).toEqual(['VISIT']);
+  expect(selectedRequiresReceipt(initial, actions)).toBe(false);
+
+  const withBirthday = toggleServerAction(initial, 'BIRTHDAY_REDEEM', actions);
+  expect(Array.from(withBirthday).sort()).toEqual(['BIRTHDAY_REDEEM', 'VISIT']);
+
+  const switchedToBase = toggleServerAction(withBirthday, 'REDEEM_BASE', actions);
+  expect(Array.from(switchedToBase).sort()).toEqual(['BIRTHDAY_REDEEM', 'REDEEM_BASE']);
+  expect(selectedRequiresReceipt(switchedToBase, actions)).toBe(true);
+  expect(selectedMaxRedeemQuantity(switchedToBase, actions)).toBe(1);
+});

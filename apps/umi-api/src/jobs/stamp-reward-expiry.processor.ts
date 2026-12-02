@@ -57,12 +57,11 @@ export class StampRewardExpiryProcessor {
     const result = { expiredUnits: 0, refreshedCards: 0, queuedReminders: 0, refreshFailures: 0 };
     const cards = await this.pg.worker.query<{ merchant_id: string; card_id: string }>(
       `SELECT e.merchant_id::text, e.card_id::text,
-              bool_or(e.redeemed_at IS NULL AND e.expired_at IS NULL AND e.expires_at <= clock_timestamp()) AS due,
+              bool_or(e.redeemed_at IS NULL AND e.expired_at IS NULL AND e.expires_at IS NOT NULL AND e.expires_at <= clock_timestamp()) AS due,
               min(e.pass_refresh_requested_at) AS refresh_requested
        FROM merchant.loyalty_reward_entitlement e
-       JOIN merchant.loyalty_reward_policy p ON p.merchant_id=e.merchant_id AND (p.mode='single_cycle' OR p.expiry_days IS NOT NULL)
        JOIN merchant.merchant m ON m.id=e.merchant_id AND m.status='active'
-       WHERE (e.redeemed_at IS NULL AND e.expired_at IS NULL AND e.expires_at <= clock_timestamp())
+       WHERE (e.redeemed_at IS NULL AND e.expired_at IS NULL AND e.expires_at IS NOT NULL AND e.expires_at <= clock_timestamp())
           OR (e.pass_refresh_requested_at IS NOT NULL AND
              (e.pass_refreshed_at IS NULL OR e.pass_refreshed_at < e.pass_refresh_requested_at))
        GROUP BY e.merchant_id,e.card_id
@@ -115,11 +114,10 @@ export class StampRewardExpiryProcessor {
       `SELECT DISTINCT e.merchant_id::text, e.card_id::text,
               to_char(e.expires_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS expires_at
        FROM merchant.loyalty_reward_entitlement e
-       JOIN merchant.loyalty_reward_policy p ON p.merchant_id=e.merchant_id AND (p.mode='single_cycle' OR p.expiry_days IS NOT NULL)
        JOIN merchant.merchant m ON m.id=e.merchant_id AND m.status='active'
        JOIN merchant.loyalty_card lc ON lc.merchant_id=e.merchant_id AND lc.id=e.card_id
        WHERE e.redeemed_at IS NULL AND e.expired_at IS NULL AND e.reminder_enqueued_at IS NULL
-         AND e.reminder_sent_at IS NULL AND e.expires_at > clock_timestamp()
+         AND e.reminder_sent_at IS NULL AND e.expires_at IS NOT NULL AND e.expires_at > clock_timestamp()
          AND e.expires_at <= clock_timestamp()+interval '7 days'
          AND EXISTS (SELECT 1 FROM merchant.contact ct JOIN umi.channel_type ch ON ch.id=ct.channel_id
            WHERE ct.merchant_id=e.merchant_id AND ct.customer_id=lc.customer_id
@@ -142,7 +140,6 @@ export class StampRewardExpiryProcessor {
   private async lockCard(c: PoolClient, merchantId: string, cardId: string): Promise<boolean> {
     const card = await c.query(
       `SELECT c.id FROM merchant.loyalty_card c
-       JOIN merchant.loyalty_reward_policy p ON p.merchant_id=c.merchant_id AND (p.mode='single_cycle' OR p.expiry_days IS NOT NULL)
        JOIN merchant.merchant m ON m.id=c.merchant_id AND m.status='active'
        WHERE c.merchant_id=$1::uuid AND c.id=$2::uuid FOR UPDATE OF c`,
       [merchantId, cardId],
@@ -151,16 +148,26 @@ export class StampRewardExpiryProcessor {
   }
   private async units(c: PoolClient, group: ReminderGroup): Promise<Unit[]> {
     const rows = await c.query<Unit>(
-      `SELECT id::text, COALESCE(CASE WHEN (CASE WHEN recovery THEN COALESCE(recovery_tier,tier) ELSE tier END)='top' THEN top_reward_name ELSE base_reward_name END,'Recompensa') AS reward_name, reminder_enqueued_at,
+      `SELECT e.id::text,
+              COALESCE(
+                CASE WHEN (CASE WHEN e.recovery THEN COALESCE(e.recovery_tier, e.tier) ELSE e.tier END) = 'top'
+                  THEN COALESCE(e.top_reward_name, tr.name, br.name)
+                  ELSE COALESCE(e.base_reward_name, br.name)
+                END,
+                'Recompensa'
+              ) AS reward_name,
+              e.reminder_enqueued_at,
               (SELECT to_char(max(l.restored_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"')
                  FROM merchant.loyalty_reward_redemption_link l
-                 WHERE l.merchant_id=merchant.loyalty_reward_entitlement.merchant_id
-                   AND l.entitlement_id=merchant.loyalty_reward_entitlement.id) AS restoration_identity
-       FROM merchant.loyalty_reward_entitlement
-       WHERE merchant_id=$1::uuid AND card_id=$2::uuid AND expires_at=$3::timestamptz
-         AND redeemed_at IS NULL AND expired_at IS NULL AND reminder_sent_at IS NULL
-         AND expires_at > clock_timestamp() AND expires_at <= clock_timestamp()+interval '7 days'
-       ORDER BY id`,
+                 WHERE l.merchant_id=e.merchant_id
+                   AND l.entitlement_id=e.id) AS restoration_identity
+       FROM merchant.loyalty_reward_entitlement e
+       LEFT JOIN merchant.loyalty_reward br ON br.merchant_id=e.merchant_id AND br.id=e.base_reward_id
+       LEFT JOIN merchant.loyalty_reward tr ON tr.merchant_id=e.merchant_id AND tr.id=e.top_reward_id
+       WHERE e.merchant_id=$1::uuid AND e.card_id=$2::uuid AND e.expires_at=$3::timestamptz
+         AND e.redeemed_at IS NULL AND e.expired_at IS NULL AND e.reminder_sent_at IS NULL
+         AND e.expires_at > clock_timestamp() AND e.expires_at <= clock_timestamp()+interval '7 days'
+       ORDER BY e.id`,
       [group.merchantId, group.cardId, group.expiresAt],
     );
     return rows.rows;

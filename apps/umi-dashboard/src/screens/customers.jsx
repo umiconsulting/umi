@@ -884,6 +884,11 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
     onCredited?.();
   }
 
+  const blockAtCap =
+    account.accumulationPolicy === 'block_at_cap' ||
+    (account.accumulationPolicy === undefined && account.rewardPolicy === 'single_cycle');
+  const requireReceipt = account.requireReceiptOnRedeem ?? account.rewardPolicy === 'single_cycle';
+
   async function runScan(action) {
     if (scanBusy || scanInFlight.current) return;
     scanInFlight.current = true;
@@ -898,8 +903,7 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
           ? {
               ...(trimmedReceipt ? { externalReceiptNumber: trimmedReceipt } : {}),
               redeemQuantity:
-                action === 'REDEEM_BASE' ||
-                (account.rewardPolicy === 'single_cycle' && !account.legacyPendingRewards)
+                action === 'REDEEM_BASE' || (blockAtCap && !account.legacyPendingRewards)
                   ? 1
                   : Number(redeemQuantity),
             }
@@ -907,11 +911,7 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
       });
       setPendingRequest(request);
       const response = await loyaltyScan(request);
-      if (
-        account.rewardPolicy === 'single_cycle' &&
-        request.action !== 'VISIT' &&
-        !response.redemption
-      )
+      if (requireReceipt && request.action !== 'VISIT' && !response.redemption)
         throw new Error(t`La respuesta no confirma el canje. Reintenta la misma operación.`);
       operation.current.finish(200);
       setPendingRequest(null);
@@ -935,7 +935,7 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
 
   return (
     <div className="loyalty-panel">
-      {account.rewardPolicy === 'single_cycle' && (
+      {(blockAtCap || account.nextRewardExpiresAt) && (
         <div className="profile-stack">
           {account.baseReward?.canRedeem && (
             <p>
@@ -951,7 +951,7 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
               )}
             </p>
           )}
-          {account.visitsThisCycle >= account.visitsRequired && (
+          {blockAtCap && account.visitsThisCycle >= account.visitsRequired && (
             <p>
               {account.rewardName}:{' '}
               {rewardVisitCostLabel(account.visitsThisCycle, account.visitsRequired)}.
@@ -962,7 +962,7 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
               <Trans>Canjea la recompensa antes de registrar otra visita.</Trans>
             </p>
           )}
-          {!!account.legacyPendingRewards && (
+          {blockAtCap && !!account.legacyPendingRewards && (
             <p>
               <Trans>Saldo anterior:</Trans>{' '}
               <Plural
@@ -982,15 +982,21 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
           )}
           {account.availableRewards?.map((item, index) => (
             <p key={index}>
-              <Trans>
-                {item.quantity} × {item.rewardName} · Vence:{' '}
-                {rewardExpiryLabel(item.expiresAt, account.merchantTimezone)}
-              </Trans>
+              {item.expiresAt ? (
+                <Trans>
+                  {item.quantity} × {item.rewardName} · Vence:{' '}
+                  {rewardExpiryLabel(item.expiresAt, account.merchantTimezone)}
+                </Trans>
+              ) : (
+                `${item.quantity} × ${item.rewardName}`
+              )}
             </p>
           ))}
-          <p>
-            <Trans>Elige una recompensa. Conserva las visitas que sobren.</Trans>
-          </p>
+          {blockAtCap && (
+            <p>
+              <Trans>Elige una recompensa. Conserva las visitas que sobren.</Trans>
+            </p>
+          )}
         </div>
       )}
       <div className="loyalty-grid">
@@ -1047,7 +1053,7 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
             {scanBusy === 'VISIT' ? <Trans>Registrando…</Trans> : <Trans>Registrar visita</Trans>}
           </button>
           {account.pendingRewards > 0 &&
-            (account.rewardPolicy !== 'single_cycle' ||
+            (!blockAtCap ||
               account.legacyPendingRewards > 0 ||
               account.visitsThisCycle >= account.visitsRequired) && (
               <button
@@ -1055,7 +1061,7 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
                 type="button"
                 disabled={
                   scanBusy != null ||
-                  (account.rewardPolicy === 'single_cycle' && !receipt.trim()) ||
+                  (requireReceipt && !receipt.trim()) ||
                   (!!pendingRequest && pendingRequest.action !== 'REDEEM')
                 }
                 onClick={() => runScan('REDEEM')}
@@ -1063,7 +1069,7 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
                 <I.Gift size={14} />{' '}
                 {scanBusy === 'REDEEM' ? (
                   <Trans>Canjeando…</Trans>
-                ) : account.rewardPolicy === 'single_cycle' && !account.legacyPendingRewards ? (
+                ) : blockAtCap && !account.legacyPendingRewards ? (
                   <Trans>Canjear {account.rewardName}</Trans>
                 ) : (
                   <Trans>Canjear recompensa</Trans>
@@ -1072,12 +1078,12 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
             )}
         </div>
       )}
-      {account.rewardPolicy === 'single_cycle' && account.baseReward?.canRedeem && (
+      {(account.baseReward?.canRedeem ?? account.baseReward?.ready) && (
         <button
           className="btn btn-sm"
           disabled={
             scanBusy != null ||
-            !receipt.trim() ||
+            (requireReceipt && !receipt.trim()) ||
             (!!pendingRequest && pendingRequest.action !== 'REDEEM_BASE')
           }
           onClick={() => runScan('REDEEM_BASE')}
@@ -1085,25 +1091,29 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
           <Trans>Canjear {account.baseReward.rewardName}</Trans>
         </button>
       )}
-      {account.rewardPolicy === 'single_cycle' &&
-        (account.pendingRewards > 0 || account.baseReward?.canRedeem) && (
+      {(requireReceipt || account.pendingRewards > 1) &&
+        (account.pendingRewards > 0 ||
+          account.baseReward?.canRedeem ||
+          account.baseReward?.ready) && (
           <div className="profile-stack" style={{ marginTop: 12 }}>
-            <label>
-              <Trans>Número de recibo</Trans>{' '}
-              <input
-                value={receipt}
-                maxLength={200}
-                disabled={scanBusy != null || !!pendingRequest}
-                onChange={(event) => setReceipt(event.target.value)}
-              />
-            </label>
-            {account.legacyPendingRewards > 0 && (
+            {requireReceipt && (
               <label>
-                <Trans>Cantidad del saldo anterior</Trans>{' '}
+                <Trans>Número de recibo</Trans>{' '}
+                <input
+                  value={receipt}
+                  maxLength={200}
+                  disabled={scanBusy != null || !!pendingRequest}
+                  onChange={(event) => setReceipt(event.target.value)}
+                />
+              </label>
+            )}
+            {(blockAtCap ? account.legacyPendingRewards : account.pendingRewards) > 1 && (
+              <label>
+                <Trans>Cantidad a canjear</Trans>{' '}
                 <input
                   type="number"
                   min="1"
-                  max={account.legacyPendingRewards}
+                  max={blockAtCap ? account.legacyPendingRewards : account.pendingRewards}
                   value={redeemQuantity}
                   disabled={scanBusy != null || !!pendingRequest}
                   onChange={(event) => setRedeemQuantity(event.target.value)}

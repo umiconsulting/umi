@@ -411,7 +411,13 @@ export class CashReadService {
       active: active[0] || null,
       upgrade: upgrade[0] || null,
       history,
-      policy: policy ?? { mode: 'accumulate', expiryDays: null, startedAt: null },
+      policy: policy ?? {
+        mode: 'accumulate',
+        accumulationPolicy: 'accumulate',
+        expiryDays: null,
+        requireReceiptOnRedeem: false,
+        startedAt: null,
+      },
     };
   }
 
@@ -472,40 +478,90 @@ export class CashReadService {
     });
   }
 
-  private parseRewardPolicy(
-    raw: unknown,
-  ): { mode: 'accumulate' | 'single_cycle'; expiryDays: number | null } | undefined {
+  private parseRewardPolicy(raw: unknown):
+    | {
+        mode: 'accumulate' | 'single_cycle';
+        accumulationPolicy: 'accumulate' | 'block_at_cap';
+        expiryDays: number | null;
+        requireReceiptOnRedeem: boolean;
+      }
+    | undefined {
     if (raw === undefined) return undefined;
     if (!raw || typeof raw !== 'object') {
       throw new BadRequestException('policy must be an object');
     }
-    const candidate = raw as { mode?: unknown; expiryDays?: unknown };
-    if (candidate.mode !== 'accumulate' && candidate.mode !== 'single_cycle') {
-      throw new BadRequestException("policy.mode must be 'accumulate' or 'single_cycle'");
-    }
-    if (candidate.mode === 'accumulate') {
-      if (candidate.expiryDays === undefined || candidate.expiryDays === null || candidate.expiryDays === '') {
-        return { mode: 'accumulate', expiryDays: null };
+    const candidate = raw as {
+      accumulationPolicy?: unknown;
+      mode?: unknown;
+      expiryDays?: unknown;
+      requireReceiptOnRedeem?: unknown;
+    };
+
+    let accumulationPolicy: 'accumulate' | 'block_at_cap';
+    let usedLegacyMode = false;
+    if (candidate.accumulationPolicy !== undefined) {
+      if (
+        candidate.accumulationPolicy !== 'accumulate' &&
+        candidate.accumulationPolicy !== 'block_at_cap'
+      ) {
+        throw new BadRequestException(
+          "policy.accumulationPolicy must be 'accumulate' or 'block_at_cap'",
+        );
       }
-      const expiryDays = parseInt(String(candidate.expiryDays), 10);
-      if (!Number.isInteger(expiryDays) || expiryDays < 1 || expiryDays > 365) {
+      accumulationPolicy = candidate.accumulationPolicy;
+    } else if (candidate.mode !== undefined) {
+      if (candidate.mode !== 'accumulate' && candidate.mode !== 'single_cycle') {
+        throw new BadRequestException("policy.mode must be 'accumulate' or 'single_cycle'");
+      }
+      usedLegacyMode = true;
+      accumulationPolicy = candidate.mode === 'single_cycle' ? 'block_at_cap' : 'accumulate';
+    } else {
+      throw new BadRequestException(
+        "policy.accumulationPolicy must be 'accumulate' or 'block_at_cap'",
+      );
+    }
+
+    let expiryDays: number | null;
+    if (candidate.expiryDays === null || candidate.expiryDays === '') {
+      expiryDays = null;
+    } else if (candidate.expiryDays === undefined) {
+      expiryDays = usedLegacyMode && accumulationPolicy === 'block_at_cap' ? 30 : null;
+    } else {
+      const parsed = parseInt(String(candidate.expiryDays), 10);
+      if (!Number.isInteger(parsed) || parsed < 1 || parsed > 365) {
         throw new BadRequestException('policy.expiryDays must be an integer between 1 and 365');
       }
-      return { mode: 'accumulate', expiryDays };
+      expiryDays = parsed;
     }
-    const daysRaw = candidate.expiryDays === undefined || candidate.expiryDays === null ? 30 : candidate.expiryDays;
-    const expiryDays = parseInt(String(daysRaw), 10);
-    if (!Number.isInteger(expiryDays) || expiryDays < 1 || expiryDays > 365) {
-      throw new BadRequestException('policy.expiryDays must be an integer between 1 and 365');
+
+    let requireReceiptOnRedeem: boolean;
+    if (candidate.requireReceiptOnRedeem !== undefined) {
+      if (typeof candidate.requireReceiptOnRedeem !== 'boolean') {
+        throw new BadRequestException('policy.requireReceiptOnRedeem must be a boolean');
+      }
+      requireReceiptOnRedeem = candidate.requireReceiptOnRedeem;
+    } else {
+      requireReceiptOnRedeem = usedLegacyMode && accumulationPolicy === 'block_at_cap';
     }
-    return { mode: 'single_cycle', expiryDays };
+
+    return {
+      mode: accumulationPolicy === 'block_at_cap' ? 'single_cycle' : 'accumulate',
+      accumulationPolicy,
+      expiryDays,
+      requireReceiptOnRedeem,
+    };
   }
 
   private rewardWriteData(
     body: Row,
     current: { active: Row | null; upgrade: Row | null } | null,
     mode: 'replace' | 'patch',
-    policy?: { mode: 'accumulate' | 'single_cycle'; expiryDays: number | null },
+    policy?: {
+      mode: 'accumulate' | 'single_cycle';
+      accumulationPolicy: 'accumulate' | 'block_at_cap';
+      expiryDays: number | null;
+      requireReceiptOnRedeem: boolean;
+    },
   ): {
     visitsRequired: number;
     rewardName: string;
@@ -518,8 +574,9 @@ export class CashReadService {
       rewardCostCentavos: number;
     } | null;
     policy?: {
-      mode: 'accumulate' | 'single_cycle';
+      accumulationPolicy: 'accumulate' | 'block_at_cap';
       expiryDays: number | null;
+      requireReceiptOnRedeem: boolean;
     };
   } {
     const { visitsRequired, rewardName, rewardDescription, rewardCostCentavos, upgrade } = body;

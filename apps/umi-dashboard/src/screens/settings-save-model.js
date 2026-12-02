@@ -73,15 +73,30 @@ export function buildSettingsSaves({
           upgrade: loyalty.upgrade ?? null,
           ...(loyalty.policy
             ? {
-                policy: {
-                  mode: loyalty.policy.mode === 'single_cycle' ? 'single_cycle' : 'accumulate',
-                  expiryDays:
-                    loyalty.policy.mode === 'single_cycle' || loyalty.policy.expiryEnabled
+                policy: (() => {
+                  const accumulationPolicy =
+                    loyalty.policy.accumulationPolicy === 'block_at_cap' ||
+                    (loyalty.policy.accumulationPolicy === undefined &&
+                      loyalty.policy.mode === 'single_cycle')
+                      ? 'block_at_cap'
+                      : 'accumulate';
+                  const expiryEnabled =
+                    loyalty.policy.expiryEnabled !== undefined
+                      ? Boolean(loyalty.policy.expiryEnabled)
+                      : loyalty.policy.expiryDays != null;
+                  const requireReceiptOnRedeem =
+                    typeof loyalty.policy.requireReceiptOnRedeem === 'boolean'
+                      ? loyalty.policy.requireReceiptOnRedeem
+                      : loyalty.policy.accumulationPolicy === undefined &&
+                        loyalty.policy.mode === 'single_cycle';
+                  return {
+                    accumulationPolicy,
+                    expiryDays: expiryEnabled
                       ? Math.max(1, Math.min(365, parseInt(loyalty.policy.expiryDays, 10) || 30))
-                      : loyalty.policy.expiryDays != null && loyalty.policy.expiryEnabled !== false
-                        ? Math.max(1, Math.min(365, parseInt(loyalty.policy.expiryDays, 10) || 30))
-                        : null,
-                },
+                      : null,
+                    requireReceiptOnRedeem,
+                  };
+                })(),
               }
             : {}),
         }

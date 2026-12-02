@@ -1,3 +1,5 @@
+import type { AvailableScanAction } from '@/types/api';
+
 export type ScanRequest = { qrPayload: string; actions: string[]; redeemQuantity?: number; externalReceiptNumber?: string; idempotencyKey?: string };
 
 /** Keep an uncertain command unchanged until the server returns a definite result. */
@@ -53,6 +55,68 @@ export function defaultLoyaltyActions(card: { visitLimitReached?: boolean; visit
       typeof card.visitsRequired === 'number' &&
       (card.visitsThisCycle ?? 0) >= card.visitsRequired);
   return new Set<string>(blocked ? [] : ['VISIT']);
+}
+
+export function defaultActionsFromServer(
+  availableActions: AvailableScanAction[] | undefined,
+  fallbackCard?: { visitLimitReached?: boolean; visitBlockedReason?: string | null; rewardPolicy?: string; visitsThisCycle?: number; visitsRequired?: number },
+): Set<string> {
+  if (Array.isArray(availableActions) && availableActions.length > 0) {
+    return new Set(
+      availableActions
+        .filter((item) => item.enabled && item.defaultSelected)
+        .map((item) => item.action),
+    );
+  }
+  return fallbackCard ? defaultLoyaltyActions(fallbackCard) : new Set<string>();
+}
+
+export function toggleServerAction(
+  actions: Set<string>,
+  key: string,
+  availableActions: AvailableScanAction[] | undefined,
+  fallbackSingleCycle = false,
+): Set<string> {
+  if (!Array.isArray(availableActions) || availableActions.length === 0) {
+    return toggleLoyaltyAction(actions, key, fallbackSingleCycle);
+  }
+  const target = availableActions.find((item) => item.action === key);
+  if (!target || !target.enabled) return actions;
+  const next = new Set(actions);
+  if (next.has(key)) {
+    next.delete(key);
+    return next;
+  }
+  for (const excluded of target.exclusiveWith) next.delete(excluded);
+  for (const other of availableActions) {
+    if (other.exclusiveWith.includes(target.action)) next.delete(other.action);
+  }
+  next.add(key);
+  return next;
+}
+
+export function selectedRequiresReceipt(
+  actions: Set<string>,
+  availableActions: AvailableScanAction[] | undefined,
+  fallbackRequireReceipt = false,
+): boolean {
+  if (Array.isArray(availableActions) && availableActions.length > 0) {
+    return availableActions.some((item) => actions.has(item.action) && item.requiresReceipt);
+  }
+  return fallbackRequireReceipt && (actions.has('REDEEM') || actions.has('REDEEM_BASE'));
+}
+
+export function selectedMaxRedeemQuantity(
+  actions: Set<string>,
+  availableActions: AvailableScanAction[] | undefined,
+  fallbackMax = 1,
+): number {
+  if (!actions.has('REDEEM')) return 1;
+  if (Array.isArray(availableActions) && availableActions.length > 0) {
+    const redeemAction = availableActions.find((item) => item.action === 'REDEEM');
+    return Math.max(1, redeemAction?.maxQuantity ?? 1);
+  }
+  return Math.max(1, fallbackMax);
 }
 
 export function customerRedemptionDestination(rewardPolicy: string | undefined, slug: string): string | null {

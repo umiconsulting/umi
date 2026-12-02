@@ -184,8 +184,9 @@ export class MerchantsRepository {
       );
 
       await c.query(
-        `INSERT INTO merchant.loyalty_reward_policy (merchant_id, mode, expiry_days, started_at)
-         VALUES ($1::uuid, 'accumulate', NULL, NULL)
+        `INSERT INTO merchant.loyalty_reward_policy
+           (merchant_id, mode, accumulation_policy, expiry_days, require_receipt_on_redeem, started_at)
+         VALUES ($1::uuid, 'accumulate', 'accumulate', NULL, false, NULL)
          ON CONFLICT (merchant_id) DO NOTHING`,
         [merchantId],
       );

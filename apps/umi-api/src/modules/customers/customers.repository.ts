@@ -348,20 +348,39 @@ export class CustomersRepository {
            agg.total_visits::int                         AS total_visits,
            rs.visits_this_cycle,
            rs.pending_rewards,
-           rs.reward_policy,rs.reward_expiry_days,rs.next_reward_expires_at,rs.legacy_pending_rewards,
+           rs.reward_policy,
+           COALESCE(lp.accumulation_policy, CASE WHEN rs.reward_policy='single_cycle' THEN 'block_at_cap' ELSE 'accumulate' END) AS accumulation_policy,
+           COALESCE(lp.require_receipt_on_redeem, rs.reward_policy='single_cycle') AS require_receipt_on_redeem,
+           rs.reward_expiry_days,rs.next_reward_expires_at,rs.legacy_pending_rewards,
            rs.cycle_reward_available,rs.visit_blocked_reason,rs.available_rewards,rs.merchant_timezone,
            rs.reward_name,rs.visits_required,rs.base_reward_name,rs.base_visits_required,
            EXISTS(SELECT 1 FROM merchant.loyalty_reward_entitlement h
-             WHERE h.merchant_id=lc.merchant_id AND h.card_id=lc.id AND (h.source='legacy' OR h.recovery)
-               AND h.redeemed_at IS NULL AND h.expired_at IS NULL AND h.expires_at>statement_timestamp()
-               AND h.expires_at <= (SELECT min(e.expires_at) FROM merchant.loyalty_reward_entitlement e
-                 WHERE e.merchant_id=lc.merchant_id AND e.card_id=lc.id AND e.source='cycle' AND NOT e.recovery
-                   AND e.cycle_anchor=lc.cycle_anchor AND e.tier IN ('base','top') AND e.redeemed_at IS NULL
-                   AND e.expired_at IS NULL AND e.expires_at>statement_timestamp())) AS base_reward_blocked_by_history,
+             WHERE h.merchant_id=lc.merchant_id AND h.card_id=lc.id AND (h.source IN ('legacy','earned') OR h.recovery)
+               AND h.redeemed_at IS NULL AND h.expired_at IS NULL
+               AND (h.expires_at IS NULL OR h.expires_at>statement_timestamp())
+               AND (
+                 (
+                   h.expires_at IS NOT NULL
+                   AND h.expires_at <= (SELECT min(e.expires_at) FROM merchant.loyalty_reward_entitlement e
+                     WHERE e.merchant_id=lc.merchant_id AND e.card_id=lc.id AND e.source='cycle' AND NOT e.recovery
+                       AND e.cycle_anchor=lc.cycle_anchor AND e.tier IN ('base','top') AND e.redeemed_at IS NULL
+                       AND e.expired_at IS NULL AND (e.expires_at IS NULL OR e.expires_at>statement_timestamp()))
+                 )
+                 OR (
+                   h.expires_at IS NULL
+                   AND EXISTS (
+                     SELECT 1 FROM merchant.loyalty_reward_entitlement e
+                      WHERE e.merchant_id=lc.merchant_id AND e.card_id=lc.id AND e.source='cycle' AND NOT e.recovery
+                        AND e.cycle_anchor=lc.cycle_anchor AND e.tier IN ('base','top') AND e.redeemed_at IS NULL
+                        AND e.expired_at IS NULL AND e.expires_at IS NULL
+                   )
+                 )
+               )) AS base_reward_blocked_by_history,
            lc.created_at,
            lc.updated_at
          FROM merchant.loyalty_card AS lc
          JOIN merchant.customer AS cu ON cu.merchant_id = lc.merchant_id AND cu.id = lc.customer_id
+         LEFT JOIN merchant.loyalty_reward_policy lp ON lp.merchant_id = lc.merchant_id
          CROSS JOIN vr
          CROSS JOIN LATERAL merchant.loyalty_reward_card_state(lc.merchant_id,lc.id) rs
          CROSS JOIN LATERAL (

@@ -324,36 +324,26 @@ export default function CashSettingsScreen({ merchant, loading = false }) {
           </h3>
           <p className="cash-settings-note">
             <Trans>
-              Elige si las recompensas se acumulan sin vencimiento o si el cliente debe canjear al
-              completar el ciclo.
+              Configura cada regla de forma independiente. Los cambios aplican solo a recompensas
+              ganadas a partir de este momento.
             </Trans>
           </p>
           <div className="cash-settings-grid">
             <div className="field">
               <label htmlFor={`${uid}-reward-policy`}>
-                <Trans>Modo de recompensas</Trans>
+                <Trans>Acumulación de recompensas</Trans>
               </label>
               <select
                 id={`${uid}-reward-policy`}
                 className="input"
-                value={form.rewardPolicy}
-                onChange={(event) => {
-                  const nextMode = event.target.value;
-                  setSaved(false);
-                  setError(null);
-                  setForm((current) => ({
-                    ...current,
-                    rewardPolicy: nextMode,
-                    rewardExpiryEnabled:
-                      nextMode === 'single_cycle' ? true : current.rewardExpiryEnabled,
-                  }));
-                }}
+                value={form.accumulationPolicy}
+                onChange={(event) => update('accumulationPolicy', event.target.value)}
               >
                 <option value="accumulate">{t`Acumular recompensas`}</option>
-                <option value="single_cycle">{t`Un ciclo a la vez (exige canje y recibo)`}</option>
+                <option value="block_at_cap">{t`Frenar visitas al completar el ciclo`}</option>
               </select>
             </div>
-            {(form.rewardPolicy === 'single_cycle' || form.rewardExpiryEnabled) && (
+            {form.rewardExpiryEnabled && (
               <div className="field">
                 <label htmlFor={`${uid}-reward-expiry-days`}>
                   <Trans>Días para reclamar la recompensa</Trans>
@@ -375,25 +365,41 @@ export default function CashSettingsScreen({ merchant, loading = false }) {
               </div>
             )}
           </div>
-          {form.rewardPolicy === 'accumulate' && (
-            <div className="cash-settings-toggle">
-              <div>
-                <div className="cash-settings-toggle-title">
-                  <Trans>Límite de días para reclamar</Trans>
-                </div>
-                <p className="cash-settings-note">
-                  <Trans>
-                    Después de los días configurados, el cliente ya no podrá reclamar la recompensa.
-                  </Trans>
-                </p>
+          <div className="cash-settings-toggle">
+            <div>
+              <div className="cash-settings-toggle-title">
+                <Trans>Límite de días para reclamar</Trans>
               </div>
-              <Switch
-                checked={Boolean(form.rewardExpiryEnabled)}
-                label={t`Límite de días para reclamar`}
-                onChange={() => update('rewardExpiryEnabled', !form.rewardExpiryEnabled)}
-              />
+              <p className="cash-settings-note">
+                <Trans>
+                  Solo aplica a recompensas ganadas a partir de este cambio. Después de ese plazo,
+                  el cliente ya no podrá reclamarlas.
+                </Trans>
+              </p>
             </div>
-          )}
+            <Switch
+              checked={Boolean(form.rewardExpiryEnabled)}
+              label={t`Límite de días para reclamar`}
+              onChange={() => update('rewardExpiryEnabled', !form.rewardExpiryEnabled)}
+            />
+          </div>
+          <div className="cash-settings-toggle">
+            <div>
+              <div className="cash-settings-toggle-title">
+                <Trans>Exigir número de recibo al canjear</Trans>
+              </div>
+              <p className="cash-settings-note">
+                <Trans>
+                  Pide al cajero capturar un folio de recibo obligatorio al entregar la recompensa.
+                </Trans>
+              </p>
+            </div>
+            <Switch
+              checked={Boolean(form.requireReceiptOnRedeem)}
+              label={t`Exigir número de recibo al canjear`}
+              onChange={() => update('requireReceiptOnRedeem', !form.requireReceiptOnRedeem)}
+            />
+          </div>
         </div>
 
         <div className="cash-settings-save">

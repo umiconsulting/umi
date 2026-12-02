@@ -136,26 +136,56 @@ describe('settings save split', () => {
   it('includes reward policy when present on loyalty state', () => {
     const { reward } = buildSettingsSaves({
       ...base,
-      loyalty: { ...base.loyalty, policy: { mode: 'single_cycle', expiryDays: 45 } },
+      loyalty: {
+        ...base.loyalty,
+        policy: {
+          accumulationPolicy: 'block_at_cap',
+          expiryEnabled: true,
+          expiryDays: 45,
+          requireReceiptOnRedeem: true,
+        },
+      },
     });
-    expect(reward.policy).toEqual({ mode: 'single_cycle', expiryDays: 45 });
+    expect(reward.policy).toEqual({
+      accumulationPolicy: 'block_at_cap',
+      expiryDays: 45,
+      requireReceiptOnRedeem: true,
+    });
 
     const { reward: accumulateWithExpiry } = buildSettingsSaves({
       ...base,
       loyalty: {
         ...base.loyalty,
-        policy: { mode: 'accumulate', expiryEnabled: true, expiryDays: 60 },
+        policy: {
+          accumulationPolicy: 'accumulate',
+          expiryEnabled: true,
+          expiryDays: 60,
+          requireReceiptOnRedeem: false,
+        },
       },
     });
-    expect(accumulateWithExpiry.policy).toEqual({ mode: 'accumulate', expiryDays: 60 });
+    expect(accumulateWithExpiry.policy).toEqual({
+      accumulationPolicy: 'accumulate',
+      expiryDays: 60,
+      requireReceiptOnRedeem: false,
+    });
 
-    const { reward: accumulateNoExpiry } = buildSettingsSaves({
+    const { reward: blockNoExpiryNoReceipt } = buildSettingsSaves({
       ...base,
       loyalty: {
         ...base.loyalty,
-        policy: { mode: 'accumulate', expiryEnabled: false, expiryDays: 60 },
+        policy: {
+          accumulationPolicy: 'block_at_cap',
+          expiryEnabled: false,
+          expiryDays: 60,
+          requireReceiptOnRedeem: false,
+        },
       },
     });
-    expect(accumulateNoExpiry.policy).toEqual({ mode: 'accumulate', expiryDays: null });
+    expect(blockNoExpiryNoReceipt.policy).toEqual({
+      accumulationPolicy: 'block_at_cap',
+      expiryDays: null,
+      requireReceiptOnRedeem: false,
+    });
   });
 });

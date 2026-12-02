@@ -1820,6 +1820,44 @@ msgstr "Abrir en escáner"
 msgid "+1 Visita"
 msgstr "+1 Visita"
 
+#. placeholder {0}: preview.card?.rewardName || t`su recompensa`
+#: src/screens/cash-scan.jsx
+#~ msgid "+1 sello hacia {0}"
+#~ msgstr "+1 sello hacia {0}"
+
+#: src/screens/cash-scan.jsx
+#~ msgid "su recompensa"
+#~ msgstr "su recompensa"
+
+#: src/screens/cash-scan.jsx
+#~ msgid "recompensa"
+#~ msgstr "recompensa"
+
+#: src/screens/cash-scan.jsx
+#~ msgid "Recompensa disponible para entregar ahora"
+#~ msgstr "Recompensa disponible para entregar ahora"
+
+#: src/screens/cash-scan.jsx
+#~ msgid "Aún no junta las visitas necesarias"
+#~ msgstr "Aún no junta las visitas necesarias"
+
+#. placeholder {0}: preview.birthdayReward.rewardName
+#: src/screens/cash-scan.jsx
+#~ msgid "Cumpleaños: {0}"
+#~ msgstr "Cumpleaños: {0}"
+
+#: src/screens/cash-scan.jsx
+#~ msgid "Regalo de cumpleaños activo"
+#~ msgstr "Regalo de cumpleaños activo"
+
+#: src/screens/cash-scan.jsx
+#~ msgid "Folio o ticket opcional…"
+#~ msgstr "Folio o ticket opcional…"
+
+#: src/screens/cash-scan.jsx
+#~ msgid "Folio o ticket opcional"
+#~ msgstr "Folio o ticket opcional"
+
 #: src/screens/cash-scan.jsx
 msgid "No se encontró una tarjeta con ese código."
 msgstr "No se encontró una tarjeta con ese código."
@@ -1938,42 +1976,8 @@ msgid "Visitas ciclo"
 msgstr "Visitas ciclo"
 
 #: src/screens/cash-scan.jsx
-#: src/screens/customers.jsx
-msgid "Registrar visita"
-msgstr "Registrar visita"
-
-#. placeholder {0}: preview.card?.rewardName || t`su recompensa`
-#: src/screens/cash-scan.jsx
-msgid "+1 sello hacia {0}"
-msgstr "+1 sello hacia {0}"
-
-#: src/screens/cash-scan.jsx
-msgid "su recompensa"
-msgstr "su recompensa"
-
-#: src/screens/cash-scan.jsx
 msgid "+1 sello"
 msgstr "+1 sello"
-
-#. placeholder {0}: account.baseReward.rewardName
-#. placeholder {0}: account.rewardName
-#. placeholder {0}: preview.card?.pendingRewardName || preview.card?.baseReward?.rewardName || preview.card?.rewardName || t`recompensa`
-#: src/screens/cash-scan.jsx
-#: src/screens/customers.jsx
-msgid "Canjear {0}"
-msgstr "Canjear {0}"
-
-#: src/screens/cash-scan.jsx
-msgid "recompensa"
-msgstr "recompensa"
-
-#: src/screens/cash-scan.jsx
-msgid "Recompensa disponible para entregar ahora"
-msgstr "Recompensa disponible para entregar ahora"
-
-#: src/screens/cash-scan.jsx
-msgid "Aún no junta las visitas necesarias"
-msgstr "Aún no junta las visitas necesarias"
 
 #: src/screens/cash-scan.jsx
 #: src/screens/gift-cards.jsx
@@ -1982,22 +1986,14 @@ msgstr "Aún no junta las visitas necesarias"
 msgid "Listo"
 msgstr "Listo"
 
-#. placeholder {0}: preview.birthdayReward.rewardName
 #: src/screens/cash-scan.jsx
-msgid "Cumpleaños: {0}"
-msgstr "Cumpleaños: {0}"
+msgid "Número de recibo (obligatorio)"
+msgstr "Número de recibo (obligatorio)"
 
 #: src/screens/cash-scan.jsx
-msgid "Regalo de cumpleaños activo"
-msgstr "Regalo de cumpleaños activo"
-
-#: src/screens/cash-scan.jsx
-msgid "Folio o ticket opcional…"
-msgstr "Folio o ticket opcional…"
-
-#: src/screens/cash-scan.jsx
-msgid "Folio o ticket opcional"
-msgstr "Folio o ticket opcional"
+#: src/screens/customers.jsx
+msgid "Cantidad a canjear"
+msgstr "Cantidad a canjear"
 
 #: src/screens/cash-scan.jsx
 msgid "Cobrar saldo"
@@ -2059,6 +2055,23 @@ msgstr "Confirmar operación ({selectedCount}) →"
 #: src/screens/cash-settings.jsx
 #~ msgid "Vigencia de la recompensa (días)"
 #~ msgstr "Vigencia de la recompensa (días)"
+
+#: src/screens/cash-settings.jsx
+#~ msgid "Elige si las recompensas se acumulan sin vencimiento o si el cliente debe canjear al completar el ciclo."
+#~ msgstr "Elige si las recompensas se acumulan sin vencimiento o si el cliente debe canjear al completar el ciclo."
+
+#: src/screens/cash-settings.jsx
+#~ msgid "Modo de recompensas"
+#~ msgstr "Modo de recompensas"
+
+#: src/screens/cash-settings.jsx
+#: src/screens/settings.jsx
+#~ msgid "Un ciclo a la vez (exige canje y recibo)"
+#~ msgstr "Un ciclo a la vez (exige canje y recibo)"
+
+#: src/screens/cash-settings.jsx
+#~ msgid "Después de los días configurados, el cliente ya no podrá reclamar la recompensa."
+#~ msgstr "Después de los días configurados, el cliente ya no podrá reclamar la recompensa."
 
 #: src/screens/cash-settings.jsx
 #: src/screens/hours.jsx
@@ -2220,17 +2233,17 @@ msgid "Permite más de un sello por visita cuando la promoción lo indica."
 msgstr "Permite más de un sello por visita cuando la promoción lo indica."
 
 #: src/screens/cash-settings.jsx
-#: src/screens/settings.jsx
 msgid "Política de recompensas"
 msgstr "Política de recompensas"
 
 #: src/screens/cash-settings.jsx
-msgid "Elige si las recompensas se acumulan sin vencimiento o si el cliente debe canjear al completar el ciclo."
-msgstr "Elige si las recompensas se acumulan sin vencimiento o si el cliente debe canjear al completar el ciclo."
+msgid "Configura cada regla de forma independiente. Los cambios aplican solo a recompensas ganadas a partir de este momento."
+msgstr "Configura cada regla de forma independiente. Los cambios aplican solo a recompensas ganadas a partir de este momento."
 
 #: src/screens/cash-settings.jsx
-msgid "Modo de recompensas"
-msgstr "Modo de recompensas"
+#: src/screens/settings.jsx
+msgid "Acumulación de recompensas"
+msgstr "Acumulación de recompensas"
 
 #: src/screens/cash-settings.jsx
 #: src/screens/settings.jsx
@@ -2239,20 +2252,30 @@ msgstr "Acumular recompensas"
 
 #: src/screens/cash-settings.jsx
 #: src/screens/settings.jsx
-msgid "Un ciclo a la vez (exige canje y recibo)"
-msgstr "Un ciclo a la vez (exige canje y recibo)"
+msgid "Frenar visitas al completar el ciclo"
+msgstr "Frenar visitas al completar el ciclo"
 
 #: src/screens/cash-settings.jsx
 msgid "Días para reclamar la recompensa"
 msgstr "Días para reclamar la recompensa"
 
 #: src/screens/cash-settings.jsx
+#: src/screens/settings.jsx
 msgid "Límite de días para reclamar"
 msgstr "Límite de días para reclamar"
 
 #: src/screens/cash-settings.jsx
-msgid "Después de los días configurados, el cliente ya no podrá reclamar la recompensa."
-msgstr "Después de los días configurados, el cliente ya no podrá reclamar la recompensa."
+msgid "Solo aplica a recompensas ganadas a partir de este cambio. Después de ese plazo, el cliente ya no podrá reclamarlas."
+msgstr "Solo aplica a recompensas ganadas a partir de este cambio. Después de ese plazo, el cliente ya no podrá reclamarlas."
+
+#: src/screens/cash-settings.jsx
+#: src/screens/settings.jsx
+msgid "Exigir número de recibo al canjear"
+msgstr "Exigir número de recibo al canjear"
+
+#: src/screens/cash-settings.jsx
+msgid "Pide al cajero capturar un folio de recibo obligatorio al entregar la recompensa."
+msgstr "Pide al cajero capturar un folio de recibo obligatorio al entregar la recompensa."
 
 #: src/screens/cash-settings.jsx
 #: src/screens/settings-inventory-alerts.jsx
@@ -2699,6 +2722,10 @@ msgstr "Espera"
 #: src/screens/customers.jsx
 #~ msgid "{0} en este ciclo"
 #~ msgstr "{0} en este ciclo"
+
+#: src/screens/customers.jsx
+#~ msgid "Cantidad del saldo anterior"
+#~ msgstr "Cantidad del saldo anterior"
 
 #: src/screens/customers.jsx
 #: src/screens/inventory-costing.jsx
@@ -3209,9 +3236,19 @@ msgid "Registrando…"
 msgstr "Registrando…"
 
 #: src/screens/customers.jsx
+msgid "Registrar visita"
+msgstr "Registrar visita"
+
+#: src/screens/customers.jsx
 #: src/screens/gift-cards.jsx
 msgid "Canjeando…"
 msgstr "Canjeando…"
+
+#. placeholder {0}: account.baseReward.rewardName
+#. placeholder {0}: account.rewardName
+#: src/screens/customers.jsx
+msgid "Canjear {0}"
+msgstr "Canjear {0}"
 
 #: src/screens/customers.jsx
 msgid "Canjear recompensa"
@@ -3220,10 +3257,6 @@ msgstr "Canjear recompensa"
 #: src/screens/customers.jsx
 msgid "Número de recibo"
 msgstr "Número de recibo"
-
-#: src/screens/customers.jsx
-msgid "Cantidad del saldo anterior"
-msgstr "Cantidad del saldo anterior"
 
 #: src/screens/customers.jsx
 msgid "La respuesta es incierta. Reintenta la misma operación para obtener el resultado."
@@ -11793,6 +11826,10 @@ msgstr "Selecciona los días en que sueles comprar."
 #~ msgstr "Vigencia del premio (días)"
 
 #: src/screens/settings.jsx
+#~ msgid "Vencen después de cierto número de días"
+#~ msgstr "Vencen después de cierto número de días"
+
+#: src/screens/settings.jsx
 msgid "Casual"
 msgstr "Casual"
 
@@ -11998,8 +12035,8 @@ msgid "Costo del premio · MXN"
 msgstr "Costo del premio · MXN"
 
 #: src/screens/settings.jsx
-msgid "Vencen después de cierto número de días"
-msgstr "Vencen después de cierto número de días"
+msgid "Solo aplica a recompensas ganadas a partir de este cambio."
+msgstr "Solo aplica a recompensas ganadas a partir de este cambio."
 
 #: src/screens/settings.jsx
 msgid "Días para reclamar el premio"

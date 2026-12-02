@@ -319,7 +319,8 @@ describe('CashScanService.scan — the two-tier ladder', () => {
     const r = await h.svc.scan('t1', 'u1', { qrPayload: 'jwt', actions: ['REDEEM_BASE', 'VISIT'] });
     const arg = h.repo.performScan.mock.calls[0][0];
     expect(arg.earnedReward).toBe(false);
-    expect(arg.newVisitsThisCycle).toBe(1);
+    // Base tier consumed 7 of 8 visits (keeping 1 surplus stamp) + 1 new visit = 2.
+    expect(arg.newVisitsThisCycle).toBe(2);
     expect(r.rewardEarned).toBe(false);
     expect(r.message).not.toContain('ganó una recompensa');
     expect(r.message).toContain('canjeado en nivel 1');

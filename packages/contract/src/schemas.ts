@@ -278,8 +278,24 @@ export const ScanRequest = z.object({
 });
 export type ScanRequest = z.infer<typeof ScanRequest>;
 
+export const AvailableScanAction = z.object({
+  action: z.enum(CASH_SCAN_ACTIONS),
+  label: z.string(),
+  sublabel: z.string().nullable(),
+  enabled: z.boolean(),
+  disabledReason: z.string().nullable(),
+  defaultSelected: z.boolean(),
+  exclusiveWith: z.array(z.enum(CASH_SCAN_ACTIONS)),
+  requiresReceipt: z.boolean(),
+  maxQuantity: z.number().int().positive(),
+  tint: z.enum(['primary', 'reward', 'base', 'birthday']),
+});
+export type AvailableScanAction = z.infer<typeof AvailableScanAction>;
+
 export const LoyaltyRewardPolicyFields = z.object({
   rewardPolicy: z.enum(['accumulate', 'single_cycle']),
+  accumulationPolicy: z.enum(['accumulate', 'block_at_cap']).optional(),
+  requireReceiptOnRedeem: z.boolean().optional(),
   rewardExpiryDays: z.number().int().positive().nullable(),
   nextRewardExpiresAt: z.string().datetime({ offset: true }).nullable(),
   legacyPendingRewards: z.number().int().nonnegative(),
@@ -290,7 +306,7 @@ export const LoyaltyRewardPolicyFields = z.object({
     z.object({
       rewardName: z.string(),
       quantity: z.number().int().positive(),
-      expiresAt: z.string().datetime({ offset: true }),
+      expiresAt: z.string().datetime({ offset: true }).nullable(),
     }),
   ),
 });
@@ -451,6 +467,7 @@ export const httpModels = {
   UpdateStaffRequest,
   ScanRequest,
   ScanResponse,
+  AvailableScanAction,
   LoyaltyRewardPolicyFields,
   ScanRedemptionConfirmation,
   ScanSealsRequest,
