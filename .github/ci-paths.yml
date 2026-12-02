@@ -43,6 +43,7 @@ landing:
 cash:
   - 'apps/umi-cash/**'
   - '.github/workflows/cash-ci.yml'
+  - '.github/workflows/deploy-cash.yml'
 pos:
   - 'apps/umi-pos/**'
   - '.github/workflows/umi-pos-ios.yml'

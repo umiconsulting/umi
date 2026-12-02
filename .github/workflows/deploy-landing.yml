@@ -11,8 +11,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    # The caller gates this too. Keep the workflow safe on its own.
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' ||
+      github.ref == 'refs/heads/staging' ||
+      github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -35,6 +37,21 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 8aef562d6d0c51b70f1b83fa1d2912a4
-          DEPLOY_BRANCH: ${{ github.head_ref || github.ref_name }}
+          DEPLOY_BRANCH: ${{ github.ref_name }}
         run: |
-          pnpm dlx wrangler@4.129.0 pages deploy apps/umi-landing-page/out --project-name=umi-landing --branch="$DEPLOY_BRANCH" --commit-dirty=true
+          case "$DEPLOY_BRANCH" in
+            main)
+              PAGES_PROJECT=umi-landing
+              ;;
+            staging)
+              PAGES_PROJECT=umi-landing-staging
+              ;;
+            dev)
+              PAGES_PROJECT=umi-landing-dev
+              ;;
+            *)
+              echo "Unsupported landing deploy branch: $DEPLOY_BRANCH" >&2
+              exit 1
+              ;;
+          esac
+          pnpm dlx wrangler@4.157.0 pages deploy apps/umi-landing-page/out --project-name="$PAGES_PROJECT" --branch="$DEPLOY_BRANCH" --commit-dirty=true
