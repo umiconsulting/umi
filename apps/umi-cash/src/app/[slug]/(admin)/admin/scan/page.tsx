@@ -216,9 +216,18 @@ export default function ScanPage() {
     const redeem = selectedActions.has('REDEEM') || selectedActions.has('REDEEM_BASE');
     const singleCycle = preview.card.rewardPolicy === 'single_cycle';
     if (!loyaltyOperation.current.pending && singleCycle && redeem && !receipt.trim()) return;
+    const trimmedReceipt = receipt.trim();
     const request = loyaltyOperation.current.begin({
       qrPayload: lastPayloadRef.current, actions: Array.from(selectedActions),
-      ...(redeem ? { redeemQuantity: selectedActions.has('REDEEM_BASE') || (singleCycle && !preview.card.legacyPendingRewards) ? 1 : Number(redeemQuantity), externalReceiptNumber: receipt.trim() } : {}),
+      ...(redeem
+        ? {
+            redeemQuantity:
+              selectedActions.has('REDEEM_BASE') || (singleCycle && !preview.card.legacyPendingRewards)
+                ? 1
+                : Math.max(1, Number(redeemQuantity) || 1),
+            ...(trimmedReceipt ? { externalReceiptNumber: trimmedReceipt } : {}),
+          }
+        : {}),
     });
     loyaltyBusy.current = true;
     setProcessing(true);
@@ -836,7 +845,7 @@ export default function ScanPage() {
                       })}
                     </div>
 
-                    {(selectedActions.has('REDEEM') || selectedActions.has('REDEEM_BASE')) && (
+                    {preview.card.rewardPolicy === 'single_cycle' && (selectedActions.has('REDEEM') || selectedActions.has('REDEEM_BASE')) && (
                       <div className="u-surface p-3 space-y-2">
                         <label className="block text-sm">Número de recibo
                           <input className="u-input" value={receipt} onChange={(e) => setReceipt(e.target.value)} disabled={processing || loyaltyOperation.current.pending} maxLength={200} />
