@@ -228,6 +228,18 @@ export class CashScanService {
       );
     }
     const enabled = card.reward_policy === 'single_cycle';
+    const profileRows = await this.repo.rewardProfileRows(merchantId, card.id, client);
+    const profile = rewardProfileWithSnapshot(
+      resolveRewardProfile(
+        profileRows.defaultConfig,
+        profileRows.overrideConfig,
+        profileRows.upgradeConfig,
+      ),
+      card,
+    );
+    const visitsRequired = profile.visitsRequired;
+    const rewardName = profile.rewardName;
+
     if (enabled && includesVisit && (includesRedeem || includesRedeemBase)) {
       throw new BadRequestException('Visit and stamp redemption must be separate');
     }
@@ -243,17 +255,21 @@ export class CashScanService {
       }
       if (
         includesRedeem &&
-        card.visits_this_cycle < 9 &&
+        card.visits_this_cycle < visitsRequired &&
         quantity > (card.legacy_pending_rewards ?? 0)
       ) {
         throw new BadRequestException('Quantity exceeds the legacy reward balance');
       }
-      if (includesRedeem && card.visits_this_cycle < 9 && !card.legacy_pending_rewards) {
-        throw new BadRequestException('Upper reward requires nine visits');
+      if (includesRedeem && card.visits_this_cycle < visitsRequired && !card.legacy_pending_rewards) {
+        throw new BadRequestException(`Upper reward requires ${visitsRequired} visits`);
       }
     }
 
-    if (enabled && includesVisit && (card.visit_blocked_reason || card.visits_this_cycle >= 9)) {
+    if (
+      enabled &&
+      includesVisit &&
+      (card.visit_blocked_reason || card.visits_this_cycle >= visitsRequired)
+    ) {
       throw new BadRequestException('Redeem the available reward before another visit');
     }
     // Wallet replay: block a 2nd visit within 60s of a static-barcode scan.
@@ -283,22 +299,6 @@ export class CashScanService {
         tooMany('Ya se registró una visita hoy');
       }
     }
-
-    // The card's reward profile — the café's ladder (standard + optional upgrade)
-    // plus any per-card override. `visitsRequired` is the tier the CYCLE runs to,
-    // so a café on a 7/9 ladder counts to 9 and offers the 7-tier as an early
-    // cash-out, exactly as umi-cash did.
-    const profileRows = await this.repo.rewardProfileRows(merchantId, card.id, client);
-    const profile = rewardProfileWithSnapshot(
-      resolveRewardProfile(
-        profileRows.defaultConfig,
-        profileRows.overrideConfig,
-        profileRows.upgradeConfig,
-      ),
-      card,
-    );
-    const visitsRequired = profile.visitsRequired;
-    const rewardName = profile.rewardName;
 
     const activeBirthday = await this.repo.activeBirthdayReward(merchantId, card.id, client);
     if (includesBirthday && !activeBirthday) {
@@ -332,7 +332,7 @@ export class CashScanService {
       }
       if (
         !isBaseReady(profile, card.visits_this_cycle) ||
-        (enabled && (!card.cycle_reward_available || card.visits_this_cycle > 9))
+        (enabled && (!card.cycle_reward_available || card.visits_this_cycle > visitsRequired))
       ) {
         throw new BadRequestException({
           error: `Aún no llega a ${base.visitsRequired} visitas para ${base.rewardName}`,
@@ -786,9 +786,6 @@ export class CashScanService {
     }
 
     const enabled = card.reward_policy === 'single_cycle';
-    if (enabled && (card.visit_blocked_reason || card.visits_this_cycle + input.seals > 9)) {
-      throw new BadRequestException('Credit exceeds the remaining cycle capacity');
-    }
     // The moment the credit leaves on the card — the legacy seals route wrote one, and
     // it is the pass's only notification channel. Without it the customer's lock screen
     // keeps whatever the last scan said, and (worse) Apple has nothing to fetch.
@@ -802,6 +799,9 @@ export class CashScanService {
       card,
     );
     const required = profile.visitsRequired;
+    if (enabled && (card.visit_blocked_reason || card.visits_this_cycle + input.seals > required)) {
+      throw new BadRequestException('Credit exceeds the remaining cycle capacity');
+    }
     const newVisitsThisCycle = enabled
       ? card.visits_this_cycle + input.seals
       : (card.visits_this_cycle + input.seals) % required;

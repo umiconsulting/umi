@@ -430,6 +430,7 @@ export async function loadMerchantData(ctx) {
     promoDays: cashSettings?.promoDays || base.promoDays || '',
     products: base.products || ctx?.capabilities?.products || {},
     locations: base.locations || ctx?.capabilities?.locations || [],
+    rewardPolicy: rc?.policy ?? { mode: 'accumulate', expiryDays: null, startedAt: null },
     rewardConfig: rc?.active
       ? {
           visitsRequired: rc.active.visitsRequired,
@@ -440,6 +441,7 @@ export async function loadMerchantData(ctx) {
           // The second rung. A partial PATCH that omits it ERASES the ladder:
           // `updateRewardConfig` treats an absent `upgrade` as "single reward".
           upgrade: rc.upgrade ?? null,
+          policy: rc.policy ?? { mode: 'accumulate', expiryDays: null, startedAt: null },
         }
       : null,
   };

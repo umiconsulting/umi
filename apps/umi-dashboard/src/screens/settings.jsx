@@ -304,6 +304,15 @@ const SettingsScreen = () => {
       rewardName: merchant.birthdayRewardName || t`Regalo de cumpleaños`,
     };
     const visitsRequired = clampStampTarget(merchant.rewardConfig?.visitsRequired ?? 10);
+    const loadedPolicy = merchant.rewardConfig?.policy || merchant.rewardPolicy || {
+      mode: 'accumulate',
+      expiryDays: null,
+    };
+    const nextPolicy = {
+      mode: loadedPolicy.mode === 'single_cycle' ? 'single_cycle' : 'accumulate',
+      expiryEnabled: loadedPolicy.mode === 'single_cycle' || loadedPolicy.expiryDays != null,
+      expiryDays: loadedPolicy.expiryDays ?? 30,
+    };
     const nextLoyalty = merchant.rewardConfig
       ? {
           rewardName: (merchant.rewardConfig.rewardName || '').slice(0, MAX_REWARD_NAME_LENGTH),
@@ -314,6 +323,7 @@ const SettingsScreen = () => {
           // `upgrade` as "no second tier", so a partial save would erase both.
           rewardDescription: merchant.rewardConfig.rewardDescription ?? null,
           upgrade: merchant.rewardConfig.upgrade ?? null,
+          policy: nextPolicy,
         }
       : {
           rewardName: t`Recompensa de temporada`,
@@ -321,6 +331,7 @@ const SettingsScreen = () => {
           rewardCost: 0,
           rewardDescription: null,
           upgrade: null,
+          policy: nextPolicy,
         };
     // Parse promoDays "2,3,4" → ['mar','mie','jue']
     const promoNumToId = Object.fromEntries(Object.entries(DOW_NUM).map(([id, n]) => [n, id]));
@@ -1018,6 +1029,85 @@ const SettingsScreen = () => {
                       }
                     />
                   </div>
+                  <div className="field">
+                    <label htmlFor={`${uid}-reward-policy`}>
+                      <Trans>Política de recompensas</Trans>
+                    </label>
+                    <select
+                      id={`${uid}-reward-policy`}
+                      className="input tall"
+                      value={loyalty.policy?.mode || 'accumulate'}
+                      onChange={(e) => {
+                        const mode =
+                          e.target.value === 'single_cycle' ? 'single_cycle' : 'accumulate';
+                        setLoyalty((l) => ({
+                          ...l,
+                          policy: {
+                            mode,
+                            expiryEnabled:
+                              mode === 'single_cycle' ? true : Boolean(l.policy?.expiryEnabled),
+                            expiryDays: l.policy?.expiryDays ?? 30,
+                          },
+                        }));
+                      }}
+                    >
+                      <option value="accumulate">{t`Acumular recompensas`}</option>
+                      <option value="single_cycle">{t`Un ciclo a la vez (exige canje y recibo)`}</option>
+                    </select>
+                  </div>
+                  {(loyalty.policy?.mode || 'accumulate') === 'accumulate' && (
+                    <div className="field">
+                      <label
+                        htmlFor={`${uid}-reward-expiry-enabled`}
+                        style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
+                      >
+                        <input
+                          id={`${uid}-reward-expiry-enabled`}
+                          type="checkbox"
+                          checked={Boolean(loyalty.policy?.expiryEnabled)}
+                          onChange={(e) =>
+                            setLoyalty((l) => ({
+                              ...l,
+                              policy: {
+                                mode: 'accumulate',
+                                expiryEnabled: e.target.checked,
+                                expiryDays: l.policy?.expiryDays ?? 30,
+                              },
+                            }))
+                          }
+                        />
+                        <Trans>Vencen después de cierto número de días</Trans>
+                      </label>
+                    </div>
+                  )}
+                  {(loyalty.policy?.mode === 'single_cycle' || loyalty.policy?.expiryEnabled) && (
+                    <div className="field">
+                      <label htmlFor={`${uid}-reward-expiry-days`}>
+                        <Trans>Días para reclamar el premio</Trans>
+                      </label>
+                      <input
+                        id={`${uid}-reward-expiry-days`}
+                        type="number"
+                        min={1}
+                        max={365}
+                        className="input tall"
+                        value={loyalty.policy?.expiryDays ?? 30}
+                        onChange={(e) =>
+                          setLoyalty((l) => ({
+                            ...l,
+                            policy: {
+                              mode: l.policy?.mode || 'accumulate',
+                              expiryEnabled: true,
+                              expiryDays: Math.max(
+                                1,
+                                Math.min(365, parseInt(e.target.value, 10) || 1),
+                              ),
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
               <SectionSave

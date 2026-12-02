@@ -3,8 +3,13 @@ import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { I } from '@/icons.jsx';
 import { RegionHead } from '@/shell.jsx';
-import { saveCashSettings } from '@/data.jsx';
-import { CASH_DOW, buildCashSettingsPatch, cashSettingsForm } from './cash-settings-model.js';
+import { saveCashSettings, saveRewardConfig } from '@/data.jsx';
+import {
+  CASH_DOW,
+  buildCashSettingsPatch,
+  buildRewardPolicyPatch,
+  cashSettingsForm,
+} from './cash-settings-model.js';
 
 const DOW_LABELS = {
   dom: msg`Dom`,
@@ -81,7 +86,20 @@ export default function CashSettingsScreen({ merchant, loading = false }) {
     setSaved(false);
     setError(null);
     try {
-      await saveCashSettings(buildCashSettingsPatch(form));
+      const cashChanged =
+        !base ||
+        JSON.stringify(buildCashSettingsPatch(form)) !==
+          JSON.stringify(buildCashSettingsPatch(base));
+      const policyChanged =
+        !base ||
+        JSON.stringify(buildRewardPolicyPatch(form)) !==
+          JSON.stringify(buildRewardPolicyPatch(base));
+      if (cashChanged) {
+        await saveCashSettings(buildCashSettingsPatch(form));
+      }
+      if (policyChanged) {
+        await saveRewardConfig({ policy: buildRewardPolicyPatch(form) });
+      }
       setBase(form);
       setSaved(true);
     } catch (err) {
@@ -298,6 +316,84 @@ export default function CashSettingsScreen({ merchant, loading = false }) {
               onChange={() => update('multiSealEnabled', !form.multiSealEnabled)}
             />
           </div>
+        </div>
+
+        <div className="cash-settings-section">
+          <h3 className="cash-section-title">
+            <Trans>Política de recompensas</Trans>
+          </h3>
+          <p className="cash-settings-note">
+            <Trans>
+              Elige si las recompensas se acumulan sin vencimiento o si el cliente debe canjear al
+              completar el ciclo.
+            </Trans>
+          </p>
+          <div className="cash-settings-grid">
+            <div className="field">
+              <label htmlFor={`${uid}-reward-policy`}>
+                <Trans>Modo de recompensas</Trans>
+              </label>
+              <select
+                id={`${uid}-reward-policy`}
+                className="input"
+                value={form.rewardPolicy}
+                onChange={(event) => {
+                  const nextMode = event.target.value;
+                  setSaved(false);
+                  setError(null);
+                  setForm((current) => ({
+                    ...current,
+                    rewardPolicy: nextMode,
+                    rewardExpiryEnabled:
+                      nextMode === 'single_cycle' ? true : current.rewardExpiryEnabled,
+                  }));
+                }}
+              >
+                <option value="accumulate">{t`Acumular recompensas`}</option>
+                <option value="single_cycle">{t`Un ciclo a la vez (exige canje y recibo)`}</option>
+              </select>
+            </div>
+            {(form.rewardPolicy === 'single_cycle' || form.rewardExpiryEnabled) && (
+              <div className="field">
+                <label htmlFor={`${uid}-reward-expiry-days`}>
+                  <Trans>Días para reclamar la recompensa</Trans>
+                </label>
+                <input
+                  id={`${uid}-reward-expiry-days`}
+                  type="number"
+                  min={1}
+                  max={365}
+                  className="input"
+                  value={form.rewardExpiryDays}
+                  onChange={(event) =>
+                    update(
+                      'rewardExpiryDays',
+                      Math.max(1, Math.min(365, parseInt(event.target.value, 10) || 1)),
+                    )
+                  }
+                />
+              </div>
+            )}
+          </div>
+          {form.rewardPolicy === 'accumulate' && (
+            <div className="cash-settings-toggle">
+              <div>
+                <div className="cash-settings-toggle-title">
+                  <Trans>Límite de días para reclamar</Trans>
+                </div>
+                <p className="cash-settings-note">
+                  <Trans>
+                    Después de los días configurados, el cliente ya no podrá reclamar la recompensa.
+                  </Trans>
+                </p>
+              </div>
+              <Switch
+                checked={Boolean(form.rewardExpiryEnabled)}
+                label={t`Límite de días para reclamar`}
+                onChange={() => update('rewardExpiryEnabled', !form.rewardExpiryEnabled)}
+              />
+            </div>
+          )}
         </div>
 
         <div className="cash-settings-save">

@@ -890,12 +890,13 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
     setScanBusy(action);
     setScanError(null);
     try {
+      const trimmedReceipt = receipt.trim();
       const request = operation.current.begin({
         cardNumber: account.cardNumber,
         action,
         ...(action !== 'VISIT'
           ? {
-              externalReceiptNumber: receipt.trim(),
+              ...(trimmedReceipt ? { externalReceiptNumber: trimmedReceipt } : {}),
               redeemQuantity:
                 action === 'REDEEM_BASE' ||
                 (account.rewardPolicy === 'single_cycle' && !account.legacyPendingRewards)
@@ -1084,32 +1085,33 @@ function LoyaltyPanel({ cash, onCredited, scanResult, onScanResult }) {
           <Trans>Canjear {account.baseReward.rewardName}</Trans>
         </button>
       )}
-      {account.pendingRewards > 0 && (
-        <div className="profile-stack" style={{ marginTop: 12 }}>
-          <label>
-            <Trans>Número de recibo</Trans>{' '}
-            <input
-              value={receipt}
-              maxLength={200}
-              disabled={scanBusy != null || !!pendingRequest}
-              onChange={(event) => setReceipt(event.target.value)}
-            />
-          </label>
-          {account.legacyPendingRewards > 0 && (
+      {account.rewardPolicy === 'single_cycle' &&
+        (account.pendingRewards > 0 || account.baseReward?.canRedeem) && (
+          <div className="profile-stack" style={{ marginTop: 12 }}>
             <label>
-              <Trans>Cantidad del saldo anterior</Trans>{' '}
+              <Trans>Número de recibo</Trans>{' '}
               <input
-                type="number"
-                min="1"
-                max={account.legacyPendingRewards}
-                value={redeemQuantity}
+                value={receipt}
+                maxLength={200}
                 disabled={scanBusy != null || !!pendingRequest}
-                onChange={(event) => setRedeemQuantity(event.target.value)}
+                onChange={(event) => setReceipt(event.target.value)}
               />
             </label>
-          )}
-        </div>
-      )}
+            {account.legacyPendingRewards > 0 && (
+              <label>
+                <Trans>Cantidad del saldo anterior</Trans>{' '}
+                <input
+                  type="number"
+                  min="1"
+                  max={account.legacyPendingRewards}
+                  value={redeemQuantity}
+                  disabled={scanBusy != null || !!pendingRequest}
+                  onChange={(event) => setRedeemQuantity(event.target.value)}
+                />
+              </label>
+            )}
+          </div>
+        )}
       {!!pendingRequest && scanBusy == null && (
         <div>
           <p>

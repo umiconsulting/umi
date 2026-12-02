@@ -31,37 +31,58 @@ export function cardPolicyFields(row: RewardPolicyRow) {
   };
 }
 
-/** Render the entitlement's original tier names while it is available. */
+/** Render the entitlement's original tier names and thresholds while it is available. */
 export function rewardProfileWithSnapshot(
   profile: RewardProfile,
   row: RewardPolicyRow,
 ): RewardProfile {
   if (row.reward_policy !== 'single_cycle') return profile;
-  const base = profile.baseTier ?? {
-    visitsRequired: 7,
-    rewardName: profile.rewardName,
-    rewardDescription: profile.rewardDescription,
-    configId: profile.redemptionConfigId,
-  };
+  const topVisitsRequired =
+    row.cycle_reward_available && row.visits_required && row.visits_required > 0
+      ? row.visits_required
+      : profile.visitsRequired;
+  const snapshotBaseVisits =
+    row.cycle_reward_available && row.base_visits_required && row.base_visits_required > 0
+      ? row.base_visits_required
+      : null;
+  const hasSnapshotBase = snapshotBaseVisits !== null && snapshotBaseVisits < topVisitsRequired;
+  const baseSource =
+    profile.baseTier ??
+    (hasSnapshotBase
+      ? {
+          visitsRequired: snapshotBaseVisits,
+          rewardName: row.base_reward_name ?? profile.rewardName,
+          rewardDescription: profile.rewardDescription,
+          configId: profile.redemptionConfigId,
+        }
+      : null);
+  const baseVisitsRequired = baseSource
+    ? (snapshotBaseVisits ?? baseSource.visitsRequired)
+    : null;
+  const baseTier =
+    baseSource && baseVisitsRequired !== null && baseVisitsRequired < topVisitsRequired
+      ? {
+          ...baseSource,
+          visitsRequired: baseVisitsRequired,
+          rewardName: row.cycle_reward_available
+            ? (row.base_reward_name ?? baseSource.rewardName)
+            : baseSource.rewardName,
+        }
+      : null;
   return {
     ...profile,
-    visitsRequired: 9,
+    visitsRequired: topVisitsRequired,
     rewardName: row.cycle_reward_available
       ? (row.reward_name ?? profile.rewardName)
       : profile.rewardName,
-    baseTier: {
-      ...base,
-      visitsRequired: 7,
-      rewardName: row.cycle_reward_available
-        ? (row.base_reward_name ?? base.rewardName)
-        : base.rewardName,
-    },
+    baseTier,
   };
 }
 
 export type PolicyPresentation = {
   availableRewards?: { rewardName: string; quantity: number; expiresAt: string }[];
   rewardPolicy?: string;
+  rewardExpiryDays?: number | null;
   nextRewardExpiresAt?: string | null;
   merchantTimezone?: string;
   legacyPendingRewards?: number;
@@ -118,7 +139,11 @@ export function policyRewardCopy(
     }).format(new Date(item.expiresAt));
     lines.push(`${item.quantity} × ${item.rewardName}. Vence: ${expiry}.`);
   }
-  lines.push('Conservas las visitas que sobren. El plazo de 30 días empieza al llegar a 7.');
+  const expiryDays = data.rewardExpiryDays ?? 30;
+  const triggerVisits = data.baseReward ? data.baseReward.visitsRequired : data.visitsRequired;
+  lines.push(
+    `Conservas las visitas que sobren. El plazo de ${expiryDays} días empieza al llegar a ${triggerVisits}.`,
+  );
   return { header: 'TU RECOMPENSA', body: lines.join(' ') };
 }
 

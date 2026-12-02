@@ -215,9 +215,18 @@ export default function ScanPage() {
     const redeem = selectedActions.has('REDEEM') || selectedActions.has('REDEEM_BASE');
     const singleCycle = preview.card.rewardPolicy === 'single_cycle';
     if (!loyaltyOperation.current.pending && singleCycle && redeem && !receipt.trim()) return;
+    const trimmedReceipt = receipt.trim();
     const request = loyaltyOperation.current.begin({
       qrPayload: lastPayloadRef.current, actions: Array.from(selectedActions),
-      ...(redeem ? { redeemQuantity: selectedActions.has('REDEEM_BASE') || (singleCycle && !preview.card.legacyPendingRewards) ? 1 : Number(redeemQuantity), externalReceiptNumber: receipt.trim() } : {}),
+      ...(redeem
+        ? {
+            redeemQuantity:
+              selectedActions.has('REDEEM_BASE') || (singleCycle && !preview.card.legacyPendingRewards)
+                ? 1
+                : Math.max(1, Number(redeemQuantity) || 1),
+            ...(trimmedReceipt ? { externalReceiptNumber: trimmedReceipt } : {}),
+          }
+        : {}),
     });
     loyaltyBusy.current = true;
     setProcessing(true);
@@ -562,7 +571,11 @@ export default function ScanPage() {
               {preview.card.nextRewardExpiresAt && <p>Vence: {rewardExpiryLabel(preview.card.nextRewardExpiresAt, preview.card.merchantTimezone)} ({preview.card.merchantTimezone}).</p>}
               {preview.card.availableRewards?.map((item, index) => <p key={index}>{item.quantity} × {item.rewardName} · Vence: {rewardExpiryLabel(item.expiresAt, preview.card.merchantTimezone)}</p>)}
               <p>Elige una recompensa.</p>
-              <p>Usa 7 visitas para el primer premio o 9 para el segundo. Conserva las que sobren.</p>
+              <p>
+                {preview.card.baseReward
+                  ? `Usa ${preview.card.baseReward.visitsRequired} visitas para ${preview.card.baseReward.rewardName} o ${preview.card.visitsRequired} para ${preview.card.rewardName}. Conserva las que sobren.`
+                  : `Al llegar a ${preview.card.visitsRequired} visitas puedes canjear ${preview.card.rewardName}. Conserva las que sobren.`}
+              </p>
             </div>
           )}
           {/* Daily visit cap notice — without this the only trace was the greyed-out
@@ -771,7 +784,7 @@ export default function ScanPage() {
                     label: 'Canjear recompensa',
                     sublabel: preview.card.rewardPolicy === 'single_cycle' && !preview.card.legacyPendingRewards ? `${preview.card.rewardName} · ${rewardVisitCostLabel(preview.card.visitsThisCycle, preview.card.visitsRequired)}` : preview.card.pendingRewardName ?? preview.card.rewardName,
                     disabled: redeemDisabled,
-                    disabledHint: redeemDisabled ? (preview.card.rewardPolicy === 'single_cycle' && !preview.card.legacyPendingRewards && preview.card.visitsThisCycle < 9 ? 'Disponible a las 9 visitas' : 'Sin recompensas pendientes') : undefined,
+                    disabledHint: redeemDisabled ? (preview.card.rewardPolicy === 'single_cycle' && !preview.card.legacyPendingRewards && preview.card.visitsThisCycle < preview.card.visitsRequired ? `Disponible a las ${preview.card.visitsRequired} visitas` : 'Sin recompensas pendientes') : undefined,
                     tint: 'amber',
                   },
                 ];
@@ -835,7 +848,7 @@ export default function ScanPage() {
                       })}
                     </div>
 
-                    {(selectedActions.has('REDEEM') || selectedActions.has('REDEEM_BASE')) && (
+                    {preview.card.rewardPolicy === 'single_cycle' && (selectedActions.has('REDEEM') || selectedActions.has('REDEEM_BASE')) && (
                       <div className="u-surface p-3 space-y-2">
                         <label className="block text-sm">Número de recibo
                           <input className="u-input" value={receipt} onChange={(e) => setReceipt(e.target.value)} disabled={processing || loyaltyOperation.current.pending} maxLength={200} />
@@ -863,7 +876,7 @@ export default function ScanPage() {
               {tenant.multiSealEnabled && (
                 <button
                   onClick={() => setShowSeals(true)}
-                  disabled={processing || loyaltyOperation.current.pending || !!preview.card.visitBlockedReason || (preview.card.rewardPolicy === 'single_cycle' && preview.card.visitsThisCycle >= 9)}
+                  disabled={processing || loyaltyOperation.current.pending || !!preview.card.visitBlockedReason || (preview.card.rewardPolicy === 'single_cycle' && preview.card.visitsThisCycle >= preview.card.visitsRequired)}
                   className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl bg-coffee-brand text-white font-semibold text-sm disabled:opacity-40 hover:opacity-90 transition-opacity"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

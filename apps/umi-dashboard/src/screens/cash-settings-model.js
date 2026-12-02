@@ -37,6 +37,8 @@ export function promoDaysToNumbers(days) {
 const dateOnly = (value) => (value ? String(value).slice(0, 10) : '');
 
 export function cashSettingsForm(merchant) {
+  const policy = merchant?.rewardConfig?.policy || merchant?.rewardPolicy || null;
+  const rewardPolicy = policy?.mode === 'single_cycle' ? 'single_cycle' : 'accumulate';
   return {
     primaryColor: merchant?.primaryColor || '#B5605A',
     secondaryColor: merchant?.secondaryColor || '#E8C9A3',
@@ -49,6 +51,9 @@ export function cashSettingsForm(merchant) {
     selfRegistration: merchant?.selfRegistration !== false,
     topupEnabled: merchant?.topupEnabled !== false,
     multiSealEnabled: merchant?.multiSealEnabled !== false,
+    rewardPolicy,
+    rewardExpiryEnabled: rewardPolicy === 'single_cycle' || policy?.expiryDays != null,
+    rewardExpiryDays: policy?.expiryDays ?? 30,
   };
 }
 
@@ -66,4 +71,12 @@ export function buildCashSettingsPatch(form) {
     topupEnabled: Boolean(form.topupEnabled),
     multiSealEnabled: Boolean(form.multiSealEnabled),
   };
+}
+
+export function buildRewardPolicyPatch(form) {
+  const days = Math.max(1, Math.min(365, parseInt(form.rewardExpiryDays, 10) || 30));
+  if (form.rewardPolicy === 'single_cycle') {
+    return { mode: 'single_cycle', expiryDays: days };
+  }
+  return { mode: 'accumulate', expiryDays: form.rewardExpiryEnabled ? days : null };
 }

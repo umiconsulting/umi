@@ -797,16 +797,32 @@ describe('scan transaction guards', () => {
 });
 
 describe('single cycle credit guards', () => {
-  it('refuses excess stamps without a partial credit', async () => {
+  it('refuses excess stamps beyond the merchant threshold without a partial credit', async () => {
     const h = make();
     h.cards.findCard.mockResolvedValue({
       ...CARD,
       reward_policy: 'single_cycle',
       visits_this_cycle: 8,
     });
+    // Default merchant has visits_required = 10: 8 + 3 = 11 exceeds capacity.
+    await expect(h.svc.seals('t1', 'u1', { cardId: CARD.id, seals: 3 })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    // For a 7/9 ladder merchant, 8 + 2 = 10 exceeds capacity (9).
+    h.repo.rewardProfileRows.mockResolvedValue(LADDER_ROWS);
     await expect(h.svc.seals('t1', 'u1', { cardId: CARD.id, seals: 2 })).rejects.toBeInstanceOf(
       BadRequestException,
     );
+  });
+  it('allows reaching a 10-stamp merchant threshold under single_cycle', async () => {
+    const h = make();
+    h.cards.findCard.mockResolvedValue({
+      ...CARD,
+      reward_policy: 'single_cycle',
+      visits_this_cycle: 9,
+    });
+    const res = await h.svc.scan('t1', 'u1', { qrPayload: 'jwt', action: 'VISIT' });
+    expect(res.success).toBe(true);
   });
   it('refuses credits while legacy rewards block visits', async () => {
     const h = make();

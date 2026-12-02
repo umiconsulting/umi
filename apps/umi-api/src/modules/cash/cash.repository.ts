@@ -504,7 +504,16 @@ export class CashRepository {
   async rewardConfig(
     merchantId: string,
     client?: PoolClient,
-  ): Promise<{ active: Row[]; upgrade: Row[]; history: Row[] }> {
+  ): Promise<{
+    active: Row[];
+    upgrade: Row[];
+    history: Row[];
+    policy: {
+      mode: 'accumulate' | 'single_cycle';
+      expiryDays: number | null;
+      startedAt: string | null;
+    };
+  }> {
     // Maps build-v3's loyalty_reward onto the frozen umi-cash response names.
     // activated_at was dropped — each config save inserts a NEW row, so created_at
     // IS the activation moment; both "activatedAt" and "createdAt" read from it.
@@ -518,7 +527,7 @@ export class CashRepository {
       rewardCostCentavos: Number(r.rewardCostCentavos ?? 0),
     });
     const work = async (c: PoolClient) => {
-      const [active, upgrade, history] = await Promise.all([
+      const [active, upgrade, history, policyRows] = await Promise.all([
         c.query<Row>(
           `SELECT ${select} FROM merchant.loyalty_reward
            WHERE merchant_id = $1::uuid AND active = true AND type = 'stamps_free_item'
@@ -540,11 +549,74 @@ export class CashRepository {
            ORDER BY created_at DESC NULLS LAST LIMIT 10`,
           [merchantId],
         ),
+        c.query<{ mode: string; expiry_days: number | null; started_at: Date | string | null }>(
+          `SELECT mode, expiry_days, started_at
+             FROM merchant.loyalty_reward_policy
+            WHERE merchant_id = $1::uuid`,
+          [merchantId],
+        ),
       ]);
+      const policyRow = policyRows.rows[0];
       return {
         active: active.rows.map(toApi),
         upgrade: upgrade.rows.map(toApi),
         history: history.rows.map(toApi),
+        policy: {
+          mode:
+            policyRow?.mode === 'single_cycle'
+              ? ('single_cycle' as const)
+              : ('accumulate' as const),
+          expiryDays:
+            policyRow?.expiry_days !== null && policyRow?.expiry_days !== undefined
+              ? Number(policyRow.expiry_days)
+              : null,
+          startedAt: policyRow?.started_at ? new Date(policyRow.started_at).toISOString() : null,
+        },
+      };
+    };
+    return client ? work(client) : this.pg.withMerchant(work);
+  }
+
+  async upsertRewardPolicy(
+    merchantId: string,
+    policy: { mode: 'accumulate' | 'single_cycle'; expiryDays: number | null },
+    client?: PoolClient,
+  ): Promise<{
+    mode: 'accumulate' | 'single_cycle';
+    expiryDays: number | null;
+    startedAt: string | null;
+  }> {
+    const work = async (c: PoolClient) => {
+      await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`reward_config:${merchantId}`]);
+      if (policy.mode === 'single_cycle') {
+        await c.query(`SELECT merchant.activate_single_cycle_reward_policy($1::uuid, $2::int)`, [
+          merchantId,
+          policy.expiryDays ?? 30,
+        ]);
+      } else {
+        await c.query(`SELECT merchant.configure_accumulate_reward_policy($1::uuid, $2::int)`, [
+          merchantId,
+          policy.expiryDays ?? null,
+        ]);
+      }
+      const { rows } = await c.query<{
+        mode: string;
+        expiry_days: number | null;
+        started_at: Date | string | null;
+      }>(
+        `SELECT mode, expiry_days, started_at
+           FROM merchant.loyalty_reward_policy
+          WHERE merchant_id = $1::uuid`,
+        [merchantId],
+      );
+      const row = rows[0];
+      return {
+        mode: row?.mode === 'single_cycle' ? ('single_cycle' as const) : ('accumulate' as const),
+        expiryDays:
+          row?.expiry_days !== null && row?.expiry_days !== undefined
+            ? Number(row.expiry_days)
+            : null,
+        startedAt: row?.started_at ? new Date(row.started_at).toISOString() : null,
       };
     };
     return client ? work(client) : this.pg.withMerchant(work);
@@ -717,6 +789,10 @@ export class CashRepository {
         rewardDescription: string | null;
         rewardCostCentavos: number;
       } | null;
+      policy?: {
+        mode: 'accumulate' | 'single_cycle';
+        expiryDays: number | null;
+      };
     },
     client?: PoolClient,
   ): Promise<Row> {
@@ -867,6 +943,10 @@ export class CashRepository {
             AND NOT EXISTS(SELECT 1 FROM merchant.loyalty_reward_policy rp WHERE rp.merchant_id=ca.merchant_id AND rp.mode='single_cycle')`,
         [merchantId, Math.max(1, previousCycleThreshold), Math.max(1, nextThreshold)],
       );
+
+      if (data.policy) {
+        await this.upsertRewardPolicy(merchantId, data.policy, c);
+      }
 
       return {
         ...rows[0],

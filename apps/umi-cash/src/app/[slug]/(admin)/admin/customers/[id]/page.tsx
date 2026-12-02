@@ -341,7 +341,9 @@ export default function CustomerDetailPage() {
         {customer.availableRewards?.map((item, index) => <p key={index}>{item.quantity} × {item.rewardName} · Vence: {rewardExpiryLabel(item.expiresAt, customer.merchantTimezone)}</p>)}
         {customer.baseReward?.ready && <p>{customer.baseReward.rewardName}: {rewardVisitCostLabel(customer.visitsThisCycle, customer.baseReward.visitsRequired)}</p>}
             {customer.cycleRewardAvailable && customer.visitsThisCycle >= customer.visitsRequired && <p>{customer.rewardName}: {rewardVisitCostLabel(customer.visitsThisCycle, customer.visitsRequired)}</p>}
-            <p>Conservas las visitas que sobren. El plazo de 30 días empieza al llegar a 7.</p>
+            <p>
+              Conservas las visitas que sobren. El plazo de {customer.rewardExpiryDays ?? 30} días empieza al llegar a {customer.baseReward?.visitsRequired ?? customer.visitsRequired}.
+            </p>
       </div>}
       {customer.pendingRewards > 0 && (
         <div className="u-surface p-5 mb-4" style={{ borderColor: 'var(--color-brand)' }}>

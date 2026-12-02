@@ -406,12 +406,17 @@ export class CashReadService {
   async getRewardConfig(merchantId: string): Promise<Row> {
     // `upgrade` is the second rung of the café's ladder, and the Rewards screen
     // reads `data.upgrade` to draw it. See CashRepository.rewardConfig.
-    const { active, upgrade, history } = await this.repo.rewardConfig(merchantId);
-    return { active: active[0] || null, upgrade: upgrade[0] || null, history };
+    const { active, upgrade, history, policy } = await this.repo.rewardConfig(merchantId);
+    return {
+      active: active[0] || null,
+      upgrade: upgrade[0] || null,
+      history,
+      policy: policy ?? { mode: 'accumulate', expiryDays: null, startedAt: null },
+    };
   }
 
   /**
-   * Save the reward ladder.
+   * Save the reward ladder and/or the merchant's reward policy.
    *
    * `PUT` replaces the whole configuration: an absent `upgrade` turns a ladder
    * off, and an absent `rewardDescription` clears it. `PATCH` is partial: a field
@@ -431,10 +436,27 @@ export class CashReadService {
     const programId = await this.programId(merchantId);
     if (!programId) throw new BadRequestException('merchant has no loyalty program');
 
+    const policy = this.parseRewardPolicy(body.policy);
+
     if (mode === 'replace') {
-      const data = this.rewardWriteData(body, null, 'replace');
+      const data = this.rewardWriteData(body, null, 'replace', policy);
       const newConfig = await this.repo.upsertRewardConfig(merchantId, programId, data);
-      return { ok: true, newConfig };
+      return { ok: true, newConfig, ...(policy ? { policy } : {}) };
+    }
+
+    const isPolicyOnlyPatch =
+      policy !== undefined &&
+      body.visitsRequired === undefined &&
+      body.rewardName === undefined &&
+      body.rewardDescription === undefined &&
+      body.rewardCostCentavos === undefined &&
+      body.upgrade === undefined;
+
+    if (isPolicyOnlyPatch) {
+      return this.repo.withRewardConfigLock(merchantId, async (client) => {
+        const savedPolicy = await this.repo.upsertRewardPolicy(merchantId, policy, client);
+        return { ok: true, policy: savedPolicy };
+      });
     }
 
     return this.repo.withRewardConfigLock(merchantId, async (client) => {
@@ -443,16 +465,47 @@ export class CashReadService {
         body,
         { active: active[0] ?? null, upgrade: upgrade[0] ?? null },
         'patch',
+        policy,
       );
       const newConfig = await this.repo.upsertRewardConfig(merchantId, programId, data, client);
-      return { ok: true, newConfig };
+      return { ok: true, newConfig, ...(policy ? { policy } : {}) };
     });
+  }
+
+  private parseRewardPolicy(
+    raw: unknown,
+  ): { mode: 'accumulate' | 'single_cycle'; expiryDays: number | null } | undefined {
+    if (raw === undefined) return undefined;
+    if (!raw || typeof raw !== 'object') {
+      throw new BadRequestException('policy must be an object');
+    }
+    const candidate = raw as { mode?: unknown; expiryDays?: unknown };
+    if (candidate.mode !== 'accumulate' && candidate.mode !== 'single_cycle') {
+      throw new BadRequestException("policy.mode must be 'accumulate' or 'single_cycle'");
+    }
+    if (candidate.mode === 'accumulate') {
+      if (candidate.expiryDays === undefined || candidate.expiryDays === null || candidate.expiryDays === '') {
+        return { mode: 'accumulate', expiryDays: null };
+      }
+      const expiryDays = parseInt(String(candidate.expiryDays), 10);
+      if (!Number.isInteger(expiryDays) || expiryDays < 1 || expiryDays > 365) {
+        throw new BadRequestException('policy.expiryDays must be an integer between 1 and 365');
+      }
+      return { mode: 'accumulate', expiryDays };
+    }
+    const daysRaw = candidate.expiryDays === undefined || candidate.expiryDays === null ? 30 : candidate.expiryDays;
+    const expiryDays = parseInt(String(daysRaw), 10);
+    if (!Number.isInteger(expiryDays) || expiryDays < 1 || expiryDays > 365) {
+      throw new BadRequestException('policy.expiryDays must be an integer between 1 and 365');
+    }
+    return { mode: 'single_cycle', expiryDays };
   }
 
   private rewardWriteData(
     body: Row,
     current: { active: Row | null; upgrade: Row | null } | null,
     mode: 'replace' | 'patch',
+    policy?: { mode: 'accumulate' | 'single_cycle'; expiryDays: number | null },
   ): {
     visitsRequired: number;
     rewardName: string;
@@ -464,6 +517,10 @@ export class CashReadService {
       rewardDescription: string | null;
       rewardCostCentavos: number;
     } | null;
+    policy?: {
+      mode: 'accumulate' | 'single_cycle';
+      expiryDays: number | null;
+    };
   } {
     const { visitsRequired, rewardName, rewardDescription, rewardCostCentavos, upgrade } = body;
     if (!visitsRequired || !rewardName) {
@@ -537,6 +594,7 @@ export class CashReadService {
       rewardDescription: effectiveDescription,
       rewardCostCentavos: effectiveCost,
       upgrade: upgradeTier,
+      ...(policy ? { policy } : {}),
     };
   }
 

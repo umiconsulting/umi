@@ -67,7 +67,8 @@ export async function expireCycleReward(
   merchantId: string,
   cardId: string,
 ): Promise<{ changed: boolean; units: number }> {
-  if ((await getRewardExpiryPolicy(c, merchantId)).mode !== 'single_cycle')
+  const policy = await getRewardExpiryPolicy(c, merchantId);
+  if (policy.mode !== 'single_cycle' && policy.days === null)
     return { changed: false, units: 0 };
   const { rows } = await c.query<{
     source: string;
@@ -121,9 +122,11 @@ export async function syncCycleReward(
       );
     return { changed, entitlementId: unit.id };
   }
+  const topRequired = input.profile.visitsRequired;
   const base = input.profile.baseTier;
-  if (progress < 7) return { changed: false, entitlementId: null };
-  if (progress > 9) throw new BadRequestException('Single cycle capacity exceeded');
+  const baseRequired = base?.visitsRequired ?? topRequired;
+  if (progress < baseRequired) return { changed: false, entitlementId: null };
+  if (progress > topRequired) throw new BadRequestException('Single cycle capacity exceeded');
   const { rows } = await c.query<{ id: string }>(
     `INSERT INTO merchant.loyalty_reward_entitlement(merchant_id,card_id,source,cycle_anchor,eligible_at,expires_at,tier,base_reward_id,base_reward_name,base_reward_description,base_visits_required,top_reward_id,top_reward_name,top_reward_description,top_visits_required)
     VALUES($1::uuid,$2::uuid,'cycle',$3,statement_timestamp(),statement_timestamp()+make_interval(days=>$4),$5,$6::uuid,$7,$8,$9,$10::uuid,$11,$12,$13) RETURNING id::text`,
@@ -132,15 +135,15 @@ export async function syncCycleReward(
       input.cardId,
       card.cycle_anchor,
       policy.days,
-      progress >= 9 ? 'top' : 'base',
+      progress >= topRequired ? 'top' : 'base',
       base?.configId ?? input.profile.redemptionConfigId,
       base?.rewardName ?? input.profile.rewardName,
       base?.rewardDescription ?? input.profile.rewardDescription,
-      7,
+      baseRequired,
       input.profile.redemptionConfigId,
       input.profile.rewardName,
       input.profile.rewardDescription,
-      9,
+      topRequired,
     ],
   );
   await c.query(
@@ -224,7 +227,7 @@ export async function redeemRewardEntitlements(
     if (
       liveCycle &&
       (unit.lifetime_total - unit.card_anchor < consumed ||
-        unit.lifetime_total - unit.card_anchor > 9)
+        unit.lifetime_total - unit.card_anchor > unit.top_visits_required)
     )
       throw new BadRequestException('Selected reward visits are unavailable');
     const { rows: redemptions } = await c.query<{ id: string }>(
@@ -308,4 +311,106 @@ export async function restoreRewardEntitlement(
     [merchantId, row.id, row.claimed_tier],
   );
   return { linked: true, expired: row.expired, changed: true };
+}
+
+export async function grantAccumulatedRewards(
+  c: PoolClient,
+  input: {
+    merchantId: string;
+    cardId: string;
+    count: number;
+    profile: RewardProfile;
+  },
+): Promise<number> {
+  if (input.count <= 0) return 0;
+  const policy = await getRewardExpiryPolicy(c, input.merchantId);
+  if (policy.mode !== 'accumulate' || policy.days === null) return 0;
+  const topRequired = input.profile.visitsRequired;
+  const base = input.profile.baseTier;
+  const baseRequired = base?.visitsRequired ?? topRequired;
+  for (let i = 0; i < input.count; i++) {
+    await c.query(
+      `INSERT INTO merchant.loyalty_reward_entitlement(
+        merchant_id, card_id, source, eligible_at, expires_at, tier,
+        base_reward_id, base_reward_name, base_reward_description, base_visits_required,
+        top_reward_id, top_reward_name, top_reward_description, top_visits_required
+      ) VALUES (
+        $1::uuid, $2::uuid, 'earned', statement_timestamp(),
+        statement_timestamp() + make_interval(days => $3), 'top',
+        $4::uuid, $5, $6, $7, $8::uuid, $9, $10, $11
+      )`,
+      [
+        input.merchantId,
+        input.cardId,
+        policy.days,
+        base?.configId ?? input.profile.redemptionConfigId,
+        base?.rewardName ?? input.profile.rewardName,
+        base?.rewardDescription ?? input.profile.rewardDescription,
+        baseRequired,
+        input.profile.redemptionConfigId,
+        input.profile.rewardName,
+        input.profile.rewardDescription,
+        topRequired,
+      ],
+    );
+  }
+  return input.count;
+}
+
+export async function redeemAccumulatedEntitlement(
+  c: PoolClient,
+  input: {
+    merchantId: string;
+    cardId: string;
+    redemptionId: string;
+    commandId?: string | null;
+    externalReceiptNumber?: string | null;
+  },
+): Promise<void> {
+  const policy = await getRewardExpiryPolicy(c, input.merchantId);
+  if (policy.mode !== 'accumulate' || policy.days === null) return;
+  await expireCycleReward(c, input.merchantId, input.cardId);
+  const { rows } = await c.query<{
+    id: string;
+    tier: string;
+    recovery: boolean;
+    recovery_tier: string | null;
+  }>(
+    `SELECT id::text, tier, recovery, recovery_tier
+       FROM merchant.loyalty_reward_entitlement
+      WHERE merchant_id = $1::uuid
+        AND card_id = $2::uuid
+        AND redeemed_at IS NULL
+        AND expired_at IS NULL
+        AND expires_at > clock_timestamp()
+      ORDER BY expires_at, created_at, id
+      LIMIT 1
+      FOR UPDATE`,
+    [input.merchantId, input.cardId],
+  );
+  const unit = rows[0];
+  if (!unit) {
+    throw new BadRequestException({ error: 'No hay recompensas vigentes para canjear' });
+  }
+  const claimedTier = unit.recovery ? (unit.recovery_tier ?? unit.tier) : unit.tier;
+  await c.query(
+    `INSERT INTO merchant.loyalty_reward_redemption_link(
+      merchant_id, redemption_id, entitlement_id, command_id,
+      external_receipt_number, claimed_tier, stamps_consumed
+    ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, 0)`,
+    [
+      input.merchantId,
+      input.redemptionId,
+      unit.id,
+      input.commandId ?? null,
+      input.externalReceiptNumber?.trim() || null,
+      claimedTier,
+    ],
+  );
+  await c.query(
+    `UPDATE merchant.loyalty_reward_entitlement
+        SET redeemed_at = clock_timestamp()
+      WHERE merchant_id = $1::uuid AND id = $2::uuid`,
+    [input.merchantId, unit.id],
+  );
 }

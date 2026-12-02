@@ -46,7 +46,12 @@ export function rewardVisitCostLabel(visits: number, cost: number) {
 }
 
 export function defaultLoyaltyActions(card: { visitLimitReached?: boolean; visitBlockedReason?: string | null; rewardPolicy?: string; visitsThisCycle?: number; visitsRequired?: number }) {
-  const blocked = card.visitLimitReached || card.visitBlockedReason || (card.rewardPolicy === 'single_cycle' && (card.visitsThisCycle ?? 0) >= (card.visitsRequired ?? 9));
+  const blocked =
+    card.visitLimitReached ||
+    card.visitBlockedReason ||
+    (card.rewardPolicy === 'single_cycle' &&
+      typeof card.visitsRequired === 'number' &&
+      (card.visitsThisCycle ?? 0) >= card.visitsRequired);
   return new Set<string>(blocked ? [] : ['VISIT']);
 }
 

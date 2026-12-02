@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildCashSettingsPatch,
+  buildRewardPolicyPatch,
   cashSettingsForm,
   parsePromoDays,
   promoDaysToNumbers,
@@ -73,5 +74,34 @@ describe('Cash settings model', () => {
   it('parses and serializes the API day codes', () => {
     expect(parsePromoDays('0,6')).toEqual(['dom', 'sab']);
     expect(promoDaysToNumbers(['dom', 'sab'])).toBe('0,6');
+  });
+
+  it('builds the reward policy patch separately from Cash settings', () => {
+    expect(buildRewardPolicyPatch(cashSettingsForm(merchant))).toEqual({
+      mode: 'accumulate',
+      expiryDays: null,
+    });
+    expect(
+      buildRewardPolicyPatch(
+        cashSettingsForm({
+          ...merchant,
+          rewardPolicy: { mode: 'accumulate', expiryDays: 60 },
+        }),
+      ),
+    ).toEqual({
+      mode: 'accumulate',
+      expiryDays: 60,
+    });
+    expect(
+      buildRewardPolicyPatch(
+        cashSettingsForm({
+          ...merchant,
+          rewardPolicy: { mode: 'single_cycle', expiryDays: 45 },
+        }),
+      ),
+    ).toEqual({
+      mode: 'single_cycle',
+      expiryDays: 45,
+    });
   });
 });

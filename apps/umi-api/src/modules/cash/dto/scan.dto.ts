@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -15,9 +16,10 @@ import {
 
 /**
  * The four actions the register can commit. Under the single-cycle policy,
- * REDEEM_BASE consumes seven visits and REDEEM consumes nine for the top reward.
- * At nine, either action selects one reward from the same entitlement.
- * Disabled merchants retain their existing ladder behavior.
+ * REDEEM_BASE consumes the base tier visits and REDEEM consumes the top tier
+ * visits for the cycle reward. At the top threshold, either action selects one
+ * reward from the same entitlement. Disabled merchants retain their existing
+ * ladder behavior.
  */
 const ACTIONS = ['VISIT', 'REDEEM', 'REDEEM_BASE', 'BIRTHDAY_REDEEM'] as const;
 type ScanAction = (typeof ACTIONS)[number];
@@ -43,12 +45,22 @@ export class ScanDto {
   @Max(50)
   redeemQuantity?: number;
 
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  })
   @IsOptional()
   @IsString()
   @MinLength(1)
   @MaxLength(200)
   externalReceiptNumber?: string;
 
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  })
   @IsOptional()
   @IsString()
   @MinLength(8)
@@ -92,6 +104,11 @@ export class ScanSealsDto {
    * Makes a retried credit land once. Short keys are refused because the whole
    * guarantee rests on the key being unguessably unique per action.
    */
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  })
   @IsOptional()
   @IsString()
   @MinLength(8)

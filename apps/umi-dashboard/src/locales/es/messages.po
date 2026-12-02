@@ -2057,6 +2057,10 @@ msgid "Confirmar operación ({selectedCount}) →"
 msgstr "Confirmar operación ({selectedCount}) →"
 
 #: src/screens/cash-settings.jsx
+#~ msgid "Vigencia de la recompensa (días)"
+#~ msgstr "Vigencia de la recompensa (días)"
+
+#: src/screens/cash-settings.jsx
 #: src/screens/hours.jsx
 #: src/screens/settings.jsx
 msgid "Dom"
@@ -2214,6 +2218,41 @@ msgstr "Sellos múltiples"
 #: src/screens/cash-settings.jsx
 msgid "Permite más de un sello por visita cuando la promoción lo indica."
 msgstr "Permite más de un sello por visita cuando la promoción lo indica."
+
+#: src/screens/cash-settings.jsx
+#: src/screens/settings.jsx
+msgid "Política de recompensas"
+msgstr "Política de recompensas"
+
+#: src/screens/cash-settings.jsx
+msgid "Elige si las recompensas se acumulan sin vencimiento o si el cliente debe canjear al completar el ciclo."
+msgstr "Elige si las recompensas se acumulan sin vencimiento o si el cliente debe canjear al completar el ciclo."
+
+#: src/screens/cash-settings.jsx
+msgid "Modo de recompensas"
+msgstr "Modo de recompensas"
+
+#: src/screens/cash-settings.jsx
+#: src/screens/settings.jsx
+msgid "Acumular recompensas"
+msgstr "Acumular recompensas"
+
+#: src/screens/cash-settings.jsx
+#: src/screens/settings.jsx
+msgid "Un ciclo a la vez (exige canje y recibo)"
+msgstr "Un ciclo a la vez (exige canje y recibo)"
+
+#: src/screens/cash-settings.jsx
+msgid "Días para reclamar la recompensa"
+msgstr "Días para reclamar la recompensa"
+
+#: src/screens/cash-settings.jsx
+msgid "Límite de días para reclamar"
+msgstr "Límite de días para reclamar"
+
+#: src/screens/cash-settings.jsx
+msgid "Después de los días configurados, el cliente ya no podrá reclamar la recompensa."
+msgstr "Después de los días configurados, el cliente ya no podrá reclamar la recompensa."
 
 #: src/screens/cash-settings.jsx
 #: src/screens/settings-inventory-alerts.jsx
@@ -11750,6 +11789,10 @@ msgstr "Selecciona los días en que sueles comprar."
 #~ msgstr "Alta de clientes"
 
 #: src/screens/settings.jsx
+#~ msgid "Vigencia del premio (días)"
+#~ msgstr "Vigencia del premio (días)"
+
+#: src/screens/settings.jsx
 msgid "Casual"
 msgstr "Casual"
 
@@ -11953,6 +11996,14 @@ msgstr "Visitas necesarias"
 #: src/screens/settings.jsx
 msgid "Costo del premio · MXN"
 msgstr "Costo del premio · MXN"
+
+#: src/screens/settings.jsx
+msgid "Vencen después de cierto número de días"
+msgstr "Vencen después de cierto número de días"
+
+#: src/screens/settings.jsx
+msgid "Días para reclamar el premio"
+msgstr "Días para reclamar el premio"
 
 #: src/screens/settings.jsx
 msgid "Vista previa"

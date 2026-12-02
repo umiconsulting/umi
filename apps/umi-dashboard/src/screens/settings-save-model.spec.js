@@ -132,4 +132,30 @@ describe('settings save split', () => {
     expect(reward.upgrade).toBeNull();
     expect(reward.rewardDescription).toBeNull();
   });
+
+  it('includes reward policy when present on loyalty state', () => {
+    const { reward } = buildSettingsSaves({
+      ...base,
+      loyalty: { ...base.loyalty, policy: { mode: 'single_cycle', expiryDays: 45 } },
+    });
+    expect(reward.policy).toEqual({ mode: 'single_cycle', expiryDays: 45 });
+
+    const { reward: accumulateWithExpiry } = buildSettingsSaves({
+      ...base,
+      loyalty: {
+        ...base.loyalty,
+        policy: { mode: 'accumulate', expiryEnabled: true, expiryDays: 60 },
+      },
+    });
+    expect(accumulateWithExpiry.policy).toEqual({ mode: 'accumulate', expiryDays: 60 });
+
+    const { reward: accumulateNoExpiry } = buildSettingsSaves({
+      ...base,
+      loyalty: {
+        ...base.loyalty,
+        policy: { mode: 'accumulate', expiryEnabled: false, expiryDays: 60 },
+      },
+    });
+    expect(accumulateNoExpiry.policy).toEqual({ mode: 'accumulate', expiryDays: null });
+  });
 });

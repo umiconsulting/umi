@@ -71,6 +71,19 @@ export function buildSettingsSaves({
           rewardCostCentavos: Math.round((loyalty.rewardCost || 0) * 100),
           rewardDescription: loyalty.rewardDescription ?? null,
           upgrade: loyalty.upgrade ?? null,
+          ...(loyalty.policy
+            ? {
+                policy: {
+                  mode: loyalty.policy.mode === 'single_cycle' ? 'single_cycle' : 'accumulate',
+                  expiryDays:
+                    loyalty.policy.mode === 'single_cycle' || loyalty.policy.expiryEnabled
+                      ? Math.max(1, Math.min(365, parseInt(loyalty.policy.expiryDays, 10) || 30))
+                      : loyalty.policy.expiryDays != null && loyalty.policy.expiryEnabled !== false
+                        ? Math.max(1, Math.min(365, parseInt(loyalty.policy.expiryDays, 10) || 30))
+                        : null,
+                },
+              }
+            : {}),
         }
       : null;
 

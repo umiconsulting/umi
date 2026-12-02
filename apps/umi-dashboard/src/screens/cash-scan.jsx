@@ -182,20 +182,40 @@ export default function CashScanScreen() {
     );
   }
 
+  const isSingleCycle = preview?.card?.rewardPolicy === 'single_cycle';
+  const visitDisabled = Boolean(
+    preview?.card?.visitBlockedReason ||
+      preview?.card?.visitLimitReached ||
+      (isSingleCycle &&
+        Number(preview?.card?.visitsRequired) > 0 &&
+        Number(preview?.card?.visitsThisCycle ?? 0) >= Number(preview?.card?.visitsRequired)),
+  );
+  const canRedeemBaseOnly = Boolean(
+    isSingleCycle &&
+      !preview?.card?.legacyPendingRewards &&
+      preview?.card?.baseReward?.canRedeem &&
+      Number(preview?.card?.visitsThisCycle ?? 0) < Number(preview?.card?.visitsRequired ?? 0),
+  );
   const selectedCount = (checkVisit ? 1 : 0) + (checkRedeem ? 1 : 0) + (checkBirthday ? 1 : 0);
+  const receiptMissingForSingleCycle = Boolean(isSingleCycle && checkRedeem && !receiptNumber.trim());
 
   async function handleConfirmLoyalty() {
-    if (!preview || selectedCount === 0 || submitting) return;
+    if (!preview || selectedCount === 0 || submitting || receiptMissingForSingleCycle) return;
     setSubmitting(true);
     setFeedback(null);
     const actions = [];
-    if (checkVisit) actions.push('VISIT');
+    if (checkVisit && !visitDisabled) actions.push('VISIT');
     if (checkRedeem) {
-      if (Number(preview.card?.pendingRewards) > 0) actions.push('REDEEM');
+      if (canRedeemBaseOnly) actions.push('REDEEM_BASE');
+      else if (Number(preview.card?.pendingRewards) > 0) actions.push('REDEEM');
       else if (preview.card?.baseReward?.ready) actions.push('REDEEM_BASE');
       else actions.push('REDEEM');
     }
-    if (checkBirthday) actions.push('BIRTHDAY');
+    if (checkBirthday) actions.push('BIRTHDAY_REDEEM');
+    if (actions.length === 0) {
+      setSubmitting(false);
+      return;
+    }
 
     const op = loyaltyOpRef.current.begin({
       cardNumber: preview.cardNumber,
@@ -513,8 +533,16 @@ export default function CashScanScreen() {
               <div className="naive-action-checks">
                 <button
                   type="button"
-                  className={'naive-action-check-item' + (checkVisit ? ' checked' : '')}
-                  onClick={() => setCheckVisit((v) => !v)}
+                  className={'naive-action-check-item' + (checkVisit && !visitDisabled ? ' checked' : '')}
+                  disabled={visitDisabled}
+                  onClick={() => {
+                    if (visitDisabled) return;
+                    setCheckVisit((v) => {
+                      const next = !v;
+                      if (next && isSingleCycle) setCheckRedeem(false);
+                      return next;
+                    });
+                  }}
                 >
                   <span className="naive-check-box" aria-hidden="true">
                     {checkVisit ? <I.Check size={14} /> : null}
@@ -538,7 +566,13 @@ export default function CashScanScreen() {
                   disabled={
                     !(Number(preview.card?.pendingRewards) > 0 || preview.card?.baseReward?.ready)
                   }
-                  onClick={() => setCheckRedeem((v) => !v)}
+                  onClick={() => {
+                    setCheckRedeem((v) => {
+                      const next = !v;
+                      if (next && isSingleCycle) setCheckVisit(false);
+                      return next;
+                    });
+                  }}
                 >
                   <span className="naive-check-box" aria-hidden="true">
                     {checkRedeem ? <I.Check size={14} /> : null}
@@ -720,7 +754,7 @@ export default function CashScanScreen() {
               <button
                 type="button"
                 className="naive-btn naive-btn-primary naive-scan-confirm-btn"
-                disabled={submitting || selectedCount === 0}
+                disabled={submitting || selectedCount === 0 || receiptMissingForSingleCycle}
                 onClick={handleConfirmLoyalty}
               >
                 {submitting ? (

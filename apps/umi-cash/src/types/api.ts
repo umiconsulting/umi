@@ -110,11 +110,18 @@ export interface RewardConfig {
   activatedAt: string;
 }
 
+export interface RewardPolicyConfig {
+  mode: 'accumulate' | 'single_cycle';
+  expiryDays: number | null;
+  startedAt?: string | null;
+}
+
 /** GET /admin/reward-config — `upgrade` is the optional upper tier of a two-tier ladder. */
 export interface RewardConfigResponse {
   active: RewardConfig | null;
   upgrade: RewardConfig | null;
   history: RewardConfig[];
+  policy?: RewardPolicyConfig;
 }
 
 export interface TopUpResult {

@@ -37,10 +37,12 @@ it('describes selected reward cost and retained visits', async () => {
   expect(rewardVisitCostLabel(9, 9)).toBe('9 visitas · quedan 0');
 });
 
-it('defaults only to allowed visits and asks for an explicit reward choice at nine', async () => {
+it('defaults only to allowed visits and respects each merchant visitsRequired threshold', async () => {
   const { defaultLoyaltyActions } = await import('./loyalty-operation');
   for (const visitsThisCycle of [7, 8]) expect(Array.from(defaultLoyaltyActions({ rewardPolicy: 'single_cycle', visitsThisCycle, visitsRequired: 9 }))).toEqual(['VISIT']);
   expect(Array.from(defaultLoyaltyActions({ rewardPolicy: 'single_cycle', visitsThisCycle: 9, visitsRequired: 9 }))).toEqual([]);
+  expect(Array.from(defaultLoyaltyActions({ rewardPolicy: 'single_cycle', visitsThisCycle: 9, visitsRequired: 10 }))).toEqual(['VISIT']);
+  expect(Array.from(defaultLoyaltyActions({ rewardPolicy: 'single_cycle', visitsThisCycle: 10, visitsRequired: 10 }))).toEqual([]);
   expect(Array.from(defaultLoyaltyActions({ visitBlockedReason: 'REDEMPTION_REQUIRED' }))).toEqual([]);
 });
 

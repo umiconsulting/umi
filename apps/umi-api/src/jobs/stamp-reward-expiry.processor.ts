@@ -60,7 +60,7 @@ export class StampRewardExpiryProcessor {
               bool_or(e.redeemed_at IS NULL AND e.expired_at IS NULL AND e.expires_at <= clock_timestamp()) AS due,
               min(e.pass_refresh_requested_at) AS refresh_requested
        FROM merchant.loyalty_reward_entitlement e
-       JOIN merchant.loyalty_reward_policy p ON p.merchant_id=e.merchant_id AND p.mode='single_cycle'
+       JOIN merchant.loyalty_reward_policy p ON p.merchant_id=e.merchant_id AND (p.mode='single_cycle' OR p.expiry_days IS NOT NULL)
        JOIN merchant.merchant m ON m.id=e.merchant_id AND m.status='active'
        WHERE (e.redeemed_at IS NULL AND e.expired_at IS NULL AND e.expires_at <= clock_timestamp())
           OR (e.pass_refresh_requested_at IS NOT NULL AND
@@ -115,7 +115,7 @@ export class StampRewardExpiryProcessor {
       `SELECT DISTINCT e.merchant_id::text, e.card_id::text,
               to_char(e.expires_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS expires_at
        FROM merchant.loyalty_reward_entitlement e
-       JOIN merchant.loyalty_reward_policy p ON p.merchant_id=e.merchant_id AND p.mode='single_cycle'
+       JOIN merchant.loyalty_reward_policy p ON p.merchant_id=e.merchant_id AND (p.mode='single_cycle' OR p.expiry_days IS NOT NULL)
        JOIN merchant.merchant m ON m.id=e.merchant_id AND m.status='active'
        JOIN merchant.loyalty_card lc ON lc.merchant_id=e.merchant_id AND lc.id=e.card_id
        WHERE e.redeemed_at IS NULL AND e.expired_at IS NULL AND e.reminder_enqueued_at IS NULL
@@ -142,7 +142,7 @@ export class StampRewardExpiryProcessor {
   private async lockCard(c: PoolClient, merchantId: string, cardId: string): Promise<boolean> {
     const card = await c.query(
       `SELECT c.id FROM merchant.loyalty_card c
-       JOIN merchant.loyalty_reward_policy p ON p.merchant_id=c.merchant_id AND p.mode='single_cycle'
+       JOIN merchant.loyalty_reward_policy p ON p.merchant_id=c.merchant_id AND (p.mode='single_cycle' OR p.expiry_days IS NOT NULL)
        JOIN merchant.merchant m ON m.id=c.merchant_id AND m.status='active'
        WHERE c.merchant_id=$1::uuid AND c.id=$2::uuid FOR UPDATE OF c`,
       [merchantId, cardId],
