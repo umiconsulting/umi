@@ -83,10 +83,14 @@ const OrdersScreen = () => {
   const [filter, setFilter] = useState('active');
   const [channel, setChannel] = useState('');
   const [refresh, setRefresh] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   const [selected, setSelected] = useState(null);
   useEffect(() => {
     const timer = setInterval(() => {
-      if (!document.hidden) setRefresh((v) => v + 1);
+      if (!document.hidden) {
+        setNow(Date.now());
+        setRefresh((v) => v + 1);
+      }
     }, 30000);
     return () => clearInterval(timer);
   }, []);
@@ -140,7 +144,10 @@ const OrdersScreen = () => {
         actions={
           <button
             className="btn btn-ghost btn-sm focusable"
-            onClick={() => setRefresh((r) => r + 1)}
+            onClick={() => {
+              setNow(Date.now());
+              setRefresh((r) => r + 1);
+            }}
           >
             <I.Refresh size={14} /> <Trans>Actualizar</Trans>
           </button>
@@ -285,7 +292,12 @@ const OrdersScreen = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {displayed.map(function (order) {
               return (
-                <OrderRow key={order.order_id} order={order} onSelect={() => setSelected(order)} />
+                <OrderRow
+                  key={order.order_id}
+                  order={order}
+                  now={now}
+                  onSelect={() => setSelected(order)}
+                />
               );
             })}
           </div>
@@ -393,19 +405,20 @@ function TableRequestsPanel({ refresh, onRefresh }) {
   );
 }
 
-const OrderRow = ({ order, onSelect }) => {
+const OrderRow = ({ order, now, onSelect }) => {
   const { t, i18n } = useLingui();
   const meta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.placed;
   const channel = CHANNEL_META[order.source] || CHANNEL_META.web;
   const isActive = ACTIVE_STATUSES.indexOf(order.status) !== -1;
-  const [now] = useState(() => Date.now());
-
   function fmtAgo(iso) {
     if (!iso) return '—';
-    var ms = now - new Date(iso).getTime();
+    const ms = Math.max(0, now - new Date(iso).getTime());
+    if (!Number.isFinite(ms)) return '—';
     if (ms < 60000) return Math.floor(ms / 1000) + 's';
     if (ms < 3600000) return Math.floor(ms / 60000) + ' min';
-    return Math.floor(ms / 3600000) + 'h';
+    const hours = Math.floor(ms / 3600000);
+    if (hours < 24) return hours + 'h';
+    return Math.floor(hours / 24) + 'd ' + (hours % 24) + 'h';
   }
 
   return (
