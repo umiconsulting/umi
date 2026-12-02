@@ -1,6 +1,6 @@
 {
   "apiMajorVersion": 1,
-  "contentHash": "2d3ec277b2345be978ea41ba2be501bdb4823718181881f62ddf15d2144e9fce",
+  "contentHash": "321db504cd1b62ef1c2e36eb1785813489f0e4eff29c250ee50273ae3271bf56",
   "contractVersion": "2.58.0",
   "definitions": {
     "AcknowledgeDeviceCredentialRequest": {
@@ -1956,6 +1956,82 @@
       "required": [
         "entries",
         "correlationId"
+      ],
+      "type": "object"
+    },
+    "AvailableScanAction": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "VISIT",
+            "REDEEM",
+            "REDEEM_BASE",
+            "BIRTHDAY_REDEEM"
+          ],
+          "type": "string"
+        },
+        "defaultSelected": {
+          "type": "boolean"
+        },
+        "disabledReason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "exclusiveWith": {
+          "items": {
+            "enum": [
+              "VISIT",
+              "REDEEM",
+              "REDEEM_BASE",
+              "BIRTHDAY_REDEEM"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "label": {
+          "type": "string"
+        },
+        "maxQuantity": {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        "requiresReceipt": {
+          "type": "boolean"
+        },
+        "sublabel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tint": {
+          "enum": [
+            "primary",
+            "reward",
+            "base",
+            "birthday"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "label",
+        "sublabel",
+        "enabled",
+        "disabledReason",
+        "defaultSelected",
+        "exclusiveWith",
+        "requiresReceipt",
+        "maxQuantity",
+        "tint"
       ],
       "type": "object"
     },
@@ -59545,13 +59621,27 @@
     "LoyaltyRewardPolicyFields": {
       "additionalProperties": false,
       "properties": {
+        "accumulationPolicy": {
+          "enum": [
+            "accumulate",
+            "block_at_cap"
+          ],
+          "type": "string"
+        },
         "availableRewards": {
           "items": {
             "additionalProperties": false,
             "properties": {
               "expiresAt": {
-                "format": "date-time",
-                "type": "string"
+                "anyOf": [
+                  {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "quantity": {
                 "exclusiveMinimum": 0,
@@ -59590,6 +59680,9 @@
               "type": "null"
             }
           ]
+        },
+        "requireReceiptOnRedeem": {
+          "type": "boolean"
         },
         "rewardExpiryDays": {
           "anyOf": [
@@ -97773,13 +97866,27 @@
         "card": {
           "additionalProperties": false,
           "properties": {
+            "accumulationPolicy": {
+              "enum": [
+                "accumulate",
+                "block_at_cap"
+              ],
+              "type": "string"
+            },
             "availableRewards": {
               "items": {
                 "additionalProperties": false,
                 "properties": {
                   "expiresAt": {
-                    "format": "date-time",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "quantity": {
                     "exclusiveMinimum": 0,
@@ -97825,6 +97932,9 @@
             "pendingRewards": {
               "minimum": 0,
               "type": "integer"
+            },
+            "requireReceiptOnRedeem": {
+              "type": "boolean"
             },
             "rewardExpiryDays": {
               "anyOf": [

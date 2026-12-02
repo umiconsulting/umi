@@ -183,6 +183,14 @@ export class MerchantsRepository {
         [merchantId, input.rewardName, input.stampsRequired],
       );
 
+      await c.query(
+        `INSERT INTO merchant.loyalty_reward_policy
+           (merchant_id, mode, accumulation_policy, expiry_days, require_receipt_on_redeem, started_at)
+         VALUES ($1::uuid, 'accumulate', 'accumulate', NULL, false, NULL)
+         ON CONFLICT (merchant_id) DO NOTHING`,
+        [merchantId],
+      );
+
       // `trialing` until the date given, `active` with no end otherwise. The
       // status is what `effective_entitlement` filters on, so a café whose trial
       // is recorded any other way silently owns no products.

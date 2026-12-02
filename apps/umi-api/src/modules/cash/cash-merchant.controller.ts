@@ -170,14 +170,18 @@ export class CashMerchantController {
 
   @Put('reward-config')
   @RequirePermission('merchant.manage')
-  putRewardConfig(@Merchant() t: MerchantAccess, @Body() body: Record<string, unknown>) {
-    return this.cash.updateRewardConfig(t.merchantId, body, 'replace');
+  async putRewardConfig(@Merchant() t: MerchantAccess, @Body() body: Record<string, unknown>) {
+    const result = await this.cash.updateRewardConfig(t.merchantId, body, 'replace');
+    void this.walletPass.refreshMerchant(t.merchantId);
+    return result;
   }
 
   @Patch('reward-config')
   @RequirePermission('merchant.manage')
-  patchRewardConfig(@Merchant() t: MerchantAccess, @Body() body: Record<string, unknown>) {
-    return this.cash.updateRewardConfig(t.merchantId, body, 'patch');
+  async patchRewardConfig(@Merchant() t: MerchantAccess, @Body() body: Record<string, unknown>) {
+    const result = await this.cash.updateRewardConfig(t.merchantId, body, 'patch');
+    void this.walletPass.refreshMerchant(t.merchantId);
+    return result;
   }
 
   @Post('scan')

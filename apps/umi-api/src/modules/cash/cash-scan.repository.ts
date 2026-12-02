@@ -16,6 +16,8 @@ import {
 } from '../../shared/loyalty/reward-config.sql';
 import {
   expireCycleReward,
+  grantAccumulatedRewards,
+  redeemAccumulateBaseReward,
   syncCycleReward,
   redeemRewardEntitlements,
   restoreRewardEntitlement,
@@ -408,11 +410,14 @@ export class CashScanRepository {
             card: before,
           };
         }
-        const enabled = before.reward_policy === 'single_cycle';
-        if (enabled) {
+        const blockAtCap =
+          before.accumulation_policy === 'block_at_cap' ||
+          (before.accumulation_policy === undefined && before.reward_policy === 'single_cycle');
+        if (blockAtCap) {
           const cfg = await this.merchantConfig(input.merchantId, c);
           if (!cfg?.multiSealEnabled) throw new ForbiddenException('Función no habilitada');
-          if (before.visit_blocked_reason || before.visits_this_cycle + input.seals > 9)
+          const topRequired = before.visits_required;
+          if (before.visit_blocked_reason || before.visits_this_cycle + input.seals > topRequired)
             throw new BadRequestException('Credit exceeds the remaining cycle capacity');
         }
         const inserted = await c.query<{ id: string }>(
@@ -463,7 +468,7 @@ export class CashScanRepository {
         // a single action can complete more than one cycle. Counted as a difference of
         // floors so a credit landing mid-cycle is worth exactly the crossings it added.
         if (!replayed) {
-          const crossed = enabled
+          const crossed = blockAtCap
             ? 0
             : Math.floor(
                 (before.total_visits + input.seals - before.cycle_anchor) / before.visits_required,
@@ -477,9 +482,22 @@ export class CashScanRepository {
             WHERE merchant_id = $1::uuid AND id = $2::uuid`,
             [input.merchantId, input.cardId, crossed, input.momentMessage],
           );
+          if (!blockAtCap && crossed > 0) {
+            const rows = await this.rewardProfileRows(input.merchantId, input.cardId, c);
+            await grantAccumulatedRewards(c, {
+              merchantId: input.merchantId,
+              cardId: input.cardId,
+              count: crossed,
+              profile: resolveRewardProfile(
+                rows.defaultConfig,
+                rows.overrideConfig,
+                rows.upgradeConfig,
+              ),
+            });
+          }
         }
 
-        if (enabled && !replayed) {
+        if (blockAtCap && !replayed) {
           const rows = await this.rewardProfileRows(input.merchantId, input.cardId, c);
           await syncCycleReward(c, {
             merchantId: input.merchantId,
@@ -553,13 +571,16 @@ export class CashScanRepository {
         `SELECT r.id::text AS id, r.card_id::text AS "cardId", r.reward_id::text AS "rewardId",
                 r.reverted_at AS "revertedAt", r.cycle_reset AS "cycleReset",
                 CASE WHEN COALESCE(l.claimed_tier, CASE WHEN r.reward_id=e.base_reward_id THEN 'base' ELSE e.tier END)='base'
-                     THEN e.base_reward_name ELSE e.top_reward_name END AS "rewardName",
+                     THEN COALESCE(e.base_reward_name, br.name)
+                     ELSE COALESCE(e.top_reward_name, tr.name, br.name) END AS "rewardName",
                 CASE WHEN e.id IS NOT NULL THEN
                      COALESCE(l.claimed_tier, CASE WHEN r.reward_id=e.base_reward_id THEN 'base' ELSE e.tier END)='base'
                      ELSE NULL END AS "isBase"
            FROM merchant.loyalty_redemption r
            LEFT JOIN merchant.loyalty_reward_redemption_link l ON l.merchant_id=r.merchant_id AND l.redemption_id=r.id
            LEFT JOIN merchant.loyalty_reward_entitlement e ON e.merchant_id=l.merchant_id AND e.id=l.entitlement_id
+           LEFT JOIN merchant.loyalty_reward br ON br.merchant_id=e.merchant_id AND br.id=e.base_reward_id
+           LEFT JOIN merchant.loyalty_reward tr ON tr.merchant_id=e.merchant_id AND tr.id=e.top_reward_id
           WHERE r.merchant_id = $1::uuid AND r.id = $2::uuid`,
         [merchantId, redemptionId],
       ),
@@ -612,7 +633,8 @@ export class CashScanRepository {
         `SELECT r.reverted_at AS "revertedAt",
                 EXISTS(SELECT 1 FROM merchant.loyalty_reward_redemption_link l
                   JOIN merchant.loyalty_reward_entitlement e ON e.merchant_id=l.merchant_id AND e.id=l.entitlement_id
-                  WHERE l.merchant_id=r.merchant_id AND l.redemption_id=r.id AND e.expires_at<=clock_timestamp()) AS "restoredExpired"
+                  WHERE l.merchant_id=r.merchant_id AND l.redemption_id=r.id
+                    AND e.expires_at IS NOT NULL AND e.expires_at<=clock_timestamp()) AS "restoredExpired"
            FROM merchant.loyalty_redemption r
           WHERE r.merchant_id = $1::uuid AND r.id = $2::uuid AND r.card_id=$3::uuid
           FOR UPDATE OF r`,
@@ -743,49 +765,79 @@ export class CashScanRepository {
         // read before it. Both anchors ride along in the shared query.
         const before = await this.cardState(c, input.merchantId, input.cardId);
 
-        const enabled = before.reward_policy === 'single_cycle';
+        const blockAtCap =
+          before.accumulation_policy === 'block_at_cap' ||
+          (before.accumulation_policy === undefined && before.reward_policy === 'single_cycle');
+        const requireReceipt =
+          before.require_receipt_on_redeem ?? before.reward_policy === 'single_cycle';
         const profileRows = await this.rewardProfileRows(input.merchantId, input.cardId, c);
         const profile = resolveRewardProfile(
           profileRows.defaultConfig,
           profileRows.overrideConfig,
           profileRows.upgradeConfig,
         );
+        const topRequired =
+          before.cycle_reward_available && before.visits_required > 0
+            ? before.visits_required
+            : profile.visitsRequired;
         if (
-          enabled &&
+          blockAtCap &&
           input.doVisit &&
-          (before.visit_blocked_reason || before.visits_this_cycle >= 9)
+          (before.visit_blocked_reason || before.visits_this_cycle >= topRequired)
         ) {
           throw new BadRequestException('Redeem the available reward before another visit');
         }
-        if (enabled && input.doVisit && input.doRedeem)
+        if (blockAtCap && input.doVisit && input.doRedeem) {
           throw new BadRequestException('Separate visit and redemption');
+        }
         if (
-          enabled &&
+          requireReceipt &&
           input.doRedeem &&
           (!input.externalReceiptNumber?.trim() || !input.commandId || !input.staffMemberId)
         ) {
           throw new BadRequestException('Receipt, command and staff required');
         }
         let redemptionResult: ScannedCard['redemptionResult'];
-        if (enabled && input.doRedeem) {
-          const selection = input.resetCycle
-            ? 'cycle_base'
-            : before.visits_this_cycle >= 9 && (input.redeemQuantity ?? 1) === 1
-              ? 'cycle_top'
-              : (before.legacy_pending_rewards ?? 0) > 0
-                ? 'legacy'
-                : 'cycle_top';
-          redemptionResult = await redeemRewardEntitlements(c, {
-            merchantId: input.merchantId,
-            cardId: input.cardId,
-            quantity: input.redeemQuantity ?? 1,
-            staffId: input.staffMemberId!,
-            externalReceiptNumber: input.externalReceiptNumber!,
-            commandId: input.commandId,
-            selection,
-          });
+        if (input.doRedeem) {
+          if (blockAtCap) {
+            const selection = input.resetCycle
+              ? 'cycle_base'
+              : before.visits_this_cycle >= topRequired && (input.redeemQuantity ?? 1) === 1
+                ? 'cycle_top'
+                : (before.legacy_pending_rewards ?? 0) > 0
+                  ? 'legacy'
+                  : 'cycle_top';
+            redemptionResult = await redeemRewardEntitlements(c, {
+              merchantId: input.merchantId,
+              cardId: input.cardId,
+              quantity: input.redeemQuantity ?? 1,
+              staffId: input.staffMemberId,
+              externalReceiptNumber: input.externalReceiptNumber ?? null,
+              commandId: input.commandId,
+              selection,
+            });
+          } else if (input.resetCycle) {
+            redemptionResult = await redeemAccumulateBaseReward(c, {
+              merchantId: input.merchantId,
+              cardId: input.cardId,
+              staffId: input.staffMemberId,
+              profile,
+              externalReceiptNumber: input.externalReceiptNumber ?? null,
+              commandId: input.commandId,
+            });
+          } else {
+            redemptionResult = await redeemRewardEntitlements(c, {
+              merchantId: input.merchantId,
+              cardId: input.cardId,
+              quantity: input.redeemQuantity ?? 1,
+              staffId: input.staffMemberId,
+              externalReceiptNumber: input.externalReceiptNumber ?? null,
+              commandId: input.commandId,
+              selection: 'fifo',
+            });
+          }
         }
-        let cycleAnchor = redemptionResult
+        const cycleAnchor = redemptionResult
           ? (await this.cardState(c, input.merchantId, input.cardId)).cycle_anchor
           : before.cycle_anchor;
         let rewardsEarned = before.rewards_earned;
@@ -799,34 +851,8 @@ export class CashScanRepository {
           );
           if (!birthday.rows[0]) throw new BadRequestException('No active birthday gift');
         }
-        if (!enabled && input.doRedeem && input.rewardConfigId) {
-          await c.query(
-            `INSERT INTO merchant.loyalty_redemption
-             (merchant_id, card_id, reward_id, reason, staff_id, cycle_reset)
-           VALUES ($1::uuid, $2::uuid, $3::uuid, 'stamps', $4::uuid, $5)`,
-            [
-              input.merchantId,
-              input.cardId,
-              input.rewardConfigId,
-              input.staffMemberId,
-              input.resetCycle,
-            ],
-          );
-        }
-        // An EARLY CASH-OUT tears the card off: the cycle restarts here, at the stamp
-        // count the customer has reached — which is why the position is not a modulo
-        // of the threshold any more, and why this anchor exists at all. Taken before
-        // the visit below, exactly as umi-cash ordered it (cycleNow = 0, then the
-        // visit lands on the fresh cycle).
-        if (!enabled && input.doRedeem && input.resetCycle) {
-          cycleAnchor = before.total_visits;
-        }
-        // Handing over a pre-ladder banked reward retires one tag with it — the
-        // counter tracks exactly the rewards that are owed as the LOWER tier, so it
-        // must come down as they are handed over. GREATEST(0, …) so a counter that
-        // somehow drifted below the truth can never go negative (the column carries a
-        // CHECK for that, and a failing scan is worse than a clamped one).
-        if (!enabled && input.doRedeem && input.decrementPendingTier1) {
+        // Keep legacy pending_tier1 counter clean when a pre-ladder base entitlement is claimed.
+        if (!blockAtCap && input.doRedeem && input.decrementPendingTier1) {
           await c.query(
             `UPDATE merchant.loyalty_card
               SET pending_tier1 = GREATEST(0, pending_tier1 - 1), updated_at = now()
@@ -840,26 +866,13 @@ export class CashScanRepository {
            VALUES ($1::uuid, $2::uuid, $3::uuid)`,
             [input.merchantId, input.cardId, input.staffMemberId],
           );
-          // A visit that crosses the threshold COMPLETES a cycle, and nothing in the
-          // events records that: umi-cash incremented a cache. `rewards_earned` is
-          // that fact, stated. One visit is one stamp, so this is a single crossing at
-          // most, but the floor-difference form keeps it honest if the threshold ever
-          // shrank under a card.
           const after = before.total_visits + 1;
-          if (!enabled)
+          if (!blockAtCap) {
             rewardsEarned +=
               Math.floor((after - cycleAnchor) / before.visits_required) -
               Math.floor((before.total_visits - cycleAnchor) / before.visits_required);
+          }
         }
-        // Rotate the QR token; stamp the lifecycle moment message on a visit. No
-        // ⚠️ THE MESSAGE IS WRITTEN ON EVERY SCAN, and it may be NULL. umi-cash wrote
-        // it unconditionally (`lifecycleMetadata(fresh.metadata, momentMessage)`), and
-        // that is what makes the field trustworthy: a scan with no moment CLEARS the
-        // previous one, so a "you earned a reward" line from this morning cannot
-        // linger on a pass through an afternoon redemption. Writing it only on visits
-        // left the redeem-only path (banked OR early cash-out — a real thing the
-        // register does) keeping whatever the last visit said. Found by the live
-        // rehearsal in REGISTER_FLIP_PARITY.md.
         const upd = await c.query<{ card_number: string }>(
           `UPDATE merchant.loyalty_card SET
            lifecycle_message    = $3::text,
@@ -877,10 +890,8 @@ export class CashScanRepository {
             rewardsEarned,
           ],
         );
-        // No row → card vanished mid-scan or is RLS-filtered; surface a clear 404
-        // instead of returning undefined (which callers read as ScannedCard).
         if (!upd.rows[0]) throw new NotFoundException('card_not_found');
-        if (enabled && input.doVisit)
+        if (blockAtCap && input.doVisit) {
           await syncCycleReward(c, {
             merchantId: input.merchantId,
             cardId: input.cardId,
@@ -888,6 +899,18 @@ export class CashScanRepository {
             cycleAnchor,
             profile,
           });
+        }
+        if (!blockAtCap && input.doVisit) {
+          const earnedDelta = rewardsEarned - before.rewards_earned;
+          if (earnedDelta > 0) {
+            await grantAccumulatedRewards(c, {
+              merchantId: input.merchantId,
+              cardId: input.cardId,
+              count: earnedDelta,
+              profile,
+            });
+          }
+        }
 
         // Derived summary. The formula lives in one place
         // because the wallet pass shows the same four numbers to the same customer

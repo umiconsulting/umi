@@ -81,11 +81,16 @@ const CUST_CTE = `
           -- through the CTE so the list, the export and the count all speak the same
           -- arithmetic as the scan and the pass.
           c.cycle_anchor, c.rewards_earned,rs.visits_this_cycle,rs.pending_rewards,
-          rs.reward_policy,rs.reward_expiry_days,rs.next_reward_expires_at,rs.legacy_pending_rewards,
+          rs.reward_policy,
+          COALESCE(lp.accumulation_policy, CASE WHEN rs.reward_policy='single_cycle' THEN 'block_at_cap' ELSE 'accumulate' END) AS accumulation_policy,
+          COALESCE(lp.require_receipt_on_redeem, rs.reward_policy='single_cycle') AS require_receipt_on_redeem,
+          rs.reward_expiry_days,rs.next_reward_expires_at,rs.legacy_pending_rewards,
           rs.cycle_reward_available,rs.visit_blocked_reason,rs.available_rewards,rs.merchant_timezone
         FROM merchant.customer cu
         LEFT JOIN merchant.loyalty_card c
           ON c.merchant_id = cu.merchant_id AND c.customer_id = cu.id AND c.status = 'active'
+        LEFT JOIN merchant.loyalty_reward_policy lp
+          ON lp.merchant_id = cu.merchant_id
         LEFT JOIN LATERAL merchant.loyalty_reward_card_state(c.merchant_id,c.id) rs ON true
         WHERE cu.merchant_id = $1::uuid
       )`;
@@ -460,7 +465,7 @@ export class CashRepository {
                   COALESCE(visits_this_cycle,0)
                                                                                    AS "visitsThisCycle",
                   COALESCE(pending_rewards,0)                 AS "pendingRewards",
-                  reward_policy,reward_expiry_days,next_reward_expires_at,legacy_pending_rewards,
+                  reward_policy,accumulation_policy,require_receipt_on_redeem,reward_expiry_days,next_reward_expires_at,legacy_pending_rewards,
                   cycle_reward_available,visit_blocked_reason,available_rewards,merchant_timezone,
                   last_visit AS "lastVisit", ltv_centavos AS "ltvCentavos"
            FROM cust
@@ -504,7 +509,18 @@ export class CashRepository {
   async rewardConfig(
     merchantId: string,
     client?: PoolClient,
-  ): Promise<{ active: Row[]; upgrade: Row[]; history: Row[] }> {
+  ): Promise<{
+    active: Row[];
+    upgrade: Row[];
+    history: Row[];
+    policy: {
+      mode: 'accumulate' | 'single_cycle';
+      accumulationPolicy: 'accumulate' | 'block_at_cap';
+      expiryDays: number | null;
+      requireReceiptOnRedeem: boolean;
+      startedAt: string | null;
+    };
+  }> {
     // Maps build-v3's loyalty_reward onto the frozen umi-cash response names.
     // activated_at was dropped — each config save inserts a NEW row, so created_at
     // IS the activation moment; both "activatedAt" and "createdAt" read from it.
@@ -518,7 +534,7 @@ export class CashRepository {
       rewardCostCentavos: Number(r.rewardCostCentavos ?? 0),
     });
     const work = async (c: PoolClient) => {
-      const [active, upgrade, history] = await Promise.all([
+      const [active, upgrade, history, policyRows] = await Promise.all([
         c.query<Row>(
           `SELECT ${select} FROM merchant.loyalty_reward
            WHERE merchant_id = $1::uuid AND active = true AND type = 'stamps_free_item'
@@ -540,11 +556,104 @@ export class CashRepository {
            ORDER BY created_at DESC NULLS LAST LIMIT 10`,
           [merchantId],
         ),
+        c.query<{
+          mode: string;
+          accumulation_policy: string | null;
+          expiry_days: number | null;
+          require_receipt_on_redeem: boolean | null;
+          started_at: Date | string | null;
+        }>(
+          `SELECT mode, accumulation_policy, expiry_days, require_receipt_on_redeem, started_at
+             FROM merchant.loyalty_reward_policy
+            WHERE merchant_id = $1::uuid`,
+          [merchantId],
+        ),
       ]);
+      const policyRow = policyRows.rows[0];
+      const accumulationPolicy =
+        policyRow?.accumulation_policy === 'block_at_cap' ||
+        (policyRow?.accumulation_policy == null && policyRow?.mode === 'single_cycle')
+          ? ('block_at_cap' as const)
+          : ('accumulate' as const);
+      const requireReceiptOnRedeem =
+        policyRow?.require_receipt_on_redeem ?? policyRow?.mode === 'single_cycle';
       return {
         active: active.rows.map(toApi),
         upgrade: upgrade.rows.map(toApi),
         history: history.rows.map(toApi),
+        policy: {
+          mode:
+            accumulationPolicy === 'block_at_cap'
+              ? ('single_cycle' as const)
+              : ('accumulate' as const),
+          accumulationPolicy,
+          expiryDays:
+            policyRow?.expiry_days !== null && policyRow?.expiry_days !== undefined
+              ? Number(policyRow.expiry_days)
+              : null,
+          requireReceiptOnRedeem,
+          startedAt: policyRow?.started_at ? new Date(policyRow.started_at).toISOString() : null,
+        },
+      };
+    };
+    return client ? work(client) : this.pg.withMerchant(work);
+  }
+
+  async upsertRewardPolicy(
+    merchantId: string,
+    policy: {
+      accumulationPolicy: 'accumulate' | 'block_at_cap';
+      expiryDays: number | null;
+      requireReceiptOnRedeem: boolean;
+    },
+    client?: PoolClient,
+  ): Promise<{
+    mode: 'accumulate' | 'single_cycle';
+    accumulationPolicy: 'accumulate' | 'block_at_cap';
+    expiryDays: number | null;
+    requireReceiptOnRedeem: boolean;
+    startedAt: string | null;
+  }> {
+    const work = async (c: PoolClient) => {
+      await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`reward_config:${merchantId}`]);
+      await c.query(
+        `SELECT merchant.set_loyalty_reward_policy($1::uuid, $2::text, $3::int, $4::boolean)`,
+        [
+          merchantId,
+          policy.accumulationPolicy,
+          policy.expiryDays ?? null,
+          policy.requireReceiptOnRedeem,
+        ],
+      );
+      const { rows } = await c.query<{
+        mode: string;
+        accumulation_policy: string | null;
+        expiry_days: number | null;
+        require_receipt_on_redeem: boolean | null;
+        started_at: Date | string | null;
+      }>(
+        `SELECT mode, accumulation_policy, expiry_days, require_receipt_on_redeem, started_at
+           FROM merchant.loyalty_reward_policy
+          WHERE merchant_id = $1::uuid`,
+        [merchantId],
+      );
+      const row = rows[0];
+      const accumulationPolicy =
+        row?.accumulation_policy === 'block_at_cap'
+          ? ('block_at_cap' as const)
+          : ('accumulate' as const);
+      return {
+        mode:
+          accumulationPolicy === 'block_at_cap'
+            ? ('single_cycle' as const)
+            : ('accumulate' as const),
+        accumulationPolicy,
+        expiryDays:
+          row?.expiry_days !== null && row?.expiry_days !== undefined
+            ? Number(row.expiry_days)
+            : null,
+        requireReceiptOnRedeem: row?.require_receipt_on_redeem ?? false,
+        startedAt: row?.started_at ? new Date(row.started_at).toISOString() : null,
       };
     };
     return client ? work(client) : this.pg.withMerchant(work);
@@ -717,6 +826,11 @@ export class CashRepository {
         rewardDescription: string | null;
         rewardCostCentavos: number;
       } | null;
+      policy?: {
+        accumulationPolicy: 'accumulate' | 'block_at_cap';
+        expiryDays: number | null;
+        requireReceiptOnRedeem: boolean;
+      };
     },
     client?: PoolClient,
   ): Promise<Row> {
@@ -867,6 +981,10 @@ export class CashRepository {
             AND NOT EXISTS(SELECT 1 FROM merchant.loyalty_reward_policy rp WHERE rp.merchant_id=ca.merchant_id AND rp.mode='single_cycle')`,
         [merchantId, Math.max(1, previousCycleThreshold), Math.max(1, nextThreshold)],
       );
+
+      if (data.policy) {
+        await this.upsertRewardPolicy(merchantId, data.policy, c);
+      }
 
       return {
         ...rows[0],
@@ -1025,7 +1143,7 @@ export class CashRepository {
                 COALESCE(visits_this_cycle,0)
                                                                         AS "visitsThisCycle",
                 COALESCE(pending_rewards,0)         AS "pendingRewards",
-                reward_policy,reward_expiry_days,next_reward_expires_at,legacy_pending_rewards,
+                reward_policy,accumulation_policy,require_receipt_on_redeem,reward_expiry_days,next_reward_expires_at,legacy_pending_rewards,
                 cycle_reward_available,visit_blocked_reason,available_rewards,merchant_timezone,
                 to_char(created_at AT TIME ZONE $2, 'FMDD/FMMM/YYYY')    AS "registeredOn"
            FROM cust

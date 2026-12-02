@@ -108,7 +108,10 @@ export class CashWriteRepository {
                 rs.visits_this_cycle,
                 rs.pending_rewards,
                 c.pending_tier1, c.cycle_anchor, c.rewards_earned, rs.visits_required,
-                rs.reward_policy,rs.reward_expiry_days,rs.next_reward_expires_at,rs.legacy_pending_rewards,
+                rs.reward_policy,
+                COALESCE(lp.accumulation_policy, CASE WHEN rs.reward_policy='single_cycle' THEN 'block_at_cap' ELSE 'accumulate' END) AS accumulation_policy,
+                COALESCE(lp.require_receipt_on_redeem, rs.reward_policy='single_cycle') AS require_receipt_on_redeem,
+                rs.reward_expiry_days,rs.next_reward_expires_at,rs.legacy_pending_rewards,
                 rs.cycle_reward_available,rs.visit_blocked_reason,rs.available_rewards,rs.merchant_timezone,
                 rs.reward_name,rs.base_reward_name,rs.base_visits_required,
                 ${BASE_REWARD_BLOCKED_BY_HISTORY_SQL} AS base_reward_blocked_by_history,
@@ -119,6 +122,8 @@ export class CashWriteRepository {
          FROM merchant.loyalty_card AS c
          LEFT JOIN merchant.customer AS cu
            ON cu.merchant_id = c.merchant_id AND cu.id = c.customer_id
+         LEFT JOIN merchant.loyalty_reward_policy lp
+           ON lp.merchant_id = c.merchant_id
          CROSS JOIN vr
          CROSS JOIN LATERAL merchant.loyalty_reward_card_state(c.merchant_id,c.id) rs
          CROSS JOIN LATERAL (

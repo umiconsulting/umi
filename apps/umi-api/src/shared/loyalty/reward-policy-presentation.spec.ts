@@ -63,7 +63,7 @@ describe('single cycle presentation', () => {
   });
 });
 
-it('keeps the enabled 7/9 thresholds before eligibility while it preserves custom names', () => {
+it('preserves the merchant configured thresholds before eligibility instead of forcing 7/9', () => {
   const custom = {
     ...profile,
     visitsRequired: 12,
@@ -76,18 +76,19 @@ it('keeps the enabled 7/9 thresholds before eligibility while it preserves custo
       cycle_reward_available: false,
     }),
   ).toMatchObject({
-    visitsRequired: 9,
+    visitsRequired: 12,
     rewardName: 'Custom upper',
-    baseTier: { visitsRequired: 7, rewardName: 'Custom base' },
+    baseTier: { visitsRequired: 8, rewardName: 'Custom base' },
   });
   expect(
     rewardProfileWithSnapshot(
-      { ...custom, baseTier: null },
+      { ...custom, visitsRequired: 10, baseTier: null },
       { reward_policy: 'single_cycle', cycle_reward_available: false },
     ),
   ).toMatchObject({
-    visitsRequired: 9,
-    baseTier: { visitsRequired: 7, rewardName: 'Custom upper' },
+    visitsRequired: 10,
+    rewardName: 'Custom upper',
+    baseTier: null,
   });
 });
 

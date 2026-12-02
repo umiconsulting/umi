@@ -132,4 +132,60 @@ describe('settings save split', () => {
     expect(reward.upgrade).toBeNull();
     expect(reward.rewardDescription).toBeNull();
   });
+
+  it('includes reward policy when present on loyalty state', () => {
+    const { reward } = buildSettingsSaves({
+      ...base,
+      loyalty: {
+        ...base.loyalty,
+        policy: {
+          accumulationPolicy: 'block_at_cap',
+          expiryEnabled: true,
+          expiryDays: 45,
+          requireReceiptOnRedeem: true,
+        },
+      },
+    });
+    expect(reward.policy).toEqual({
+      accumulationPolicy: 'block_at_cap',
+      expiryDays: 45,
+      requireReceiptOnRedeem: true,
+    });
+
+    const { reward: accumulateWithExpiry } = buildSettingsSaves({
+      ...base,
+      loyalty: {
+        ...base.loyalty,
+        policy: {
+          accumulationPolicy: 'accumulate',
+          expiryEnabled: true,
+          expiryDays: 60,
+          requireReceiptOnRedeem: false,
+        },
+      },
+    });
+    expect(accumulateWithExpiry.policy).toEqual({
+      accumulationPolicy: 'accumulate',
+      expiryDays: 60,
+      requireReceiptOnRedeem: false,
+    });
+
+    const { reward: blockNoExpiryNoReceipt } = buildSettingsSaves({
+      ...base,
+      loyalty: {
+        ...base.loyalty,
+        policy: {
+          accumulationPolicy: 'block_at_cap',
+          expiryEnabled: false,
+          expiryDays: 60,
+          requireReceiptOnRedeem: false,
+        },
+      },
+    });
+    expect(blockNoExpiryNoReceipt.policy).toEqual({
+      accumulationPolicy: 'block_at_cap',
+      expiryDays: null,
+      requireReceiptOnRedeem: false,
+    });
+  });
 });

@@ -339,15 +339,23 @@ describe('single cycle scan operations · PostgreSQL and RLS', () => {
     const redemptionId = (
       await pg.query(`SELECT id FROM merchant.loyalty_redemption WHERE card_id=$1`, [id])
     ).rows[0].id;
-    await pg.query(
-      `UPDATE merchant.loyalty_reward SET name='Changed standard' WHERE merchant_id=$1 AND kind='standard'`,
-      [merchantId],
-    );
+    const oldStandard = (
+      await pg.query(
+        `UPDATE merchant.loyalty_reward SET active=false
+          WHERE merchant_id=$1 AND kind='standard' AND active=true RETURNING id`,
+        [merchantId],
+      )
+    ).rows[0].id;
+    const newStandard = (
+      await pg.query(
+        `INSERT INTO merchant.loyalty_reward(merchant_id,name,type,kind,stamps_required,active)
+          VALUES($1,'Changed standard','stamps_free_item','standard',7,true) RETURNING id`,
+        [merchantId],
+      )
+    ).rows[0].id;
     const r = await asMerchant(() => service.revertRedemption(merchantId, userId, redemptionId));
-    await pg.query(
-      `UPDATE merchant.loyalty_reward SET name='Base fixture' WHERE merchant_id=$1 AND kind='standard'`,
-      [merchantId],
-    );
+    await pg.query(`DELETE FROM merchant.loyalty_reward WHERE id=$1`, [newStandard]);
+    await pg.query(`UPDATE merchant.loyalty_reward SET active=true WHERE id=$1`, [oldStandard]);
     expect(r.message).toContain('Base fixture');
     expect(r.pendingRewards).toBe(1);
     const state = await asMerchant(() => service.preview(merchantId, userId, { qrPayload: id }));

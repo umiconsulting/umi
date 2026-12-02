@@ -3,8 +3,13 @@ import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { I } from '@/icons.jsx';
 import { RegionHead } from '@/shell.jsx';
-import { saveCashSettings } from '@/data.jsx';
-import { CASH_DOW, buildCashSettingsPatch, cashSettingsForm } from './cash-settings-model.js';
+import { saveCashSettings, saveRewardConfig } from '@/data.jsx';
+import {
+  CASH_DOW,
+  buildCashSettingsPatch,
+  buildRewardPolicyPatch,
+  cashSettingsForm,
+} from './cash-settings-model.js';
 
 const DOW_LABELS = {
   dom: msg`Dom`,
@@ -81,7 +86,20 @@ export default function CashSettingsScreen({ merchant, loading = false }) {
     setSaved(false);
     setError(null);
     try {
-      await saveCashSettings(buildCashSettingsPatch(form));
+      const cashChanged =
+        !base ||
+        JSON.stringify(buildCashSettingsPatch(form)) !==
+          JSON.stringify(buildCashSettingsPatch(base));
+      const policyChanged =
+        !base ||
+        JSON.stringify(buildRewardPolicyPatch(form)) !==
+          JSON.stringify(buildRewardPolicyPatch(base));
+      if (cashChanged) {
+        await saveCashSettings(buildCashSettingsPatch(form));
+      }
+      if (policyChanged) {
+        await saveRewardConfig({ policy: buildRewardPolicyPatch(form) });
+      }
       setBase(form);
       setSaved(true);
     } catch (err) {
@@ -296,6 +314,90 @@ export default function CashSettingsScreen({ merchant, loading = false }) {
               checked={form.multiSealEnabled}
               label={t`Sellos múltiples`}
               onChange={() => update('multiSealEnabled', !form.multiSealEnabled)}
+            />
+          </div>
+        </div>
+
+        <div className="cash-settings-section">
+          <h3 className="cash-section-title">
+            <Trans>Política de recompensas</Trans>
+          </h3>
+          <p className="cash-settings-note">
+            <Trans>
+              Configura cada regla de forma independiente. Los cambios aplican solo a recompensas
+              ganadas a partir de este momento.
+            </Trans>
+          </p>
+          <div className="cash-settings-grid">
+            <div className="field">
+              <label htmlFor={`${uid}-reward-policy`}>
+                <Trans>Acumulación de recompensas</Trans>
+              </label>
+              <select
+                id={`${uid}-reward-policy`}
+                className="input"
+                value={form.accumulationPolicy}
+                onChange={(event) => update('accumulationPolicy', event.target.value)}
+              >
+                <option value="accumulate">{t`Acumular recompensas`}</option>
+                <option value="block_at_cap">{t`Frenar visitas al completar el ciclo`}</option>
+              </select>
+            </div>
+            {form.rewardExpiryEnabled && (
+              <div className="field">
+                <label htmlFor={`${uid}-reward-expiry-days`}>
+                  <Trans>Días para reclamar la recompensa</Trans>
+                </label>
+                <input
+                  id={`${uid}-reward-expiry-days`}
+                  type="number"
+                  min={1}
+                  max={365}
+                  className="input"
+                  value={form.rewardExpiryDays}
+                  onChange={(event) =>
+                    update(
+                      'rewardExpiryDays',
+                      Math.max(1, Math.min(365, parseInt(event.target.value, 10) || 1)),
+                    )
+                  }
+                />
+              </div>
+            )}
+          </div>
+          <div className="cash-settings-toggle">
+            <div>
+              <div className="cash-settings-toggle-title">
+                <Trans>Límite de días para reclamar</Trans>
+              </div>
+              <p className="cash-settings-note">
+                <Trans>
+                  Solo aplica a recompensas ganadas a partir de este cambio. Después de ese plazo,
+                  el cliente ya no podrá reclamarlas.
+                </Trans>
+              </p>
+            </div>
+            <Switch
+              checked={Boolean(form.rewardExpiryEnabled)}
+              label={t`Límite de días para reclamar`}
+              onChange={() => update('rewardExpiryEnabled', !form.rewardExpiryEnabled)}
+            />
+          </div>
+          <div className="cash-settings-toggle">
+            <div>
+              <div className="cash-settings-toggle-title">
+                <Trans>Exigir número de recibo al canjear</Trans>
+              </div>
+              <p className="cash-settings-note">
+                <Trans>
+                  Pide al cajero capturar un folio de recibo obligatorio al entregar la recompensa.
+                </Trans>
+              </p>
+            </div>
+            <Switch
+              checked={Boolean(form.requireReceiptOnRedeem)}
+              label={t`Exigir número de recibo al canjear`}
+              onChange={() => update('requireReceiptOnRedeem', !form.requireReceiptOnRedeem)}
             />
           </div>
         </div>

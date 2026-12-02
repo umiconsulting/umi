@@ -304,6 +304,26 @@ const SettingsScreen = () => {
       rewardName: merchant.birthdayRewardName || t`Regalo de cumpleaños`,
     };
     const visitsRequired = clampStampTarget(merchant.rewardConfig?.visitsRequired ?? 10);
+    const loadedPolicy = merchant.rewardConfig?.policy ||
+      merchant.rewardPolicy || {
+        mode: 'accumulate',
+        accumulationPolicy: 'accumulate',
+        expiryDays: null,
+        requireReceiptOnRedeem: false,
+      };
+    const nextPolicy = {
+      accumulationPolicy:
+        loadedPolicy.accumulationPolicy === 'block_at_cap' ||
+        (loadedPolicy.accumulationPolicy === undefined && loadedPolicy.mode === 'single_cycle')
+          ? 'block_at_cap'
+          : 'accumulate',
+      expiryEnabled: loadedPolicy.expiryDays != null,
+      expiryDays: loadedPolicy.expiryDays ?? 30,
+      requireReceiptOnRedeem:
+        typeof loadedPolicy.requireReceiptOnRedeem === 'boolean'
+          ? loadedPolicy.requireReceiptOnRedeem
+          : loadedPolicy.mode === 'single_cycle',
+    };
     const nextLoyalty = merchant.rewardConfig
       ? {
           rewardName: (merchant.rewardConfig.rewardName || '').slice(0, MAX_REWARD_NAME_LENGTH),
@@ -314,6 +334,7 @@ const SettingsScreen = () => {
           // `upgrade` as "no second tier", so a partial save would erase both.
           rewardDescription: merchant.rewardConfig.rewardDescription ?? null,
           upgrade: merchant.rewardConfig.upgrade ?? null,
+          policy: nextPolicy,
         }
       : {
           rewardName: t`Recompensa de temporada`,
@@ -321,6 +342,7 @@ const SettingsScreen = () => {
           rewardCost: 0,
           rewardDescription: null,
           upgrade: null,
+          policy: nextPolicy,
         };
     // Parse promoDays "2,3,4" → ['mar','mie','jue']
     const promoNumToId = Object.fromEntries(Object.entries(DOW_NUM).map(([id, n]) => [n, id]));
@@ -1017,6 +1039,106 @@ const SettingsScreen = () => {
                         setLoyalty((l) => ({ ...l, rewardCost: parseInt(e.target.value) || 0 }))
                       }
                     />
+                  </div>
+                  <div className="field">
+                    <label htmlFor={`${uid}-reward-policy`}>
+                      <Trans>Acumulación de recompensas</Trans>
+                    </label>
+                    <select
+                      id={`${uid}-reward-policy`}
+                      className="input tall"
+                      value={loyalty.policy?.accumulationPolicy || 'accumulate'}
+                      onChange={(e) => {
+                        const accumulationPolicy =
+                          e.target.value === 'block_at_cap' ? 'block_at_cap' : 'accumulate';
+                        setLoyalty((l) => ({
+                          ...l,
+                          policy: {
+                            ...l.policy,
+                            accumulationPolicy,
+                          },
+                        }));
+                      }}
+                    >
+                      <option value="accumulate">{t`Acumular recompensas`}</option>
+                      <option value="block_at_cap">{t`Frenar visitas al completar el ciclo`}</option>
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label
+                      htmlFor={`${uid}-reward-expiry-enabled`}
+                      style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
+                    >
+                      <input
+                        id={`${uid}-reward-expiry-enabled`}
+                        type="checkbox"
+                        checked={Boolean(loyalty.policy?.expiryEnabled)}
+                        onChange={(e) =>
+                          setLoyalty((l) => ({
+                            ...l,
+                            policy: {
+                              ...l.policy,
+                              expiryEnabled: e.target.checked,
+                              expiryDays: l.policy?.expiryDays ?? 30,
+                            },
+                          }))
+                        }
+                      />
+                      <Trans>Límite de días para reclamar</Trans>
+                    </label>
+                    <small style={{ color: 'var(--ink-3)', display: 'block', marginTop: 4 }}>
+                      <Trans>Solo aplica a recompensas ganadas a partir de este cambio.</Trans>
+                    </small>
+                  </div>
+                  {loyalty.policy?.expiryEnabled && (
+                    <div className="field">
+                      <label htmlFor={`${uid}-reward-expiry-days`}>
+                        <Trans>Días para reclamar el premio</Trans>
+                      </label>
+                      <input
+                        id={`${uid}-reward-expiry-days`}
+                        type="number"
+                        min={1}
+                        max={365}
+                        className="input tall"
+                        value={loyalty.policy?.expiryDays ?? 30}
+                        onChange={(e) =>
+                          setLoyalty((l) => ({
+                            ...l,
+                            policy: {
+                              ...l.policy,
+                              expiryEnabled: true,
+                              expiryDays: Math.max(
+                                1,
+                                Math.min(365, parseInt(e.target.value, 10) || 1),
+                              ),
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                  )}
+                  <div className="field">
+                    <label
+                      htmlFor={`${uid}-reward-require-receipt`}
+                      style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
+                    >
+                      <input
+                        id={`${uid}-reward-require-receipt`}
+                        type="checkbox"
+                        checked={Boolean(loyalty.policy?.requireReceiptOnRedeem)}
+                        onChange={(e) =>
+                          setLoyalty((l) => ({
+                            ...l,
+                            policy: {
+                              ...l.policy,
+                              requireReceiptOnRedeem: e.target.checked,
+                            },
+                          }))
+                        }
+                      />
+                      <Trans>Exigir número de recibo al canjear</Trans>
+                    </label>
                   </div>
                 </div>
               </div>

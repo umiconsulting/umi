@@ -75,12 +75,27 @@ export const EFFECTIVE_VISITS_REQUIRED_CORRELATED_SQL = `
 /** The earliest historical deadline takes priority over an eligible base cycle. Card alias: c. */
 export const BASE_REWARD_BLOCKED_BY_HISTORY_SQL = `
   EXISTS(SELECT 1 FROM merchant.loyalty_reward_entitlement h
-    WHERE h.merchant_id=c.merchant_id AND h.card_id=c.id AND (h.source='legacy' OR h.recovery)
-      AND h.redeemed_at IS NULL AND h.expired_at IS NULL AND h.expires_at>statement_timestamp()
-      AND h.expires_at <= (SELECT min(e.expires_at) FROM merchant.loyalty_reward_entitlement e
-        WHERE e.merchant_id=c.merchant_id AND e.card_id=c.id AND e.source='cycle' AND NOT e.recovery
-          AND e.cycle_anchor=c.cycle_anchor AND e.tier IN ('base','top') AND e.redeemed_at IS NULL
-          AND e.expired_at IS NULL AND e.expires_at>statement_timestamp()))`;
+    WHERE h.merchant_id=c.merchant_id AND h.card_id=c.id AND (h.source IN ('legacy','earned') OR h.recovery)
+      AND h.redeemed_at IS NULL AND h.expired_at IS NULL
+      AND (h.expires_at IS NULL OR h.expires_at>statement_timestamp())
+      AND (
+        (
+          h.expires_at IS NOT NULL
+          AND h.expires_at <= (SELECT min(e.expires_at) FROM merchant.loyalty_reward_entitlement e
+            WHERE e.merchant_id=c.merchant_id AND e.card_id=c.id AND e.source='cycle' AND NOT e.recovery
+              AND e.cycle_anchor=c.cycle_anchor AND e.tier IN ('base','top') AND e.redeemed_at IS NULL
+              AND e.expired_at IS NULL AND (e.expires_at IS NULL OR e.expires_at>statement_timestamp()))
+        )
+        OR (
+          h.expires_at IS NULL
+          AND EXISTS (
+            SELECT 1 FROM merchant.loyalty_reward_entitlement e
+             WHERE e.merchant_id=c.merchant_id AND e.card_id=c.id AND e.source='cycle' AND NOT e.recovery
+               AND e.cycle_anchor=c.cycle_anchor AND e.tier IN ('base','top') AND e.redeemed_at IS NULL
+               AND e.expired_at IS NULL AND e.expires_at IS NULL
+          )
+        )
+      ))`;
 
 export const LOYALTY_CARD_STATE_SQL = `
   WITH vr AS (
@@ -120,11 +135,15 @@ export const LOYALTY_CARD_STATE_SQL = `
         -- on seeds it with the card's banked rewards, redeeming one of those
         -- decrements it, and reverting that redemption increments it.
         c.pending_tier1,
-        rs.reward_policy,rs.reward_expiry_days,rs.next_reward_expires_at,rs.legacy_pending_rewards,
+        rs.reward_policy,
+        COALESCE(lp.accumulation_policy, CASE WHEN rs.reward_policy='single_cycle' THEN 'block_at_cap' ELSE 'accumulate' END) AS accumulation_policy,
+        COALESCE(lp.require_receipt_on_redeem, rs.reward_policy='single_cycle') AS require_receipt_on_redeem,
+        rs.reward_expiry_days,rs.next_reward_expires_at,rs.legacy_pending_rewards,
         rs.cycle_reward_available,rs.visit_blocked_reason,rs.available_rewards,rs.merchant_timezone,
         rs.reward_name,rs.base_reward_name,rs.base_visits_required,
         ${BASE_REWARD_BLOCKED_BY_HISTORY_SQL} AS base_reward_blocked_by_history
   FROM merchant.loyalty_card AS c CROSS JOIN vr CROSS JOIN tv CROSS JOIN rr CROSS JOIN bal
+  LEFT JOIN merchant.loyalty_reward_policy lp ON lp.merchant_id = c.merchant_id
   CROSS JOIN LATERAL merchant.loyalty_reward_card_state(c.merchant_id,c.id) rs
   WHERE c.merchant_id = $1::uuid AND c.id = $2::uuid`;
 
@@ -132,12 +151,14 @@ export const LOYALTY_CARD_STATE_SQL = `
 export interface LoyaltyCardState {
   base_reward_blocked_by_history?: boolean;
   reward_policy?: 'accumulate' | 'single_cycle';
+  accumulation_policy?: 'accumulate' | 'block_at_cap';
+  require_receipt_on_redeem?: boolean;
   reward_expiry_days?: number | null;
   next_reward_expires_at?: Date | string | null;
   legacy_pending_rewards?: number;
   cycle_reward_available?: boolean;
   visit_blocked_reason?: 'REDEMPTION_REQUIRED' | null;
-  available_rewards?: { rewardName: string; quantity: number; expiresAt: string }[];
+  available_rewards?: { rewardName: string; quantity: number; expiresAt: string | null }[];
   merchant_timezone?: string;
   reward_name?: string | null;
   base_reward_name?: string | null;

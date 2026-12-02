@@ -1,12 +1,29 @@
+export type ScanActionCode = 'VISIT' | 'REDEEM' | 'REDEEM_BASE' | 'BIRTHDAY_REDEEM';
+
+export interface AvailableScanAction {
+  action: ScanActionCode;
+  label: string;
+  sublabel: string | null;
+  enabled: boolean;
+  disabledReason: string | null;
+  defaultSelected: boolean;
+  exclusiveWith: ScanActionCode[];
+  requiresReceipt: boolean;
+  maxQuantity: number;
+  tint: 'primary' | 'reward' | 'base' | 'birthday';
+}
+
 export interface RewardPolicyFields {
   rewardPolicy?: 'accumulate' | 'single_cycle';
+  accumulationPolicy?: 'accumulate' | 'block_at_cap';
+  requireReceiptOnRedeem?: boolean;
   rewardExpiryDays?: number | null;
   nextRewardExpiresAt?: string | null;
   legacyPendingRewards?: number;
   cycleRewardAvailable?: boolean;
   visitBlockedReason?: 'REDEMPTION_REQUIRED' | null;
   merchantTimezone?: string;
-  availableRewards?: { rewardName: string; quantity: number; expiresAt: string }[];
+  availableRewards?: { rewardName: string; quantity: number; expiresAt: string | null }[];
 }
 
 export interface RedemptionConfirmation {
@@ -110,11 +127,20 @@ export interface RewardConfig {
   activatedAt: string;
 }
 
+export interface RewardPolicyConfig {
+  mode: 'accumulate' | 'single_cycle';
+  accumulationPolicy: 'accumulate' | 'block_at_cap';
+  expiryDays: number | null;
+  requireReceiptOnRedeem: boolean;
+  startedAt?: string | null;
+}
+
 /** GET /admin/reward-config — `upgrade` is the optional upper tier of a two-tier ladder. */
 export interface RewardConfigResponse {
   active: RewardConfig | null;
   upgrade: RewardConfig | null;
   history: RewardConfig[];
+  policy?: RewardPolicyConfig;
 }
 
 export interface TopUpResult {

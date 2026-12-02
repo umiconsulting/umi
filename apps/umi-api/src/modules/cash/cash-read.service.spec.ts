@@ -15,6 +15,7 @@ function make() {
       async (_merchantId: string, work: (client: never) => Promise<unknown>) => work({} as never),
     ),
     upsertRewardConfig: vi.fn(),
+    upsertRewardPolicy: vi.fn(),
     giftCards: vi.fn(),
     adminCustomerDetail: vi.fn(),
     cardMoneyTotals: vi.fn().mockResolvedValue({ ltvCentavos: 0, topupCentavos: 0 }),
@@ -293,6 +294,102 @@ describe('CashReadService.updateRewardConfig', () => {
         upgrade: { visitsRequired: 7, rewardName: 'Latte rocas' },
       }),
     ).rejects.toThrow('El segundo nivel debe requerir más visitas que el primero');
+  });
+
+  it('persists reward policy on PUT and supports policy-only PATCH', async () => {
+    h.repo.branding.mockResolvedValue({ programId: 'prog1' });
+    h.repo.upsertRewardConfig.mockResolvedValue({ id: 'rc3', isActive: true });
+    await h.svc.updateRewardConfig('t1', {
+      visitsRequired: 10,
+      rewardName: 'Bebida gratis',
+      policy: { mode: 'single_cycle', expiryDays: 45 },
+    });
+    expect(h.repo.upsertRewardConfig).toHaveBeenCalledWith(
+      't1',
+      'prog1',
+      expect.objectContaining({
+        visitsRequired: 10,
+        policy: {
+          mode: 'single_cycle',
+          accumulationPolicy: 'block_at_cap',
+          expiryDays: 45,
+          requireReceiptOnRedeem: true,
+        },
+      }),
+    );
+
+    h.repo.upsertRewardPolicy.mockResolvedValue({
+      mode: 'accumulate',
+      accumulationPolicy: 'accumulate',
+      expiryDays: 60,
+      requireReceiptOnRedeem: true,
+      startedAt: '2026-12-01T00:00:00.000Z',
+    });
+    const patchedWithExpiry = await h.svc.updateRewardConfig(
+      't1',
+      {
+        policy: {
+          accumulationPolicy: 'accumulate',
+          expiryDays: 60,
+          requireReceiptOnRedeem: true,
+        },
+      },
+      'patch',
+    );
+    expect(h.repo.upsertRewardPolicy).toHaveBeenCalledWith(
+      't1',
+      {
+        mode: 'accumulate',
+        accumulationPolicy: 'accumulate',
+        expiryDays: 60,
+        requireReceiptOnRedeem: true,
+      },
+      expect.anything(),
+    );
+    expect(patchedWithExpiry.ok).toBe(true);
+
+    h.repo.upsertRewardPolicy.mockResolvedValue({
+      mode: 'single_cycle',
+      accumulationPolicy: 'block_at_cap',
+      expiryDays: null,
+      requireReceiptOnRedeem: false,
+      startedAt: '2026-12-01T00:00:00.000Z',
+    });
+    const patchedBlockNoExpiryNoReceipt = await h.svc.updateRewardConfig(
+      't1',
+      {
+        policy: {
+          accumulationPolicy: 'block_at_cap',
+          expiryDays: null,
+          requireReceiptOnRedeem: false,
+        },
+      },
+      'patch',
+    );
+    expect(h.repo.upsertRewardPolicy).toHaveBeenCalledWith(
+      't1',
+      {
+        mode: 'single_cycle',
+        accumulationPolicy: 'block_at_cap',
+        expiryDays: null,
+        requireReceiptOnRedeem: false,
+      },
+      expect.anything(),
+    );
+    expect(patchedBlockNoExpiryNoReceipt.ok).toBe(true);
+  });
+
+  it('rejects invalid reward policy mode or expiryDays', async () => {
+    h.repo.branding.mockResolvedValue({ programId: 'prog1' });
+    await expect(
+      h.svc.updateRewardConfig('t1', { policy: { mode: 'bogus' } }, 'patch'),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      h.svc.updateRewardConfig('t1', { policy: { mode: 'single_cycle', expiryDays: 0 } }, 'patch'),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      h.svc.updateRewardConfig('t1', { policy: { mode: 'accumulate', expiryDays: 400 } }, 'patch'),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 });
 

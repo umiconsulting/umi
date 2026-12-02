@@ -37,6 +37,16 @@ export function promoDaysToNumbers(days) {
 const dateOnly = (value) => (value ? String(value).slice(0, 10) : '');
 
 export function cashSettingsForm(merchant) {
+  const policy = merchant?.rewardConfig?.policy || merchant?.rewardPolicy || null;
+  const accumulationPolicy =
+    policy?.accumulationPolicy === 'block_at_cap' ||
+    (policy?.accumulationPolicy === undefined && policy?.mode === 'single_cycle')
+      ? 'block_at_cap'
+      : 'accumulate';
+  const requireReceiptOnRedeem =
+    typeof policy?.requireReceiptOnRedeem === 'boolean'
+      ? policy.requireReceiptOnRedeem
+      : policy?.mode === 'single_cycle';
   return {
     primaryColor: merchant?.primaryColor || '#B5605A',
     secondaryColor: merchant?.secondaryColor || '#E8C9A3',
@@ -49,6 +59,10 @@ export function cashSettingsForm(merchant) {
     selfRegistration: merchant?.selfRegistration !== false,
     topupEnabled: merchant?.topupEnabled !== false,
     multiSealEnabled: merchant?.multiSealEnabled !== false,
+    accumulationPolicy,
+    rewardExpiryEnabled: policy?.expiryDays != null,
+    rewardExpiryDays: policy?.expiryDays ?? 30,
+    requireReceiptOnRedeem,
   };
 }
 
@@ -65,5 +79,19 @@ export function buildCashSettingsPatch(form) {
     selfRegistration: Boolean(form.selfRegistration),
     topupEnabled: Boolean(form.topupEnabled),
     multiSealEnabled: Boolean(form.multiSealEnabled),
+  };
+}
+
+export function buildRewardPolicyPatch(form) {
+  const days = Math.max(1, Math.min(365, parseInt(form.rewardExpiryDays, 10) || 30));
+  const accumulationPolicy =
+    form.accumulationPolicy === 'block_at_cap' ||
+    (form.accumulationPolicy === undefined && form.rewardPolicy === 'single_cycle')
+      ? 'block_at_cap'
+      : 'accumulate';
+  return {
+    accumulationPolicy,
+    expiryDays: form.rewardExpiryEnabled ? days : null,
+    requireReceiptOnRedeem: Boolean(form.requireReceiptOnRedeem),
   };
 }

@@ -230,10 +230,9 @@ describe('single-cycle reward entitlements · real PostgreSQL', () => {
     expect(after[0].expires_at).toEqual(before.expires_at);
     expect(after[0].eligible_at).toEqual(before.eligible_at);
     expect(after[0].tier).toBe('top');
-    expect(after[0].top_reward_name).toBe('Top snapshot');
-    expect(
-      (await worker.query(LOYALTY_CARD_STATE_SQL, [merchantId, id])).rows[0].visits_this_cycle,
-    ).toBe(9);
+    const cardState = (await worker.query(LOYALTY_CARD_STATE_SQL, [merchantId, id])).rows[0];
+    expect(cardState.reward_name).toBe('Top snapshot');
+    expect(cardState.visits_this_cycle).toBe(9);
   });
   it.each([
     [7, 'cycle_base', 0, 7],

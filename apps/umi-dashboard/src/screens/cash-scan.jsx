@@ -5,7 +5,13 @@ import { I, UmiFish } from '@/icons.jsx';
 import { useMerchant } from '@/lib/merchant-context.jsx';
 import { canCashAction, canShowCashTab } from '@/lib/cash-tabs.js';
 import PermissionUnavailable from '@/components/permission-unavailable.jsx';
-import { LoyaltyOperation } from '@/lib/loyalty-operation.js';
+import {
+  LoyaltyOperation,
+  defaultActionsFromServer,
+  selectedMaxRedeemQuantity,
+  selectedRequiresReceipt,
+  toggleServerAction,
+} from '@/lib/loyalty-operation.js';
 import {
   creditLoyaltySeals,
   loyaltyScan,
@@ -47,10 +53,9 @@ export default function CashScanScreen() {
   const [previewError, setPreviewError] = useState('');
   const [preview, setPreview] = useState(null);
 
-  const [checkVisit, setCheckVisit] = useState(true);
-  const [checkRedeem, setCheckRedeem] = useState(false);
-  const [checkBirthday, setCheckBirthday] = useState(false);
+  const [selectedActions, setSelectedActions] = useState(() => new Set());
   const [receiptNumber, setReceiptNumber] = useState('');
+  const [redeemQuantity, setRedeemQuantity] = useState('1');
 
   const [activeDrawer, setActiveDrawer] = useState(null); // 'charge' | 'topup' | 'seals' | null
   const [amountPesos, setAmountPesos] = useState('');
@@ -72,11 +77,9 @@ export default function CashScanScreen() {
     try {
       const data = await previewLoyaltyScan({ qrPayload: token });
       setPreview(data);
-      const hasReady =
-        Number(data?.card?.pendingRewards) > 0 || Boolean(data?.card?.baseReward?.ready);
-      setCheckVisit(!data?.card?.visitLimitReached);
-      setCheckRedeem(hasReady);
-      setCheckBirthday(Boolean(data?.birthdayReward));
+      setSelectedActions(defaultActionsFromServer(data?.availableActions, data?.card));
+      setReceiptNumber('');
+      setRedeemQuantity('1');
       topupKeyRef.current = '';
       chargeKeyRef.current = '';
       sealsKeyRef.current = '';
@@ -96,11 +99,9 @@ export default function CashScanScreen() {
       .then((data) => {
         if (!active) return;
         setPreview(data);
-        const hasReady =
-          Number(data?.card?.pendingRewards) > 0 || Boolean(data?.card?.baseReward?.ready);
-        setCheckVisit(!data?.card?.visitLimitReached);
-        setCheckRedeem(hasReady);
-        setCheckBirthday(Boolean(data?.birthdayReward));
+        setSelectedActions(defaultActionsFromServer(data?.availableActions, data?.card));
+        setReceiptNumber('');
+        setRedeemQuantity('1');
       })
       .catch((err) => {
         if (!active) return;
@@ -182,27 +183,47 @@ export default function CashScanScreen() {
     );
   }
 
-  const selectedCount = (checkVisit ? 1 : 0) + (checkRedeem ? 1 : 0) + (checkBirthday ? 1 : 0);
+  const serverActions = Array.isArray(preview?.availableActions) ? preview.availableActions : [];
+  const selectedCount = selectedActions.size;
+  const needsReceipt = selectedRequiresReceipt(
+    selectedActions,
+    serverActions,
+    preview?.card?.requireReceiptOnRedeem ?? preview?.card?.rewardPolicy === 'single_cycle',
+  );
+  const maxRedeemQty = selectedMaxRedeemQuantity(
+    selectedActions,
+    serverActions,
+    Number(preview?.card?.pendingRewards) || 1,
+  );
+  const showQuantity = selectedActions.has('REDEEM') && maxRedeemQty > 1;
+  const receiptMissing = Boolean(needsReceipt && !receiptNumber.trim());
+
+  function handleToggleAction(actionCode) {
+    if (submitting) return;
+    setSelectedActions((prev) => toggleServerAction(prev, actionCode, serverActions));
+  }
 
   async function handleConfirmLoyalty() {
-    if (!preview || selectedCount === 0 || submitting) return;
+    if (!preview || selectedCount === 0 || submitting || receiptMissing) return;
     setSubmitting(true);
     setFeedback(null);
-    const actions = [];
-    if (checkVisit) actions.push('VISIT');
-    if (checkRedeem) {
-      if (Number(preview.card?.pendingRewards) > 0) actions.push('REDEEM');
-      else if (preview.card?.baseReward?.ready) actions.push('REDEEM_BASE');
-      else actions.push('REDEEM');
-    }
-    if (checkBirthday) actions.push('BIRTHDAY');
+    const actions = Array.from(selectedActions);
+    const includesRedeem = actions.includes('REDEEM') || actions.includes('REDEEM_BASE');
+    const trimmedReceipt = receiptNumber.trim();
+    const qty = actions.includes('REDEEM_BASE')
+      ? 1
+      : Math.min(maxRedeemQty, Math.max(1, Number(redeemQuantity) || 1));
 
     const op = loyaltyOpRef.current.begin({
       cardNumber: preview.cardNumber,
       action: actions[0],
       actions,
-      redeemQuantity: 1,
-      externalReceiptNumber: receiptNumber.trim() || undefined,
+      ...(includesRedeem
+        ? {
+            redeemQuantity: qty,
+            ...(trimmedReceipt ? { externalReceiptNumber: trimmedReceipt } : {}),
+          }
+        : {}),
     });
 
     try {
@@ -210,8 +231,8 @@ export default function CashScanScreen() {
         cardNumber: preview.cardNumber,
         action: op.action,
         actions: op.actions,
-        redeemQuantity: op.redeemQuantity,
-        externalReceiptNumber: op.externalReceiptNumber,
+        ...(op.redeemQuantity ? { redeemQuantity: op.redeemQuantity } : {}),
+        ...(op.externalReceiptNumber ? { externalReceiptNumber: op.externalReceiptNumber } : {}),
         idempotencyKey: op.idempotencyKey,
       });
       loyaltyOpRef.current.finish(200);
@@ -511,94 +532,65 @@ export default function CashScanScreen() {
               </div>
 
               <div className="naive-action-checks">
-                <button
-                  type="button"
-                  className={'naive-action-check-item' + (checkVisit ? ' checked' : '')}
-                  onClick={() => setCheckVisit((v) => !v)}
-                >
-                  <span className="naive-check-box" aria-hidden="true">
-                    {checkVisit ? <I.Check size={14} /> : null}
-                  </span>
-                  <div className="naive-check-copy">
-                    <div className="naive-check-title">
-                      <Trans>Registrar visita</Trans>
-                    </div>
-                    <div className="naive-check-sub">
-                      <Trans>+1 sello hacia {preview.card?.rewardName || t`su recompensa`}</Trans>
-                    </div>
-                  </div>
-                  <span className="naive-eyebrow-tag">
-                    <Trans>+1 sello</Trans>
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  className={'naive-action-check-item' + (checkRedeem ? ' checked' : '')}
-                  disabled={
-                    !(Number(preview.card?.pendingRewards) > 0 || preview.card?.baseReward?.ready)
-                  }
-                  onClick={() => setCheckRedeem((v) => !v)}
-                >
-                  <span className="naive-check-box" aria-hidden="true">
-                    {checkRedeem ? <I.Check size={14} /> : null}
-                  </span>
-                  <div className="naive-check-copy">
-                    <div className="naive-check-title">
-                      <Trans>
-                        Canjear{' '}
-                        {preview.card?.pendingRewardName ||
-                          preview.card?.baseReward?.rewardName ||
-                          preview.card?.rewardName ||
-                          t`recompensa`}
-                      </Trans>
-                    </div>
-                    <div className="naive-check-sub">
-                      {Number(preview.card?.pendingRewards) > 0 ||
-                      preview.card?.baseReward?.ready ? (
-                        <Trans>Recompensa disponible para entregar ahora</Trans>
-                      ) : (
-                        <Trans>Aún no junta las visitas necesarias</Trans>
-                      )}
-                    </div>
-                  </div>
-                  {Number(preview.card?.pendingRewards) > 0 || preview.card?.baseReward?.ready ? (
-                    <span className="naive-status-pill base">
-                      <Trans>Listo</Trans>
-                    </span>
-                  ) : null}
-                </button>
-
-                {preview.birthdayReward ? (
-                  <button
-                    type="button"
-                    className={'naive-action-check-item' + (checkBirthday ? ' checked' : '')}
-                    onClick={() => setCheckBirthday((v) => !v)}
-                  >
-                    <span className="naive-check-box" aria-hidden="true">
-                      {checkBirthday ? <I.Check size={14} /> : null}
-                    </span>
-                    <div className="naive-check-copy">
-                      <div className="naive-check-title">
-                        <Trans>Cumpleaños: {preview.birthdayReward.rewardName}</Trans>
+                {serverActions.map((item) => {
+                  const checked = selectedActions.has(item.action) && item.enabled;
+                  return (
+                    <button
+                      key={item.action}
+                      type="button"
+                      className={'naive-action-check-item' + (checked ? ' checked' : '')}
+                      disabled={!item.enabled || submitting}
+                      onClick={() => handleToggleAction(item.action)}
+                    >
+                      <span className="naive-check-box" aria-hidden="true">
+                        {checked ? <I.Check size={14} /> : null}
+                      </span>
+                      <div className="naive-check-copy">
+                        <div className="naive-check-title">{item.label}</div>
+                        <div className="naive-check-sub">
+                          {!item.enabled && item.disabledReason
+                            ? item.disabledReason
+                            : item.sublabel || ''}
+                        </div>
                       </div>
-                      <div className="naive-check-sub">
-                        <Trans>Regalo de cumpleaños activo</Trans>
-                      </div>
-                    </div>
-                  </button>
-                ) : null}
+                      {item.action === 'VISIT' && item.enabled ? (
+                        <span className="naive-eyebrow-tag">
+                          <Trans>+1 sello</Trans>
+                        </span>
+                      ) : item.enabled &&
+                        (item.action === 'REDEEM' || item.action === 'REDEEM_BASE') ? (
+                        <span className="naive-status-pill base">
+                          <Trans>Listo</Trans>
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="naive-scan-aux-row">
-                <input
-                  type="text"
-                  className="naive-receipt-input"
-                  value={receiptNumber}
-                  onChange={(e) => setReceiptNumber(e.target.value)}
-                  placeholder={t`Folio o ticket opcional…`}
-                  aria-label={t`Folio o ticket opcional`}
-                />
+                {needsReceipt ? (
+                  <input
+                    type="text"
+                    className="naive-receipt-input"
+                    value={receiptNumber}
+                    onChange={(e) => setReceiptNumber(e.target.value)}
+                    placeholder={t`Número de recibo (obligatorio)`}
+                    aria-label={t`Número de recibo (obligatorio)`}
+                    required
+                  />
+                ) : null}
+                {showQuantity ? (
+                  <input
+                    type="number"
+                    min="1"
+                    max={maxRedeemQty}
+                    className="naive-receipt-input"
+                    value={redeemQuantity}
+                    onChange={(e) => setRedeemQuantity(e.target.value)}
+                    aria-label={t`Cantidad a canjear`}
+                  />
+                ) : null}
                 {canPurchase ? (
                   <button
                     type="button"
@@ -720,7 +712,7 @@ export default function CashScanScreen() {
               <button
                 type="button"
                 className="naive-btn naive-btn-primary naive-scan-confirm-btn"
-                disabled={submitting || selectedCount === 0}
+                disabled={submitting || selectedCount === 0 || receiptMissing}
                 onClick={handleConfirmLoyalty}
               >
                 {submitting ? (

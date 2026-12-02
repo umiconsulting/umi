@@ -25,6 +25,7 @@ import {
   cardPolicyFields,
   rewardProfileWithSnapshot,
 } from '../../shared/loyalty/reward-policy-presentation';
+import { buildAvailableScanActions } from '../../shared/loyalty/scan-actions';
 import { resolveRewardProfile } from '../../shared/loyalty/reward-profile';
 import {
   bankedReward,
@@ -227,14 +228,31 @@ export class CashScanService {
         'Código QR ya fue usado. Pídele al cliente que actualice su código.',
       );
     }
-    const enabled = card.reward_policy === 'single_cycle';
-    if (enabled && includesVisit && (includesRedeem || includesRedeemBase)) {
+    const blockAtCap =
+      card.accumulation_policy === 'block_at_cap' ||
+      (card.accumulation_policy === undefined && card.reward_policy === 'single_cycle');
+    const requireReceipt = card.require_receipt_on_redeem ?? card.reward_policy === 'single_cycle';
+    const profileRows = await this.repo.rewardProfileRows(merchantId, card.id, client);
+    const profile = rewardProfileWithSnapshot(
+      resolveRewardProfile(
+        profileRows.defaultConfig,
+        profileRows.overrideConfig,
+        profileRows.upgradeConfig,
+      ),
+      card,
+    );
+    const visitsRequired = profile.visitsRequired;
+    const rewardName = profile.rewardName;
+
+    if (blockAtCap && includesVisit && (includesRedeem || includesRedeemBase)) {
       throw new BadRequestException('Visit and stamp redemption must be separate');
     }
-    if (enabled && (includesRedeem || includesRedeemBase)) {
+    if (requireReceipt && (includesRedeem || includesRedeemBase)) {
       if (!input.externalReceiptNumber?.trim() || !input.idempotencyKey?.trim()) {
         throw new BadRequestException('Receipt number and idempotency key required');
       }
+    }
+    if (blockAtCap && (includesRedeem || includesRedeemBase)) {
       if (includesRedeemBase && (input.redeemQuantity ?? 1) !== 1)
         throw new BadRequestException('Cycle quantity must be one');
       const quantity = input.redeemQuantity ?? 1;
@@ -243,17 +261,25 @@ export class CashScanService {
       }
       if (
         includesRedeem &&
-        card.visits_this_cycle < 9 &&
+        card.visits_this_cycle < visitsRequired &&
         quantity > (card.legacy_pending_rewards ?? 0)
       ) {
         throw new BadRequestException('Quantity exceeds the legacy reward balance');
       }
-      if (includesRedeem && card.visits_this_cycle < 9 && !card.legacy_pending_rewards) {
-        throw new BadRequestException('Upper reward requires nine visits');
+      if (
+        includesRedeem &&
+        card.visits_this_cycle < visitsRequired &&
+        !card.legacy_pending_rewards
+      ) {
+        throw new BadRequestException(`Upper reward requires ${visitsRequired} visits`);
       }
     }
 
-    if (enabled && includesVisit && (card.visit_blocked_reason || card.visits_this_cycle >= 9)) {
+    if (
+      blockAtCap &&
+      includesVisit &&
+      (card.visit_blocked_reason || card.visits_this_cycle >= visitsRequired)
+    ) {
       throw new BadRequestException('Redeem the available reward before another visit');
     }
     // Wallet replay: block a 2nd visit within 60s of a static-barcode scan.
@@ -268,7 +294,11 @@ export class CashScanService {
       this.repo.merchantConfig(merchantId, client),
     ]);
     const staffMemberId = staff?.id ?? null;
-    if (enabled && (includesRedeem || includesRedeemBase) && !staffMemberId) {
+    if (
+      (blockAtCap || requireReceipt) &&
+      (includesRedeem || includesRedeemBase) &&
+      !staffMemberId
+    ) {
       throw new ForbiddenException('Tu usuario no está registrado como personal');
     }
     if (userPersonId && userPersonId === card.person_id) {
@@ -284,22 +314,6 @@ export class CashScanService {
       }
     }
 
-    // The card's reward profile — the café's ladder (standard + optional upgrade)
-    // plus any per-card override. `visitsRequired` is the tier the CYCLE runs to,
-    // so a café on a 7/9 ladder counts to 9 and offers the 7-tier as an early
-    // cash-out, exactly as umi-cash did.
-    const profileRows = await this.repo.rewardProfileRows(merchantId, card.id, client);
-    const profile = rewardProfileWithSnapshot(
-      resolveRewardProfile(
-        profileRows.defaultConfig,
-        profileRows.overrideConfig,
-        profileRows.upgradeConfig,
-      ),
-      card,
-    );
-    const visitsRequired = profile.visitsRequired;
-    const rewardName = profile.rewardName;
-
     const activeBirthday = await this.repo.activeBirthdayReward(merchantId, card.id, client);
     if (includesBirthday && !activeBirthday) {
       throw new BadRequestException({ error: 'No hay regalo de cumpleaños activo' });
@@ -309,10 +323,16 @@ export class CashScanService {
       if (card.pending_rewards <= 0) {
         throw new BadRequestException({ error: 'No hay recompensas pendientes para canjear' });
       }
+      const quantity = input.redeemQuantity ?? 1;
+      if (!blockAtCap && quantity > card.pending_rewards) {
+        throw new BadRequestException({
+          error: 'No hay suficientes recompensas pendientes para canjear',
+        });
+      }
       // Which tier this redemption hands over. A banked reward is the top tier —
       // unless the card still carries pre-ladder tags, in which case the older
       // rewards were earned under the single threshold and are the LOWER tier.
-      if (!enabled && !bankedReward(profile, card.pending_tier1).configId) {
+      if (!blockAtCap && !bankedReward(profile, card.pending_tier1).configId) {
         throw new BadRequestException({ error: 'No hay configuración de recompensa activa' });
       }
       if (await this.repo.recentRedemptionWithin(merchantId, card.id, 30, client)) {
@@ -324,15 +344,15 @@ export class CashScanService {
     // The base reward is available from its threshold through the cycle cap.
     // Historical rewards with an earlier deadline must be redeemed first.
     if (includesRedeemBase) {
-      if (enabled && card.base_reward_blocked_by_history)
+      if (blockAtCap && card.base_reward_blocked_by_history)
         throw new BadRequestException('Redeem historical rewards first');
       const base = profile.baseTier;
-      if (!base || (!enabled && !base.configId)) {
+      if (!base || (!blockAtCap && !base.configId)) {
         throw new BadRequestException({ error: 'Este café no tiene un segundo nivel activo' });
       }
       if (
         !isBaseReady(profile, card.visits_this_cycle) ||
-        (enabled && (!card.cycle_reward_available || card.visits_this_cycle > 9))
+        (blockAtCap && (!card.cycle_reward_available || card.visits_this_cycle > visitsRequired))
       ) {
         throw new BadRequestException({
           error: `Aún no llega a ${base.visitsRequired} visitas para ${base.rewardName}`,
@@ -345,16 +365,10 @@ export class CashScanService {
 
     const customerName = card.display_name ?? null;
 
-    // Reward-cycle math (only meaningful on visit).
-    //
-    // ⚠️ WHICH CYCLE THE VISIT LANDS ON. When the barista cashes the lower tier out in
-    // the same tap, the card has already been TORN OFF: umi-cash called the position
-    // it counted from `cycleNow` and set it to zero in the cash-out step, so the visit
-    // that follows is the first stamp of the NEW cycle. Reading the pre-scan position
-    // here made a card at 8/9 with an early cash-out announce that the customer had
-    // earned the top tier — a reward nobody handed over, printed on her lock screen.
-    // (Found by the live rehearsal in REGISTER_FLIP_PARITY.md, not by a test.)
-    const cycleBeforeVisit = includesRedeemBase ? 0 : card.visits_this_cycle;
+    const cycleBeforeVisit =
+      includesRedeemBase && profile.baseTier
+        ? Math.max(0, card.visits_this_cycle - profile.baseTier.visitsRequired)
+        : card.visits_this_cycle;
     const newVisitsThisCycle = cycleBeforeVisit + 1;
     const newTotalVisits = card.total_visits + 1;
     const earnedReward = includesVisit && newVisitsThisCycle >= visitsRequired;
@@ -470,7 +484,7 @@ export class CashScanService {
       success: true,
       actions: performed,
       message,
-      rewardEarned: enabled ? updated.pending_rewards > card.pending_rewards : earnedReward,
+      rewardEarned: blockAtCap ? updated.pending_rewards > card.pending_rewards : earnedReward,
       afterHours,
       customer: { name: customerName, cardNumber: updated.card_number },
       card: {
@@ -675,6 +689,35 @@ export class CashScanService {
       this.repo.activeBirthdayReward(merchantId, card.id),
     ]);
 
+    const rewardFields = cardRewardFields(profile, {
+      visitsThisCycle: card.visits_this_cycle,
+      pendingTier1: card.pending_tier1,
+      rewardPolicy: card.reward_policy,
+      cycleRewardAvailable: card.cycle_reward_available,
+      availableRewards: card.available_rewards,
+      baseRewardBlockedByHistory: card.base_reward_blocked_by_history,
+    });
+    const policyFields = cardPolicyFields(card);
+    const birthdayReward = activeBirthday
+      ? { id: activeBirthday.id, rewardName: cfg?.birthdayRewardName ?? null }
+      : null;
+
+    const availableActions = buildAvailableScanActions({
+      visitsThisCycle: card.visits_this_cycle,
+      visitsRequired: rewardFields.visitsRequired,
+      rewardName: rewardFields.rewardName,
+      pendingRewards: card.pending_rewards,
+      pendingRewardName: rewardFields.pendingRewardName,
+      legacyPendingRewards: policyFields.legacyPendingRewards,
+      cycleRewardAvailable: policyFields.cycleRewardAvailable,
+      baseReward: rewardFields.baseReward,
+      accumulationPolicy: policyFields.accumulationPolicy,
+      requireReceiptOnRedeem: policyFields.requireReceiptOnRedeem,
+      visitedToday: lastVisitAt !== null,
+      visitBlockedReason: policyFields.visitBlockedReason,
+      birthdayReward,
+    });
+
     return {
       cardId: card.id,
       cardNumber: card.card_number,
@@ -684,24 +727,13 @@ export class CashScanService {
         pendingRewards: card.pending_rewards,
         balanceMXN: formatMxn2(card.balance_cents),
         balanceCentavos: card.balance_cents,
-        // visitsRequired / rewardName (cycle values) + baseReward / pendingRewardName
-        // (ladder) — the register draws "puede canjear {baseReward.rewardName} ya"
-        // from these, which is the button that hands over the lower tier.
-        ...cardRewardFields(profile, {
-          visitsThisCycle: card.visits_this_cycle,
-          pendingTier1: card.pending_tier1,
-          rewardPolicy: card.reward_policy,
-          cycleRewardAvailable: card.cycle_reward_available,
-          availableRewards: card.available_rewards,
-          baseRewardBlockedByHistory: card.base_reward_blocked_by_history,
-        }),
-        ...cardPolicyFields(card),
+        ...rewardFields,
+        ...policyFields,
         visitLimitReached: lastVisitAt !== null || !!card.visit_blocked_reason,
         lastVisitAt: iso(lastVisitAt),
       },
-      birthdayReward: activeBirthday
-        ? { id: activeBirthday.id, rewardName: cfg?.birthdayRewardName ?? null }
-        : null,
+      birthdayReward,
+      availableActions,
     };
   }
 
@@ -785,10 +817,9 @@ export class CashScanService {
       throw new ForbiddenException({ error: 'No puedes escanear tu propia tarjeta' });
     }
 
-    const enabled = card.reward_policy === 'single_cycle';
-    if (enabled && (card.visit_blocked_reason || card.visits_this_cycle + input.seals > 9)) {
-      throw new BadRequestException('Credit exceeds the remaining cycle capacity');
-    }
+    const blockAtCap =
+      card.accumulation_policy === 'block_at_cap' ||
+      (card.accumulation_policy === undefined && card.reward_policy === 'single_cycle');
     // The moment the credit leaves on the card — the legacy seals route wrote one, and
     // it is the pass's only notification channel. Without it the customer's lock screen
     // keeps whatever the last scan said, and (worse) Apple has nothing to fetch.
@@ -802,7 +833,13 @@ export class CashScanService {
       card,
     );
     const required = profile.visitsRequired;
-    const newVisitsThisCycle = enabled
+    if (
+      blockAtCap &&
+      (card.visit_blocked_reason || card.visits_this_cycle + input.seals > required)
+    ) {
+      throw new BadRequestException('Credit exceeds the remaining cycle capacity');
+    }
+    const newVisitsThisCycle = blockAtCap
       ? card.visits_this_cycle + input.seals
       : (card.visits_this_cycle + input.seals) % required;
     const moment = visitMoment(profile, {
@@ -838,10 +875,11 @@ export class CashScanService {
     // left to guard — the threshold arrives from the derived-state query, which
     // took the same modulo first and would have raised before returning.
     const creditedRequired = credited.visitsRequired;
+    const baseTrigger = profile.baseTier?.visitsRequired ?? creditedRequired;
     const rewardsEarned = credited.replayed
       ? 0
-      : enabled
-        ? Number(credited.cycleBefore < 7 && credited.card.cycle_reward_available)
+      : blockAtCap
+        ? Number(credited.cycleBefore < baseTrigger && credited.card.cycle_reward_available)
         : Math.floor((credited.cycleBefore + input.seals) / creditedRequired);
 
     return {
