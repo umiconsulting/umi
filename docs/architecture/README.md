@@ -9,6 +9,11 @@ Architecture docs are split by authority and freshness.
 - `maps/retrieval-map.md`
 - `maps/runtime-map.md`
 
+### Umi 100x (current master architecture)
+
+- `2026-12-30-umi-100x-architecture-plan.md` — master v2.1 unified architecture plan (Levels 0–6: Services, E-commerce, Loyalty/Wallet, SEO/Blog, LFPDPPP 2025, 1-VPS sovereignty, ICM/skills/workers, Waves 0–3)
+- `../plans/2026-12-30-umi-100x-ola-0-tickets.md` — Ola 0 execution backlog and Plane ticket specification (`OLA0-01`..`OLA0-12`)
+
 ### UmiPOS (current, despite the date prefix)
 
 Read in this order. Everything stems from `build-v3`.
