@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { QUEUES } from './queues';
+import { ALL_QUEUES, QUEUES } from './queues';
 import {
   defaultJobOptions,
   JobPriority,
@@ -53,5 +53,13 @@ describe('job-options reliability defaults', () => {
 
   it('fails a twice-stalled job rather than retrying forever', () => {
     expect(workerOptions(QUEUES.turns).maxStalledCount).toBe(1);
+  });
+
+  it('bounds completed and failed job retention by both count and age on every queue', () => {
+    for (const queue of ALL_QUEUES) {
+      const opts = defaultJobOptions(queue);
+      expect(opts.removeOnComplete).toEqual({ count: 1_000, age: 86_400 });
+      expect(opts.removeOnFail).toEqual({ count: 5_000, age: 604_800 });
+    }
   });
 });

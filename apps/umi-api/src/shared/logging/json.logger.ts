@@ -1,4 +1,5 @@
 import type { LoggerService } from '@nestjs/common';
+import { isSpanContextValid, trace } from '@opentelemetry/api';
 import { redactLogString, redactTelemetry } from '../operations/redaction';
 
 export interface LoggerIdentity {
@@ -18,8 +19,8 @@ export class JsonLogger implements LoggerService {
     this.write('warn', message, context);
   }
 
-  error(message: unknown, _trace?: string, context?: string): void {
-    this.write('error', message, context);
+  error(message: unknown, traceStr?: string, context?: string): void {
+    this.write('error', message, context, traceStr);
   }
 
   debug(message: unknown, context?: string): void {
@@ -34,15 +35,22 @@ export class JsonLogger implements LoggerService {
     this.write('fatal', message, context);
   }
 
-  private write(severity: string, message: unknown, context?: string): void {
+  private write(severity: string, message: unknown, context?: string, traceStr?: string): void {
     const safeMessage =
       typeof message === 'string' ? redactLogString(message) : redactTelemetry(message);
+    const spanContext = trace.getActiveSpan()?.spanContext();
+    const traceFields =
+      spanContext && isSpanContextValid(spanContext)
+        ? { trace_id: spanContext.traceId, span_id: spanContext.spanId }
+        : {};
     process.stdout.write(
       `${JSON.stringify({
         timestamp: new Date().toISOString(),
         ...this.identity,
         severity,
         message: safeMessage,
+        ...traceFields,
+        ...(traceStr ? { stack: redactLogString(traceStr) } : {}),
         ...(context ? { category: context } : {}),
       })}\n`,
     );

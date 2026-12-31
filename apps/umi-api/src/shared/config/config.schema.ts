@@ -105,6 +105,11 @@ export const configSchema = z
       .string()
       .regex(/^[0-9A-Za-z][0-9A-Za-z._-]{0,79}$/)
       .optional(),
+    EXPECTED_MIGRATION_HEAD: z
+      .string()
+      .regex(/^[0-9A-Za-z][0-9A-Za-z._:-]{0,127}$/)
+      .optional(),
+    HEALTHCHECKS_PING_URL: z.string().url().optional(),
     CONFIG_SCHEMA_VERSION: z.string().regex(/^\d+$/).default('1'),
     MINIMUM_POS_VERSION: z
       .string()
@@ -158,6 +163,8 @@ export const configSchema = z
 
     // Feature flags.
     CASH_WRITE_ENABLED: booleanFromEnv.default(false), // retained; cash writes are live
+    // Require phone-verification proof during cash customer self-registration.
+    CASH_REGISTRATION_REQUIRE_PHONE_PROOF: booleanFromEnv.default(false),
     // Transactional-outbox relay (§10.4). Phase 3d registered the event_type→queue
     // routes (twilio.reply etc.), so it's on by default now. Worker-only +
     // idempotent (deterministic jobIds); set false to pause delivery in an emergency.
