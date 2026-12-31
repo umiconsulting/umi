@@ -1,0 +1,327 @@
+---
+- name: Harden and provision Umi production VPS
+  hosts: umi_vps
+  become: true
+  vars:
+    wg0_ipv4: '10.88.0.1'
+    wg0_cidr: '10.88.0.1/24'
+    wg0_listen_port: 51820
+    wg0_peer_public_key: 'REPLACE_WITH_OPERATOR_WG_PUBLIC_KEY'
+    wg0_peer_allowed_ips: '10.88.0.2/32'
+    wg0_private_key: 'REPLACE_WITH_VAULT_WG_PRIVATE_KEY'
+    wireguard_enabled: false
+    close_public_ssh: false
+    crowdsec_enabled: false
+    ssh_allowed_users: 'juan'
+    postgres_uid: 999
+    postgres_gid: 999
+    umi_slices:
+      - umi-prod-data.slice
+      - umi-prod-app.slice
+      - umi-staging.slice
+      - umi-plane.slice
+      - umi-obs.slice
+
+  handlers:
+    - name: Reload systemd daemon
+      ansible.builtin.systemd:
+        daemon_reload: true
+
+    - name: Restart docker
+      ansible.builtin.systemd:
+        name: docker
+        state: restarted
+
+    - name: Reload sshd
+      ansible.builtin.systemd:
+        name: ssh
+        state: reloaded
+
+    - name: Reload ufw
+      ansible.builtin.command: ufw reload
+      changed_when: true
+
+    - name: Restart wireguard
+      ansible.builtin.systemd:
+        name: wg-quick@wg0
+        state: restarted
+
+  tasks:
+    - name: Install baseline host packages
+      ansible.builtin.apt:
+        name:
+          - ufw
+          - wireguard
+          - wireguard-tools
+          - curl
+          - jq
+          - age
+          - restic
+          - unattended-upgrades
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Ensure /etc/docker directory exists
+      ansible.builtin.file:
+        path: /etc/docker
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Configure Docker daemon.json
+      ansible.builtin.template:
+        src: templates/daemon.json.j2
+        dest: /etc/docker/daemon.json
+        owner: root
+        group: root
+        mode: '0644'
+        validate: 'python3 -m json.tool %s'
+      notify: Restart docker
+
+    - name: Ensure Umi service directories exist with strict prod isolation
+      ansible.builtin.file:
+        path: '{{ item.path }}'
+        state: directory
+        owner: '{{ item.owner }}'
+        group: '{{ item.group }}'
+        mode: '{{ item.mode }}'
+      loop:
+        - { path: /srv/umi, owner: root, group: root, mode: '0755' }
+        - { path: /srv/umi/edge, owner: root, group: root, mode: '0750' }
+        - { path: /srv/umi/prod-data, owner: root, group: root, mode: '0700' }
+        - {
+            path: /srv/umi/prod-data/pg17,
+            owner: '{{ postgres_uid }}',
+            group: '{{ postgres_gid }}',
+            mode: '0700',
+          }
+        - {
+            path: /srv/umi/prod-data/spool,
+            owner: '{{ postgres_uid }}',
+            group: '{{ postgres_gid }}',
+            mode: '0700',
+          }
+        - { path: /srv/umi/prod-app, owner: root, group: root, mode: '0700' }
+        - { path: /srv/umi/staging, owner: root, group: root, mode: '0750' }
+        - { path: /srv/umi/obs, owner: root, group: root, mode: '0750' }
+
+    - name: Install systemd cgroups v2 slices
+      ansible.builtin.copy:
+        src: 'templates/{{ item }}'
+        dest: '/etc/systemd/system/{{ item }}'
+        owner: root
+        group: root
+        mode: '0644'
+      loop: '{{ umi_slices }}'
+      notify: Reload systemd daemon
+
+    - name: Create restricted hermes Linux user (no sudo, no docker)
+      ansible.builtin.user:
+        name: hermes
+        comment: 'Restricted Hermes agent user'
+        shell: /usr/sbin/nologin
+        home: /home/hermes
+        create_home: true
+        groups: ''
+        append: false
+        system: false
+        state: present
+
+    - name: Lock down /home/hermes permissions
+      ansible.builtin.file:
+        path: /home/hermes
+        state: directory
+        owner: hermes
+        group: hermes
+        mode: '0700'
+
+    - name: Assert hermes is not in sudo or docker groups
+      ansible.builtin.command: id -nG hermes
+      register: hermes_groups
+      changed_when: false
+      failed_when: >
+        'sudo' in hermes_groups.stdout.split() or
+        'docker' in hermes_groups.stdout.split()
+
+    - name: Install hermes systemd unit (MemoryMax=1.5G, CPUQuota=100%)
+      ansible.builtin.template:
+        src: templates/hermes.service.j2
+        dest: /etc/systemd/system/hermes.service
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload systemd daemon
+
+    - name: Install weekly umi-docker-prune service and timer
+      ansible.builtin.copy:
+        src: 'templates/{{ item }}'
+        dest: '/etc/systemd/system/{{ item }}'
+        owner: root
+        group: root
+        mode: '0644'
+      loop:
+        - umi-docker-prune.service
+        - umi-docker-prune.timer
+      notify: Reload systemd daemon
+
+    - name: Flush handlers so systemd units are reloaded before enabling timers
+      ansible.builtin.meta: flush_handlers
+
+    - name: Enable and start weekly umi-docker-prune timer
+      ansible.builtin.systemd:
+        name: umi-docker-prune.timer
+        enabled: true
+        state: started
+
+    - name: Ensure /etc/wireguard directory is root-only
+      ansible.builtin.file:
+        path: /etc/wireguard
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Render WireGuard wg0 configuration when wireguard_enabled is true
+      ansible.builtin.template:
+        src: templates/wg0.conf.j2
+        dest: /etc/wireguard/wg0.conf
+        owner: root
+        group: root
+        mode: '0600'
+      no_log: true
+      when: wireguard_enabled | bool
+      notify: Restart wireguard
+
+    - name: Enable and start WireGuard wg0 when wireguard_enabled is true
+      ansible.builtin.systemd:
+        name: wg-quick@wg0
+        enabled: true
+        state: started
+      when: wireguard_enabled | bool
+
+    - name: Set UFW default deny incoming policy
+      community.general.ufw:
+        direction: incoming
+        policy: deny
+
+    - name: Set UFW default allow outgoing policy
+      community.general.ufw:
+        direction: outgoing
+        policy: allow
+
+    - name: Allow WireGuard UDP 51820
+      community.general.ufw:
+        rule: allow
+        port: '{{ wg0_listen_port | string }}'
+        proto: udp
+        comment: 'WireGuard wg0'
+
+    - name: Keep public SSH TCP/22 open while close_public_ssh is false
+      community.general.ufw:
+        rule: allow
+        port: '22'
+        proto: tcp
+        comment: 'Temporary public SSH until wg0 verified'
+      when: not (close_public_ssh | bool)
+
+    - name: Enforce DOCKER-USER firewall chain in /etc/ufw/after.rules
+      ansible.builtin.blockinfile:
+        path: /etc/ufw/after.rules
+        marker: '# {mark} ANSIBLE MANAGED UMI DOCKER-USER'
+        block: |
+          *filter
+          :ufw-user-forward - [0:0]
+          :DOCKER-USER - [0:0]
+          -A DOCKER-USER -j RETURN -s 127.0.0.1/32
+          -A DOCKER-USER -j RETURN -s 172.17.0.0/16
+          -A DOCKER-USER -j RETURN -s 172.24.0.0/14
+          -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+          -A DOCKER-USER -i wg0 -j RETURN
+          -A DOCKER-USER -j ufw-user-forward
+          -A DOCKER-USER -j DROP
+          COMMIT
+      notify: Reload ufw
+
+    - name: Enable UFW
+      community.general.ufw:
+        state: enabled
+
+    - name: Verify wg0 interface is active before closing public SSH
+      ansible.builtin.command: ip -4 addr show dev wg0
+      register: wg0_check
+      changed_when: false
+      failed_when: wg0_ipv4 not in wg0_check.stdout
+      when: close_public_ssh | bool
+
+    - name: Verify at least one WireGuard handshake exists before closing public SSH
+      ansible.builtin.command: wg show wg0 latest-handshakes
+      register: wg0_handshake
+      changed_when: false
+      failed_when: wg0_handshake.stdout | trim | length == 0 or (wg0_handshake.stdout.split()[1] | int) == 0
+      when: close_public_ssh | bool
+
+    - name: Allow SSH TCP/22 strictly on wg0 when close_public_ssh is true
+      community.general.ufw:
+        rule: allow
+        interface: wg0
+        direction: in
+        port: '22'
+        proto: tcp
+        comment: 'SSH over WireGuard only'
+      when: close_public_ssh | bool
+
+    - name: Remove public SSH TCP/22 rule when close_public_ssh is true
+      community.general.ufw:
+        rule: allow
+        port: '22'
+        proto: tcp
+        delete: true
+      when: close_public_ssh | bool
+
+    - name: Render hardened sshd_config (public SSH gated by close_public_ssh)
+      ansible.builtin.template:
+        src: templates/sshd_config.j2
+        dest: /etc/ssh/sshd_config
+        owner: root
+        group: root
+        mode: '0644'
+        validate: 'sshd -t -f %s'
+      notify: Reload sshd
+
+    - name: Install CrowdSec repository and packages when crowdsec_enabled is true
+      when: crowdsec_enabled | bool
+      block:
+        - name: Check if CrowdSec apt repo script should be downloaded
+          ansible.builtin.shell: |
+            set -euo pipefail
+            curl -fsSL https://install.crowdsec.net | sh
+          args:
+            creates: /etc/apt/sources.list.d/crowdsec_crowdsec.list
+            executable: /bin/bash
+
+        - name: Install crowdsec and iptables firewall bouncer
+          ansible.builtin.apt:
+            name:
+              - crowdsec
+              - crowdsec-firewall-bouncer-iptables
+            state: present
+            update_cache: true
+
+        - name: Enable and start CrowdSec services
+          ansible.builtin.systemd:
+            name: '{{ item }}'
+            enabled: true
+            state: started
+          loop:
+            - crowdsec
+            - crowdsec-firewall-bouncer
+
+    - name: Reminder for optional CrowdSec installation
+      ansible.builtin.debug:
+        msg: >-
+          CrowdSec install is skipped (crowdsec_enabled=false). To enable it,
+          re-run with -e crowdsec_enabled=true and review collections
+          (crowdsecurity/linux, crowdsecurity/sshd, crowdsecurity/caddy).
+      when: not (crowdsec_enabled | bool)

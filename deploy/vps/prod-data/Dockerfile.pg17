@@ -1,0 +1,18 @@
+# Pin immutable digest (@sha256:...) before production deployment.
+FROM pgvector/pgvector:0.8.5-pg17-bookworm
+
+USER root
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    pgbackrest \
+  && rm -rf /var/lib/apt/lists/*
+
+# Ensure required PostgreSQL 17 extensions are installed and discoverable.
+RUN set -eux; \
+  ext_dir="/usr/share/postgresql/17/extension"; \
+  for ext in btree_gist pg_trgm unaccent pgcrypto pg_stat_statements amcheck; do \
+    test -f "${ext_dir}/${ext}.control" || { echo "Missing extension control file: ${ext}"; exit 1; }; \
+  done; \
+  install -d -o postgres -g postgres -m 0700 /var/spool/pgbackrest /var/log/pgbackrest

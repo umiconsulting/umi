@@ -1,0 +1,11 @@
+[Unit]
+Description=Run weekly Docker prune for assets unused for 168h
+
+[Timer]
+OnCalendar=Sun *-*-* 03:30:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=umi-docker-prune.service
+
+[Install]
+WantedBy=timers.target

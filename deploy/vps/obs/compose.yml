@@ -1,0 +1,173 @@
+name: umi-obs
+
+# Total memory caps: 512 + 512 + 384 + 192 + 128 + 64 = 1792M (inside umi-obs.slice MemoryMax=2G).
+# Pin image digests (@sha256:...) before production deployment.
+# All UIs bind strictly to 127.0.0.1 (access over WireGuard or SSH tunnel).
+
+x-obs-common: &obs-common
+  cgroup_parent: umi-obs.slice
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  glitchtip-db:
+    <<: *obs-common
+    image: postgres:17-alpine
+    mem_limit: 192m
+    environment:
+      POSTGRES_DB: glitchtip
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: ${GLITCHTIP_DB_PASSWORD:?set GLITCHTIP_DB_PASSWORD}
+    volumes:
+      - glitchtip-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U glitchtip -d glitchtip']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks:
+      - obs-internal
+
+  glitchtip:
+    <<: *obs-common
+    # GlitchTip PG-only mode (no Redis/Valkey required).
+    image: glitchtip/glitchtip:v5.0
+    mem_limit: 320m
+    environment:
+      DATABASE_URL: postgresql://glitchtip:${GLITCHTIP_DB_PASSWORD:?set GLITCHTIP_DB_PASSWORD}@glitchtip-db:5432/glitchtip
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:?set GLITCHTIP_SECRET_KEY}
+      GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://127.0.0.1:8000}
+      DEFAULT_FROM_EMAIL: ${GLITCHTIP_FROM_EMAIL:-alerts@umiconsulting.co}
+      ENABLE_USER_REGISTRATION: 'false'
+      ENABLE_ORGANIZATION_CREATION: 'false'
+      GLITCHTIP_EMBEDDED_WORKER: 'true'
+    ports:
+      - '127.0.0.1:8000:8000'
+    depends_on:
+      glitchtip-db:
+        condition: service_healthy
+    networks:
+      - obs-internal
+
+  victoria-logs:
+    <<: *obs-common
+    image: victoriametrics/victoria-logs:v1.18.0-victorialogs
+    mem_limit: 512m
+    command:
+      - -storageDataPath=/victoria-logs-data
+      - -retentionPeriod=30d
+      - -httpListenAddr=:9428
+    volumes:
+      - victoria-logs-data:/victoria-logs-data
+    ports:
+      - '127.0.0.1:9428:9428'
+    networks:
+      - obs-internal
+
+  victoria-traces:
+    <<: *obs-common
+    image: victoriametrics/victoria-traces:v0.2.0
+    mem_limit: 384m
+    command:
+      - -storageDataPath=/victoria-traces-data
+      - -retentionPeriod=14d
+      - -httpListenAddr=:10428
+    volumes:
+      - victoria-traces-data:/victoria-traces-data
+    ports:
+      - '127.0.0.1:10428:10428'
+    networks:
+      - obs-internal
+
+  otel-collector:
+    <<: *obs-common
+    image: otel/opentelemetry-collector-contrib:0.153.0
+    mem_limit: 192m
+    command: [--config=/etc/otelcol-contrib/config.yaml]
+    volumes:
+      - ./otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+    ports:
+      - '127.0.0.1:4318:4318'
+    depends_on:
+      - victoria-logs
+      - victoria-traces
+    healthcheck:
+      test: [CMD, /otelcol-contrib, components]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+    networks:
+      - obs-internal
+      - edge-internal
+
+  beszel-hub:
+    <<: *obs-common
+    image: henrygd/beszel:0.11.1
+    mem_limit: 96m
+    volumes:
+      - beszel-data:/beszel_data
+    ports:
+      - '127.0.0.1:8090:8090'
+    networks:
+      - obs-internal
+
+  beszel-agent:
+    <<: *obs-common
+    image: henrygd/beszel-agent:0.11.1
+    mem_limit: 32m
+    environment:
+      LISTEN: 45876
+      KEY: ${BESZEL_AGENT_KEY:?set BESZEL_AGENT_KEY}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    network_mode: host
+
+  docker-socket-proxy:
+    <<: *obs-common
+    image: tecnativa/docker-socket-proxy:0.3
+    mem_limit: 32m
+    environment:
+      CONTAINERS: 1
+      INFO: 1
+      EVENTS: 1
+      POST: 0
+      EXEC: 0
+      BUILD: 0
+      COMMIT: 0
+      SECRETS: 0
+      VOLUMES: 0
+      IMAGES: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - obs-internal
+
+  dozzle:
+    <<: *obs-common
+    image: amir20/dozzle:v8.12
+    mem_limit: 32m
+    environment:
+      DOCKER_HOST: tcp://docker-socket-proxy:2375
+      DOZZLE_NO_ANALYTICS: 'true'
+      DOZZLE_ENABLE_ACTIONS: 'false'
+    ports:
+      - '127.0.0.1:9999:8080'
+    depends_on:
+      - docker-socket-proxy
+    networks:
+      - obs-internal
+
+volumes:
+  glitchtip-db-data:
+  victoria-logs-data:
+  victoria-traces-data:
+  beszel-data:
+
+networks:
+  obs-internal:
+    name: umi-obs-internal
+    internal: true
+  edge-internal:
+    name: umi-edge-internal
+    external: true

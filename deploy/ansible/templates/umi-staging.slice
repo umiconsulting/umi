@@ -1,0 +1,10 @@
+[Unit]
+Description=Umi staging stack slice
+Before=slices.target
+
+[Slice]
+CPUAccounting=true
+CPUQuota=200%
+MemoryAccounting=true
+MemoryHigh=3G
+MemoryMax=4G

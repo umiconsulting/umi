@@ -1,0 +1,13 @@
+[Interface]
+Address = {{ wg0_cidr }}
+ListenPort = {{ wg0_listen_port }}
+PrivateKey = {{ wg0_private_key }}
+SaveConfig = false
+
+[Peer]
+# Operator workstation
+PublicKey = {{ wg0_peer_public_key }}
+AllowedIPs = {{ wg0_peer_allowed_ips }}
+{% if wg0_peer_preshared_key | default('') | length > 0 %}
+PresharedKey = {{ wg0_peer_preshared_key }}
+{% endif %}

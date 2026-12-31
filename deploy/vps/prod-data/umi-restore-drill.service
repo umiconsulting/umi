@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly Umi PostgreSQL 17 ephemeral restore drill (pgBackRest repo1 + amcheck)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/srv/umi/prod-data/restore-drill.sh
+Nice=15
+IOSchedulingClass=idle

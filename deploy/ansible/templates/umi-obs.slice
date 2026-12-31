@@ -1,0 +1,10 @@
+[Unit]
+Description=Umi observability stack slice (GlitchTip, VictoriaLogs, VictoriaTraces, OTel, Beszel, Dozzle)
+Before=slices.target
+
+[Slice]
+CPUAccounting=true
+CPUQuota=100%
+MemoryAccounting=true
+MemoryHigh=1.5G
+MemoryMax=2G
