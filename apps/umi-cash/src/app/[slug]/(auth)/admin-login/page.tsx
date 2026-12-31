@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTenant } from '@/context/TenantContext';
+import { safeStorageSet } from '@/lib/client-safety';
 
 export default function AdminLoginPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -28,8 +29,8 @@ export default function AdminLoginPage() {
 
       if (res.ok) {
         const data = await res.json();
-        localStorage.setItem('accessToken', data.accessToken);
-        localStorage.setItem('userRole', data.user.role);
+        safeStorageSet('accessToken', data.accessToken);
+        safeStorageSet('userRole', data.user.role);
         window.location.href = `/${slug}/admin`;
         return;
       }

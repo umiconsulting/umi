@@ -8,6 +8,7 @@ import { formatMXN, COMMON_TOPUP_AMOUNTS, centavosFromPesos } from '@/lib/curren
 import { useTenant } from '@/context/TenantContext';
 import { formatDateShortMX, formatDateTimeMX } from '@/lib/intl';
 import { authedFetch } from '@/lib/authed-fetch';
+import { extractApiError } from '@/lib/client-safety';
 
 interface CustomerDetail extends RewardPolicyFields {
   id: string; name: string | null; phone: string | null; email: string | null; device: string | null; os: string | null; birthDate: string | null;
@@ -88,7 +89,7 @@ export default function CustomerDetailPage() {
         setTopupAmount('');
         loadCustomer();
       } else {
-        setMessage(data.error); setMessageIsSuccess(false);
+        setMessage(extractApiError(data, 'Error al recargar')); setMessageIsSuccess(false);
       }
     } catch { setMessage('Error de conexión'); setMessageIsSuccess(false); }
     finally { setTopupLoading(false); }
@@ -109,7 +110,7 @@ export default function CustomerDetailPage() {
       });
       const data = await res.json();
       if (res.ok) { setMessage(data.message); setMessageIsSuccess(true); loadCustomer(); }
-      else { setMessage(data.error || data.message); setMessageIsSuccess(false); }
+      else { setMessage(extractApiError(data, 'No se pudo canjear la recompensa')); setMessageIsSuccess(false); }
     } catch {
       setMessage('Error de conexión'); setMessageIsSuccess(false);
     } finally {
@@ -127,7 +128,7 @@ export default function CustomerDetailPage() {
       });
       const data = await res.json();
       if (res.ok) { setMessage(data.message); setMessageIsSuccess(true); loadCustomer(); }
-      else { setMessage(data.error || 'No se pudo revertir el canje'); setMessageIsSuccess(false); }
+      else { setMessage(extractApiError(data, 'No se pudo revertir el canje')); setMessageIsSuccess(false); }
     } catch {
       setMessage('Error de conexión'); setMessageIsSuccess(false);
     } finally {
@@ -152,7 +153,7 @@ export default function CustomerDetailPage() {
         setShowRewardEdit(false);
         await loadCustomer();
       } else {
-        setMessage(data.error || 'Error al actualizar la recompensa'); setMessageIsSuccess(false);
+        setMessage(extractApiError(data, 'Error al actualizar la recompensa')); setMessageIsSuccess(false);
       }
     } catch {
       setMessage('Error de conexión'); setMessageIsSuccess(false);

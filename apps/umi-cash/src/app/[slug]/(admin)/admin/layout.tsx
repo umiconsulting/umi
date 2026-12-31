@@ -6,6 +6,7 @@ import { usePathname, useParams } from 'next/navigation';
 import { useTenant } from '@/context/TenantContext';
 import { isTokenValid, tokenSecondsLeft } from '@/lib/token';
 import { refreshAccessToken, authedFetch } from '@/lib/authed-fetch';
+import { safeStorageGet, safeStorageRemove, safeStorageSet } from '@/lib/client-safety';
 
 function IconHome({ active }: { active: boolean }) {
   return (
@@ -114,33 +115,6 @@ const ADMIN_PRIMARY = (slug: string) => new Set([
   `/${slug}/admin/analytics`,
 ]);
 
-function resolveDashboardRedirect(slug: string, pathname: string): string {
-  const base = (
-    process.env.NEXT_PUBLIC_DASHBOARD_URL ||
-    process.env.NEXT_PUBLIC_UMI_DASHBOARD_URL ||
-    'https://dash.umiconsulting.co'
-  ).replace(/\/+$/, '');
-  const sub = pathname
-    .replace(new RegExp(`^/${slug}/admin/?`), '')
-    .split('/')[0]
-    .toLowerCase();
-  const tabMap: Record<string, string> = {
-    '': 'home',
-    scan: 'scan',
-    customers: 'members',
-    rewards: 'rewards',
-    'gift-cards': 'gift-cards',
-    giftcards: 'gift-cards',
-    topup: 'wallet',
-    wallet: 'wallet',
-    settings: 'settings',
-    analytics: 'home',
-    messages: 'home',
-  };
-  const tab = tabMap[sub] || 'home';
-  return `${base}/loyalty-value/${tab}?merchant=${encodeURIComponent(slug)}`;
-}
-
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { slug } = useParams<{ slug: string }>();
   const pathname = usePathname();
@@ -151,23 +125,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && slug) {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('legacy') !== '1') {
-        window.location.replace(resolveDashboardRedirect(slug, pathname || `/${slug}/admin`));
-        return;
-      }
-    }
     async function initAuth() {
-      let token = localStorage.getItem('accessToken');
+      let token = safeStorageGet('accessToken');
 
       if (!token || !isTokenValid(token)) {
         token = await refreshAccessToken(slug);
       }
 
       if (!token || !isTokenValid(token)) {
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('userRole');
+        safeStorageRemove('accessToken');
+        safeStorageRemove('userRole');
         window.location.href = `/${slug}/admin-login`;
         return;
       }
@@ -176,8 +143,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       try {
         const r = await authedFetch(slug, `/api/${slug}/admin/stats`);
         if (r.status === 403) {
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('userRole');
+          safeStorageRemove('accessToken');
+          safeStorageRemove('userRole');
           window.location.href = `/${slug}/admin-login`;
           return;
         }
@@ -188,9 +155,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         const verifiedRole = data?.role;
         if (verifiedRole && ['STAFF', 'ADMIN'].includes(verifiedRole)) {
           setRole(verifiedRole);
-          localStorage.setItem('userRole', verifiedRole);
+          safeStorageSet('userRole', verifiedRole);
         } else {
-          const storedRole = localStorage.getItem('userRole');
+          const storedRole = safeStorageGet('userRole');
           if (['STAFF', 'ADMIN'].includes(storedRole || '')) {
             setRole(storedRole);
           } else {
@@ -199,7 +166,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         }
       } catch {
         // Network error — use cached role if available
-        const storedRole = localStorage.getItem('userRole');
+        const storedRole = safeStorageGet('userRole');
         if (['STAFF', 'ADMIN'].includes(storedRole || '')) {
           setRole(storedRole);
         }
@@ -213,7 +180,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     function onVisible() {
       if (document.visibilityState !== 'visible') return;
-      const token = localStorage.getItem('accessToken');
+      const token = safeStorageGet('accessToken');
       if (!token || tokenSecondsLeft(token) < 5 * 60) {
         refreshAccessToken(slug);
       }
@@ -239,8 +206,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   function handleLogout() {
     fetch(`/api/${slug}/auth/logout`, { method: 'POST' }).finally(() => {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('userRole');
+      safeStorageRemove('accessToken');
+      safeStorageRemove('userRole');
       window.location.href = `/${slug}/admin-login`;
     });
   }

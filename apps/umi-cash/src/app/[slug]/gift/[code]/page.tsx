@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
+import { extractApiError } from '@/lib/client-safety';
 
 interface GiftCardInfo {
   code: string;
@@ -30,7 +31,7 @@ export default function GiftRedeemPage() {
     fetch(`/api/${slug}/gift/${code}`)
       .then((r) => r.json())
       .then((d) => {
-        if (d.error) { setLoadError(d.error); return; }
+        if (d.error) { setLoadError(extractApiError(d, 'Error al cargar la tarjeta de regalo')); return; }
         setInfo(d);
       })
       .catch(() => setLoadError('Error al cargar la tarjeta de regalo'));
@@ -62,7 +63,7 @@ export default function GiftRedeemPage() {
       } else {
         setResult({
           success: false,
-          message: data.error || 'Error al canjear',
+          message: extractApiError(data, 'Error al canjear'),
           needsRegistration: data.needsRegistration,
         });
       }

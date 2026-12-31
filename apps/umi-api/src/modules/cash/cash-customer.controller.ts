@@ -43,18 +43,30 @@ export class CashCustomerController {
   ) {}
 
   /**
-   * Public registration returns 202 and the same proof-required body for a new
-   * and a known phone. It returns no credential and no customer identifier, so a
-   * caller cannot open a card session or learn that a phone is already known.
+   * Public registration defaults to 201 with a CUSTOMER session (and 409 with
+   * the existing session for returning phones without passing through
+   * AllExceptionsFilter). When `CASH_REGISTRATION_REQUIRE_PHONE_PROOF === 'true'`,
+   * it answers 202 with a uniform proof-required body and no credential.
    */
   @Post('customers')
-  @HttpCode(202)
-  registerCustomer(
+  @HttpCode(201)
+  async registerCustomer(
     @PubMerchant() t: PublicMerchant,
     @Body() dto: RegisterDto,
     @Headers('user-agent') ua: string | undefined,
+    @Res({ passthrough: true }) reply: FastifyReply,
   ) {
-    return this.register.register(t.merchantId, t.name, dto, ua ?? null);
+    const result = await this.register.register(t.merchantId, t.name, dto, ua ?? null);
+    if ('verificationRequired' in result) {
+      reply.status(202);
+      return result;
+    }
+    // A returning customer's session is a normal response, not an error detail:
+    // keep status 409 without throwing through AllExceptionsFilter so the client
+    // receives accessToken + user to re-download Apple or Google Wallet passes.
+    const { alreadyRegistered, ...payload } = result;
+    if (alreadyRegistered) reply.status(409);
+    return payload;
   }
 
   @Get('gift/:code')

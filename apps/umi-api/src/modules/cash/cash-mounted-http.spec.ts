@@ -24,6 +24,7 @@ import { CashRepository } from './cash.repository';
 import { CashCardRepository } from './cash-card.repository';
 import { CashWriteRepository } from './cash-write.repository';
 import { CashRegisterRepository } from './cash-register.repository';
+import { CustomerSessionService } from './customer-session.service';
 import { CashScanService } from './cash-scan.service';
 
 /**
@@ -267,6 +268,11 @@ const walletPass = {
 };
 
 const qr = { generateRandomToken: vi.fn().mockReturnValue('qr-token') };
+const customerSession = {
+  createSession: vi
+    .fn()
+    .mockResolvedValue({ accessToken: 'cust-access', refreshToken: 'cust-refresh' }),
+};
 const jwt = {
   verifyAccess: vi.fn(async (token: string) => ({
     sub: `user-${token.replace(/^token-/, '')}`,
@@ -317,6 +323,7 @@ beforeAll(async () => {
       { provide: CashCardRepository, useValue: cards },
       { provide: CashWriteRepository, useValue: writeRepo },
       { provide: CashRegisterRepository, useValue: registerRepo },
+      { provide: CustomerSessionService, useValue: customerSession },
       { provide: CashScanService, useValue: scan },
       { provide: WalletPassAdapter, useValue: walletPass },
       { provide: QrService, useValue: qr },
@@ -353,51 +360,110 @@ beforeEach(() => {
 });
 
 describe('public Cash registration over the mounted HTTP pipeline', () => {
-  it('answers 202 with no token, no customer id and no card number', async () => {
-    const res = await request('POST', '/api/kalala/customers', undefined, {
-      name: 'Ana',
-      phone: '+525550001111',
-      birthDate: '1990-04-12',
-    });
+  it('defaults to 201 with accessToken for a new phone and 409 with accessToken for a returning phone', async () => {
+    const prev = process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF;
+    delete process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF;
+    try {
+      const fresh = await request('POST', '/api/kalala/customers', undefined, {
+        name: 'Ana',
+        phone: '+525550001111',
+        birthDate: '1990-04-12',
+      });
+      expect(fresh.status).toBe(201);
+      expect(json(fresh.body)).toEqual({
+        userId: 'cust-new',
+        cardId: 'card-new',
+        cardNumber: 'KAL-1000000000',
+        accessToken: 'cust-access',
+        user: { id: 'cust-new', name: 'Ana', role: 'CUSTOMER' },
+        message: '¡Bienvenido a Kala!',
+      });
+      expect(fresh.body).not.toContain('alreadyRegistered');
 
-    expect(res.status).toBe(202);
-    expect(json(res.body)).toEqual({
-      verificationRequired: true,
-      message: 'Solicitud recibida. Verifica tu teléfono para usar tu tarjeta en Kala.',
-    });
-    for (const leaked of [
-      'accessToken',
-      'refreshToken',
-      'customerId',
-      'cardId',
-      'cardNumber',
-      'alreadyRegistered',
-    ]) {
-      expect(res.body).not.toContain(leaked);
+      registerRepo.findExisting.mockResolvedValue({
+        personId: 'cust-existing',
+        displayName: 'Existing',
+        hasCard: true,
+        cardId: 'card-9',
+        cardNumber: 'KAL-9999999999',
+      });
+      const known = await request('POST', '/api/kalala/customers', undefined, {
+        name: 'Ana',
+        phone: '+525550001111',
+        birthDate: '1990-04-12',
+      });
+      expect(known.status).toBe(409);
+      expect(json(known.body)).toEqual({
+        error: 'Este teléfono ya está registrado',
+        accessToken: 'cust-access',
+        user: { id: 'cust-existing', name: 'Existing', role: 'CUSTOMER' },
+      });
+      expect(known.body).not.toContain('alreadyRegistered');
+    } finally {
+      if (prev === undefined) delete process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF;
+      else process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF = prev;
     }
-    expect(res.headers['set-cookie']).toBeUndefined();
   });
 
-  it('returns the same body for a known phone and a new phone', async () => {
-    const fresh = await request('POST', '/api/kalala/customers', undefined, {
-      name: 'Ana',
-      phone: '+525550001111',
-      birthDate: '1990-04-12',
-    });
-    registerRepo.findExisting.mockResolvedValue({
-      personId: 'cust-existing',
-      displayName: 'Existing',
-      hasCard: true,
-      cardId: 'card-9',
-      cardNumber: 'KAL-9999999999',
-    });
-    const known = await request('POST', '/api/kalala/customers', undefined, {
-      name: 'Ana',
-      phone: '+525550001111',
-      birthDate: '1990-04-12',
-    });
-    expect(known.status).toBe(fresh.status);
-    expect(known.body).toBe(fresh.body);
+  it('answers 202 with no token, no customer id and no card number when phone proof is required', async () => {
+    const prev = process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF;
+    process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF = 'true';
+    try {
+      const res = await request('POST', '/api/kalala/customers', undefined, {
+        name: 'Ana',
+        phone: '+525550001111',
+        birthDate: '1990-04-12',
+      });
+
+      expect(res.status).toBe(202);
+      expect(json(res.body)).toEqual({
+        verificationRequired: true,
+        message: 'Solicitud recibida. Verifica tu teléfono para usar tu tarjeta en Kala.',
+      });
+      for (const leaked of [
+        'accessToken',
+        'refreshToken',
+        'customerId',
+        'cardId',
+        'cardNumber',
+        'alreadyRegistered',
+      ]) {
+        expect(res.body).not.toContain(leaked);
+      }
+      expect(res.headers['set-cookie']).toBeUndefined();
+    } finally {
+      if (prev === undefined) delete process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF;
+      else process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF = prev;
+    }
+  });
+
+  it('returns the same body for a known phone and a new phone when phone proof is required', async () => {
+    const prev = process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF;
+    process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF = 'true';
+    try {
+      const fresh = await request('POST', '/api/kalala/customers', undefined, {
+        name: 'Ana',
+        phone: '+525550001111',
+        birthDate: '1990-04-12',
+      });
+      registerRepo.findExisting.mockResolvedValue({
+        personId: 'cust-existing',
+        displayName: 'Existing',
+        hasCard: true,
+        cardId: 'card-9',
+        cardNumber: 'KAL-9999999999',
+      });
+      const known = await request('POST', '/api/kalala/customers', undefined, {
+        name: 'Ana',
+        phone: '+525550001111',
+        birthDate: '1990-04-12',
+      });
+      expect(known.status).toBe(fresh.status);
+      expect(known.body).toBe(fresh.body);
+    } finally {
+      if (prev === undefined) delete process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF;
+      else process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF = prev;
+    }
   });
 });
 
