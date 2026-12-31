@@ -133,7 +133,7 @@ describe('HealthService', () => {
     };
     const head = {
       count: 70,
-      latestFilename: '20261230180000_runtime_migration_head.sql',
+      latestFilename: '070_runtime_migration_head.sql',
       digest: 'deadbeef',
     };
     const pg = {
@@ -149,14 +149,14 @@ describe('HealthService', () => {
       queue as unknown as Queue,
       new MetricsService(),
       release as unknown as ReleaseIdentityService,
-      configWith('20261230180000_runtime_migration_head.sql'),
+      configWith('070_runtime_migration_head.sql'),
     );
     await expect(byFilename.check()).resolves.toMatchObject({
       status: 'ok',
       state: 'Healthy',
       migrations: {
         ...head,
-        expected: '20261230180000_runtime_migration_head.sql',
+        expected: '070_runtime_migration_head.sql',
         compatible: true,
       },
     });
@@ -179,12 +179,12 @@ describe('HealthService', () => {
       queue as unknown as Queue,
       new MetricsService(),
       release as unknown as ReleaseIdentityService,
-      configWith('20261230999999_other.sql'),
+      configWith('071_other.sql'),
     );
     await expect(mismatch.check()).resolves.toMatchObject({
       status: 'degraded',
       state: 'Unready',
-      migrations: { ...head, expected: '20261230999999_other.sql', compatible: false },
+      migrations: { ...head, expected: '071_other.sql', compatible: false },
     });
 
     const missingHead = new HealthService(
@@ -195,7 +195,7 @@ describe('HealthService', () => {
       queue as unknown as Queue,
       new MetricsService(),
       release as unknown as ReleaseIdentityService,
-      configWith('20261230180000_runtime_migration_head.sql'),
+      configWith('070_runtime_migration_head.sql'),
     );
     await expect(missingHead.check()).resolves.toMatchObject({
       status: 'degraded',
@@ -204,7 +204,7 @@ describe('HealthService', () => {
         count: null,
         latestFilename: null,
         digest: null,
-        expected: '20261230180000_runtime_migration_head.sql',
+        expected: '070_runtime_migration_head.sql',
         compatible: false,
       },
     });

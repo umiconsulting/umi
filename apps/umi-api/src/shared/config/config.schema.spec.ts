@@ -29,11 +29,11 @@ describe('validateConfig', () => {
   it('parses optional migration head, healthchecks ping url, and phone proof flag', () => {
     const cfg = validateConfig({
       ...base,
-      EXPECTED_MIGRATION_HEAD: '20261230180000_runtime_migration_head.sql',
+      EXPECTED_MIGRATION_HEAD: '070_runtime_migration_head.sql',
       HEALTHCHECKS_PING_URL: 'https://hc-ping.com/00000000-0000-0000-0000-000000000000',
       CASH_REGISTRATION_REQUIRE_PHONE_PROOF: 'true',
     });
-    expect(cfg.EXPECTED_MIGRATION_HEAD).toBe('20261230180000_runtime_migration_head.sql');
+    expect(cfg.EXPECTED_MIGRATION_HEAD).toBe('070_runtime_migration_head.sql');
     expect(cfg.HEALTHCHECKS_PING_URL).toBe(
       'https://hc-ping.com/00000000-0000-0000-0000-000000000000',
     );
