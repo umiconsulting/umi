@@ -6,6 +6,35 @@ import { apiUrl } from '@/lib/api';
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
+const DEFAULT_CONTACT_ERROR = 'No pudimos enviar tu solicitud. Inténtalo de nuevo.';
+
+function readNonEmptyString(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.includes('[object Object]')) return null;
+  return trimmed;
+}
+
+function readNestedErrorString(value: unknown, depth = 0): string | null {
+  if (depth > 3) return null;
+  const direct = readNonEmptyString(value);
+  if (direct) return direct;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+
+  const record = value as Record<string, unknown>;
+  return readNonEmptyString(record.message) ?? readNestedErrorString(record.error, depth + 1);
+}
+
+export function extractContactError(result: unknown, fallback: string): string {
+  const safeFallback = readNonEmptyString(fallback) ?? DEFAULT_CONTACT_ERROR;
+  if (!result || typeof result !== 'object' || Array.isArray(result)) {
+    return safeFallback;
+  }
+
+  const record = result as Record<string, unknown>;
+  return readNestedErrorString(record.error) ?? readNonEmptyString(record.message) ?? safeFallback;
+}
+
 export default function ContactSection() {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
@@ -38,16 +67,17 @@ export default function ContactSection() {
           privacyAccepted,
         }),
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok)
-        throw new Error(result.error || 'No pudimos enviar tu solicitud. Inténtalo de nuevo.');
+      const result: unknown = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(extractContactError(result, DEFAULT_CONTACT_ERROR));
+      }
       setStatus('success');
     } catch (cause) {
       setStatus('error');
       setError(
         cause instanceof Error
-          ? cause.message
-          : 'No pudimos enviar tu solicitud. Inténtalo de nuevo.',
+          ? (readNonEmptyString(cause.message) ?? DEFAULT_CONTACT_ERROR)
+          : DEFAULT_CONTACT_ERROR,
       );
     }
   }
