@@ -1,0 +1,14 @@
+name = "umi-passkit-worker"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Attach custom route in Cloudflare once cash.umiconsulting.co DNS cutover is ready:
+# routes = [{ pattern = "cash.umiconsulting.co/*", zone_name = "umiconsulting.co" }]
+
+[[r2_buckets]]
+binding = "ASSETS_R2"
+bucket_name = "umi-public-assets"
+
+[vars]
+API_ORIGIN = "https://api-origin.umiconsulting.co"
+CASH_UI_ORIGIN = "https://cash-origin.umiconsulting.co"
