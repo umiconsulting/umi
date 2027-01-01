@@ -1,8 +1,16 @@
-import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-initOpenNextCloudflareForDev();
+if (process.env.OPENNEXT_CLOUDFLARE === '1') {
+  const { initOpenNextCloudflareForDev } = await import('@opennextjs/cloudflare');
+  initOpenNextCloudflareForDev();
+}
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const nextConfig = {
+  output: 'standalone',
+  outputFileTracingRoot: __dirname,
   async headers() {
     return [
       {

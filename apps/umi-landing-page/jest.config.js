@@ -2,9 +2,9 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   roots: ['<rootDir>/src'],
-  testMatch: ['**/__tests__/**/*.test.ts', '**/?(*.)+(spec|test).ts'],
+  testMatch: ['**/__tests__/**/*.test.{ts,tsx}', '**/?(*.)+(spec|test).{ts,tsx}'],
   transform: {
-    '^.+\\.ts$': [
+    '^.+\\.tsx?$': [
       'ts-jest',
       {
         // Configuración moderna de ts-jest (no deprecated)
@@ -12,6 +12,7 @@ module.exports = {
         tsconfig: {
           target: 'ES2017',
           module: 'commonjs',
+          jsx: 'react-jsx',
         },
       },
     ],

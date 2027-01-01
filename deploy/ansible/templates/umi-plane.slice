@@ -1,0 +1,10 @@
+[Unit]
+Description=Umi Plane project management slice
+Before=slices.target
+
+[Slice]
+CPUAccounting=true
+CPUQuota=200%
+MemoryAccounting=true
+MemoryHigh=2.5G
+MemoryMax=3.5G

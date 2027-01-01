@@ -82,14 +82,23 @@ export const QUEUE_RELIABILITY: Record<QueueName, QueueReliability> = {
   [QUEUES.tender]: { ...DEFAULTS, attempts: 3 },
 };
 
+const REMOVE_ON_COMPLETE_AGE_SECONDS = 86_400; // 24h
+const REMOVE_ON_FAIL_AGE_SECONDS = 604_800; // 7d
+
 /** Default producer-side job options for a queue (retry/backoff/retention). */
 export function defaultJobOptions(queue: QueueName): JobsOptions {
   const r = QUEUE_RELIABILITY[queue];
   return {
     attempts: r.attempts,
     backoff: { type: 'exponential', delay: r.backoffMs },
-    removeOnComplete: r.removeOnCompleteCount,
-    removeOnFail: r.removeOnFailCount,
+    removeOnComplete: {
+      count: r.removeOnCompleteCount,
+      age: REMOVE_ON_COMPLETE_AGE_SECONDS,
+    },
+    removeOnFail: {
+      count: r.removeOnFailCount,
+      age: REMOVE_ON_FAIL_AGE_SECONDS,
+    },
   };
 }
 

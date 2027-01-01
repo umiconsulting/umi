@@ -8,6 +8,7 @@ import {
 import { QrService } from '../../shared/auth/qr.service';
 import type { RegisterMemberRequest } from '@umi/contract';
 import { CashRegisterRepository } from './cash-register.repository';
+import { CustomerSessionService } from './customer-session.service';
 
 /** generateCardNumber — ported verbatim from umi-cash qr.ts (default prefix LYL). */
 function generateCardNumber(prefix: string | null | undefined): string {
@@ -21,14 +22,34 @@ export type RegisterInput = RegisterMemberRequest;
 /**
  * The public registration answer.
  *
- * It carries no credential and no customer identifier. The same body is returned
- * for a new phone and a known phone, so the caller cannot learn whether the
- * merchant already knows the number.
+ * When `CASH_REGISTRATION_REQUIRE_PHONE_PROOF === 'true'`, it carries no
+ * credential and no customer identifier and returns the same body for a new
+ * phone and a known phone.
+ *
+ * By default (`false` until OTP/WhatsApp proof ships), it restores immediate
+ * customer session issuance for new registrations and 409 returning-customer
+ * session re-issue so live cafés keep working.
  */
-export interface RegisterResult {
-  verificationRequired: true;
-  message: string;
-}
+export type RegisterResult =
+  | {
+      verificationRequired: true;
+      message: string;
+    }
+  | {
+      alreadyRegistered: true;
+      error: string;
+      accessToken: string;
+      user: { id: string; name: string | null; role: 'CUSTOMER' };
+    }
+  | {
+      alreadyRegistered: false;
+      userId: string;
+      cardId: string;
+      cardNumber: string;
+      accessToken: string;
+      user: { id: string; name: string; role: 'CUSTOMER' };
+      message: string;
+    };
 
 /**
  * The authenticated staff registration answer.
@@ -50,19 +71,18 @@ export interface StaffRegisterResult {
 /**
  * Customer self-registration.
  *
- * It resolves the customer, mints a loyalty card when the customer has none, and
- * returns a proof-required answer. It does NOT mint a session: a phone typed into
- * a public form proves that the caller knows the number, not that the caller owns
- * it. Registration used to return a CUSTOMER token for an existing phone, which
- * let any caller who knew a phone open that customer's card session.
- *
- * A later slice must add a real proof transport (OTP or WhatsApp challenge). Until
- * that transport exists, the card is enrolled but no card session can open.
+ * Gated behind `CASH_REGISTRATION_REQUIRE_PHONE_PROOF === 'true'` (default
+ * `false`). When enabled, resolves the customer, mints a loyalty card when the
+ * customer has none, and returns a proof-required answer with no session.
+ * When disabled (default until OTP ships), mints a CUSTOMER access session for
+ * new registrations and re-issues a session on returning phones with an active
+ * card so the controller can answer HTTP 409 without stripping `accessToken`.
  */
 @Injectable()
 export class CashRegisterService {
   constructor(
     private readonly repo: CashRegisterRepository,
+    private readonly session: CustomerSessionService,
     private readonly qr: QrService,
   ) {}
 
@@ -86,21 +106,52 @@ export class CashRegisterService {
       throw new BadRequestException({ error: 'Número de teléfono no válido' });
     }
 
+    const requirePhoneProof = process.env.CASH_REGISTRATION_REQUIRE_PHONE_PROOF === 'true';
     const existing = await this.repo.findExisting(merchantId, normalized);
     if (existing) {
-      // The caller supplied no proof of ownership. Create a card only when the
-      // customer has none, and never rewrite the existing profile from this
-      // unauthenticated request.
-      if (!existing.hasCard) {
-        await this.createCard(merchantId, existing.personId, cfg.cardPrefix);
+      if (requirePhoneProof) {
+        // The caller supplied no proof of ownership. Create a card only when the
+        // customer has none, and never rewrite the existing profile from this
+        // unauthenticated request.
+        if (!existing.hasCard) {
+          await this.createCard(merchantId, existing.personId, cfg.cardPrefix);
+        }
+        return this.verificationRequired(merchantName);
       }
-      return this.verificationRequired(merchantName);
+      if (existing.hasCard) {
+        const { accessToken } = await this.session.createSession(
+          existing.personId,
+          'CUSTOMER',
+          merchantId,
+        );
+        // Already registered: return the existing customer session directly so the
+        // controller sends HTTP 409 without AllExceptionsFilter stripping accessToken.
+        return {
+          alreadyRegistered: true,
+          error: 'Este teléfono ya está registrado',
+          accessToken,
+          user: { id: existing.personId, name: existing.displayName, role: 'CUSTOMER' },
+        };
+      }
     }
 
     const personId = await this.repo.resolveContact(merchantId, input.phone, input.name);
     await this.repo.updatePerson(personId, input.name, input.birthDate);
-    await this.createCard(merchantId, personId, cfg.cardPrefix);
-    return this.verificationRequired(merchantName);
+    const created = await this.createCard(merchantId, personId, cfg.cardPrefix);
+    if (requirePhoneProof) {
+      return this.verificationRequired(merchantName);
+    }
+
+    const { accessToken } = await this.session.createSession(personId, 'CUSTOMER', merchantId);
+    return {
+      alreadyRegistered: false,
+      userId: personId,
+      cardId: created.cardId,
+      cardNumber: created.cardNumber,
+      accessToken,
+      user: { id: personId, name: input.name, role: 'CUSTOMER' },
+      message: `¡Bienvenido a ${merchantName}!`,
+    };
   }
 
   private verificationRequired(merchantName: string): RegisterResult {

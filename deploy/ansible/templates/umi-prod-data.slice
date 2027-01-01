@@ -1,0 +1,10 @@
+[Unit]
+Description=Umi production data slice (PostgreSQL 17, PgBouncer, Valkey)
+Before=slices.target
+
+[Slice]
+CPUAccounting=true
+MemoryAccounting=true
+MemoryMin=4G
+MemoryHigh=6G
+MemoryMax=8G

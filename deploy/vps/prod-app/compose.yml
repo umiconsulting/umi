@@ -1,0 +1,129 @@
+name: umi-prod-app
+
+x-hardened-common: &hardened-common
+  cgroup_parent: umi-prod-app.slice
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,noexec,nosuid
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+
+x-api-common: &api-common
+  <<: *hardened-common
+  command:
+    - node
+    - --require
+    - '@opentelemetry/auto-instrumentations-node/register'
+    - dist/main.js
+  env_file:
+    - path: ${PROD_APP_ENV_FILE:-./prod-app.env}
+      required: false
+  expose:
+    - '3000'
+  mem_limit: 1g
+  stop_grace_period: 30s
+  healthcheck:
+    test:
+      - CMD-SHELL
+      - node -e "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"
+    interval: 10s
+    timeout: 3s
+    retries: 6
+    start_period: 20s
+  networks:
+    - prod-app-internal
+    - prod-data-internal
+    - edge-internal
+
+services:
+  umi-api-blue:
+    <<: *api-common
+    image: ghcr.io/umiconsulting/umi-api:${UMI_API_BLUE_TAG:?set UMI_API_BLUE_TAG}
+    environment:
+      NODE_ENV: production
+      UMI_SLOT: blue
+      OTEL_SERVICE_NAME: umi-api
+      OTEL_SERVICE_VERSION: ${UMI_API_BLUE_TAG}
+
+  umi-api-green:
+    <<: *api-common
+    image: ghcr.io/umiconsulting/umi-api:${UMI_API_GREEN_TAG:?set UMI_API_GREEN_TAG}
+    environment:
+      NODE_ENV: production
+      UMI_SLOT: green
+      OTEL_SERVICE_NAME: umi-api
+      OTEL_SERVICE_VERSION: ${UMI_API_GREEN_TAG}
+
+  umi-worker:
+    <<: *hardened-common
+    image: ghcr.io/umiconsulting/umi-api:${UMI_WORKER_TAG:?set UMI_WORKER_TAG}
+    command:
+      - node
+      - --require
+      - '@opentelemetry/auto-instrumentations-node/register'
+      - dist/worker.js
+    env_file:
+      - path: ${PROD_APP_ENV_FILE:-./prod-app.env}
+        required: false
+    environment:
+      NODE_ENV: production
+      OTEL_SERVICE_NAME: umi-worker
+      OTEL_SERVICE_VERSION: ${UMI_WORKER_TAG}
+    mem_limit: 768m
+    stop_grace_period: 45s
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - node -e "const fs=require('fs');const s=fs.statSync('/tmp/umi-worker-heartbeat');process.exit(Date.now()-s.mtimeMs<45000?0:1)"
+      interval: 10s
+      timeout: 3s
+      retries: 4
+      start_period: 25s
+    networks:
+      - prod-app-internal
+      - prod-data-internal
+
+  umi-cash:
+    <<: *hardened-common
+    image: ghcr.io/umiconsulting/umi-cash:${UMI_CASH_TAG:?set UMI_CASH_TAG}
+    # Next.js / Node standalone server entrypoint.
+    command: ['node', 'server.js']
+    env_file:
+      - path: ${PROD_APP_ENV_FILE:-./prod-app.env}
+        required: false
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: '3000'
+      OTEL_SERVICE_NAME: umi-cash
+      OTEL_SERVICE_VERSION: ${UMI_CASH_TAG}
+    expose:
+      - '3000'
+    mem_limit: 300m
+    stop_grace_period: 20s
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - node -e "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    networks:
+      - prod-app-internal
+      - edge-internal
+
+networks:
+  prod-app-internal:
+    internal: true
+  # Shared internal network created by deploy/vps/prod-data/compose.yml.
+  prod-data-internal:
+    name: umi-prod-data-internal
+    external: true
+  # Internal reverse-proxy network shared with Caddy edge container.
+  edge-internal:
+    name: umi-edge-internal
+    external: true

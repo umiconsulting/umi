@@ -5,6 +5,13 @@ import { Pool, type PoolClient, type QueryResultRow } from 'pg';
 import type { AppConfig } from '../config/config.schema';
 import { getRequestContext } from './request-context';
 
+/** Summary returned by `runtime.migration_head()`. */
+export interface MigrationHead {
+  count: number;
+  latestFilename: string | null;
+  digest: string;
+}
+
 /** The connected role's D1-relevant attributes, read off `pg_roles`. */
 export interface PoolRoleAttributes {
   role: string;
@@ -483,5 +490,27 @@ export class PgService implements OnModuleInit, OnModuleDestroy {
         LIMIT 1`,
     );
     return result.rows[0]?.version ?? null;
+  }
+
+  async migrationHead(): Promise<MigrationHead | null> {
+    try {
+      const result = await this.app.query<{
+        applied_count: number | string;
+        latest_filename: string | null;
+        ledger_digest: string;
+      }>('SELECT applied_count, latest_filename, ledger_digest FROM runtime.migration_head()');
+      const row = result.rows[0];
+      if (!row) return null;
+      return {
+        count: Number(row.applied_count),
+        latestFilename: row.latest_filename,
+        digest: row.ledger_digest,
+      };
+    } catch (err) {
+      // 42883 = undefined_function on older DBs before the migration_head migration is applied.
+      const code = (err as { code?: unknown } | null)?.code;
+      if (code === '42883') return null;
+      throw err;
+    }
   }
 }

@@ -1,0 +1,12 @@
+node_modules
+.next
+.open-next
+.wrangler
+.env
+.env.*
+!.env.example
+passes
+prisma
+*.log
+*.tsbuildinfo
+.DS_Store

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTenant } from '@/context/TenantContext';
+import { extractApiError, safeStorageSet } from '@/lib/client-safety';
 
 function WalletAddButtons({ token, slug }: { token: string; slug: string }) {
   const [appleLoading, setAppleLoading] = useState(false);
@@ -26,8 +27,8 @@ function WalletAddButtons({ token, slug }: { token: string; slug: string }) {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        const err = await res.json();
-        alert(err.error || 'Error al guardar en Apple Wallet.');
+        const err = await res.json().catch(() => ({}));
+        alert(extractApiError(err, 'Error al guardar en Apple Wallet.'));
         return;
       }
       const blob = await res.blob();
@@ -52,8 +53,8 @@ function WalletAddButtons({ token, slug }: { token: string; slug: string }) {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        const err = await res.json();
-        alert(err.error || 'Error al guardar en Google Wallet.');
+        const err = await res.json().catch(() => ({}));
+        alert(extractApiError(err, 'Error al guardar en Google Wallet.'));
         return;
       }
       const { saveUrl } = await res.json();
@@ -63,6 +64,8 @@ function WalletAddButtons({ token, slug }: { token: string; slug: string }) {
       }
       window.location.href = saveUrl;
       setGoogleAdded(true);
+    } catch {
+      alert('Error al guardar en Google Wallet.');
     } finally {
       setGoogleLoading(false);
     }
@@ -168,21 +171,21 @@ export default function RegisterPage() {
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        if (res.status === 409 && data.accessToken) {
-          localStorage.setItem('accessToken', data.accessToken);
-          localStorage.setItem('userRole', data.user.role);
-          setSuccess({ name: data.user.name?.split(' ')[0] || 'tú', token: data.accessToken });
+        if (res.status === 409 && typeof data.accessToken === 'string' && data.accessToken) {
+          safeStorageSet('accessToken', data.accessToken);
+          safeStorageSet('userRole', data.user?.role || 'CUSTOMER');
+          setSuccess({ name: data.user?.name?.split(' ')[0] || 'tú', token: data.accessToken });
         } else {
-          setError(data.error || 'Error al registrarse');
+          setError(extractApiError(data, 'Error al registrarse'));
         }
         return;
       }
 
-      if (data.accessToken) {
-        localStorage.setItem('accessToken', data.accessToken);
-        localStorage.setItem('userRole', data.user.role);
+      if (typeof data.accessToken === 'string' && data.accessToken) {
+        safeStorageSet('accessToken', data.accessToken);
+        safeStorageSet('userRole', data.user?.role || 'CUSTOMER');
         setSuccess({ name: name.split(' ')[0], token: data.accessToken });
       } else {
         setError('Cuenta creada. Escanea tu QR en tienda o contacta al personal.');

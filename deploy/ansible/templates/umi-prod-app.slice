@@ -1,0 +1,10 @@
+[Unit]
+Description=Umi production app slice (umi-api blue/green, umi-worker, umi-cash)
+Before=slices.target
+
+[Slice]
+CPUAccounting=true
+MemoryAccounting=true
+MemoryMin=1.5G
+MemoryHigh=4G
+MemoryMax=6G

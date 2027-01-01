@@ -1,0 +1,121 @@
+name: umi-prod-data
+
+services:
+  postgres:
+    # Pin immutable base digest in Dockerfile.pg17 before production deployment.
+    image: umi-pg17:0.8.5-pg17-bookworm
+    build:
+      context: .
+      dockerfile: Dockerfile.pg17
+    cgroup_parent: umi-prod-data.slice
+    shm_size: 2g
+    stop_grace_period: 60s
+    oom_score_adj: -900
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-umi}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --data-checksums
+      PGBACKREST_REPO1_S3_KEY: ${PGBACKREST_REPO1_S3_KEY:?set PGBACKREST_REPO1_S3_KEY}
+      PGBACKREST_REPO1_S3_KEY_SECRET: ${PGBACKREST_REPO1_S3_KEY_SECRET:?set PGBACKREST_REPO1_S3_KEY_SECRET}
+      PGBACKREST_REPO1_CIPHER_PASS: ${PGBACKREST_REPO1_CIPHER_PASS:?set PGBACKREST_REPO1_CIPHER_PASS}
+      PGBACKREST_REPO2_S3_KEY: ${PGBACKREST_REPO2_S3_KEY:?set PGBACKREST_REPO2_S3_KEY}
+      PGBACKREST_REPO2_S3_KEY_SECRET: ${PGBACKREST_REPO2_S3_KEY_SECRET:?set PGBACKREST_REPO2_S3_KEY_SECRET}
+      PGBACKREST_REPO2_CIPHER_PASS: ${PGBACKREST_REPO2_CIPHER_PASS:?set PGBACKREST_REPO2_CIPHER_PASS}
+    volumes:
+      - /srv/umi/prod-data/pg17:/var/lib/postgresql/data
+      - pg-run:/run/postgresql
+      - ./postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - /srv/umi/prod-data/spool:/var/spool/pgbackrest
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h /run/postgresql -U "${POSTGRES_USER:-postgres}" -d "${POSTGRES_DB:-umi}"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - prod-data-internal
+
+  pgbouncer:
+    # Pin immutable digest (@sha256:...) before production deployment. Must remain >= 1.24.
+    image: edoburu/pgbouncer:v1.24.1-p0
+    cgroup_parent: umi-prod-data.slice
+    restart: unless-stopped
+    command: ['pgbouncer', '/etc/pgbouncer/pgbouncer.ini']
+    volumes:
+      - pg-run:/run/postgresql
+      - ./pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ${PGBOUNCER_USERLIST_FILE:-./userlist.txt}:/etc/pgbouncer/userlist.txt:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'test -S /run/postgresql/.s.PGSQL.6432']
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    networks:
+      - prod-data-internal
+
+  valkey-durable:
+    # Pin immutable digest (@sha256:...) before production deployment.
+    image: valkey/valkey:8-alpine
+    cgroup_parent: umi-prod-data.slice
+    restart: unless-stopped
+    environment:
+      VALKEY_DURABLE_PASSWORD: ${VALKEY_DURABLE_PASSWORD:?set VALKEY_DURABLE_PASSWORD}
+    command:
+      - sh
+      - -ec
+      - exec valkey-server --maxmemory 256mb --maxmemory-policy noeviction --appendonly yes --appendfsync everysec --requirepass "$${VALKEY_DURABLE_PASSWORD}"
+    volumes:
+      - valkey-durable-data:/data
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'VALKEYCLI_AUTH="$${VALKEY_DURABLE_PASSWORD}" valkey-cli ping | grep -q PONG']
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    networks:
+      - prod-data-internal
+
+  valkey-ephemeral:
+    # Pin immutable digest (@sha256:...) before production deployment.
+    image: valkey/valkey:8-alpine
+    cgroup_parent: umi-prod-data.slice
+    restart: unless-stopped
+    environment:
+      VALKEY_EPHEMERAL_PASSWORD: ${VALKEY_EPHEMERAL_PASSWORD:?set VALKEY_EPHEMERAL_PASSWORD}
+    command:
+      - sh
+      - -ec
+      - exec valkey-server --maxmemory 128mb --maxmemory-policy allkeys-lru --save "" --appendonly no --requirepass "$${VALKEY_EPHEMERAL_PASSWORD}"
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'VALKEYCLI_AUTH="$${VALKEY_EPHEMERAL_PASSWORD}" valkey-cli ping | grep -q PONG',
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    networks:
+      - prod-data-internal
+
+volumes:
+  pg-run:
+  valkey-durable-data:
+
+networks:
+  # Strictly internal network with zero published host ports.
+  # prod-app attaches to umi-prod-data-internal as an external network.
+  prod-data-internal:
+    name: umi-prod-data-internal
+    internal: true

@@ -1,0 +1,36 @@
+# Managed by Ansible (deploy/ansible/site.yml).
+# TCP/22 remains publicly accessible until -e close_public_ssh=true is passed
+# AND WireGuard (wg0) has been verified active.
+
+Port 22
+{% if close_public_ssh | default(false) | bool %}
+ListenAddress {{ wg0_ipv4 }}
+{% else %}
+ListenAddress 0.0.0.0
+ListenAddress ::
+{% endif %}
+
+Protocol 2
+HostKey /etc/ssh/ssh_host_ed25519_key
+
+PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+ChallengeResponseAuthentication no
+PermitEmptyPasswords no
+UsePAM yes
+
+AllowUsers {{ ssh_allowed_users | default('juan') }}
+MaxAuthTries 3
+MaxSessions 4
+LoginGraceTime 30
+ClientAliveInterval 300
+ClientAliveCountMax 2
+
+AllowAgentForwarding no
+AllowTcpForwarding local
+X11Forwarding no
+PermitTunnel no
+PrintMotd no
+Subsystem sftp /usr/lib/openssh/sftp-server

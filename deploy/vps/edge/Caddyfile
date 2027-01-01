@@ -1,0 +1,127 @@
+# Umi VPS Edge Caddyfile
+# Listens strictly on loopback 127.0.0.1:8080 (fronted by Cloudflare Tunnel / WireGuard).
+# Admin API is bound strictly to 127.0.0.1:2019 for atomic blue/green upstream PATCHes.
+#
+# To allow atomic PATCH via /id/umi-api-upstream/upstreams, load the adapted JSON config
+# with `"@id": "umi-api-upstream"` attached to the api.{$UMI_DOMAIN} reverse_proxy handler,
+# or patch the matching route index returned by GET http://127.0.0.1:2019/config/.
+
+{
+  admin 127.0.0.1:2019
+  auto_https off
+  grace_period 30s
+
+  servers {
+    timeouts {
+      read_body 0
+      read_header 10s
+      write 0
+      idle 120s
+    }
+  }
+}
+
+(security_headers) {
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    -Server
+  }
+}
+
+(strip_wildcard_cors) {
+  @wildcard_cors header_regexp Access-Control-Allow-Origin ^\*$
+  handle_response @wildcard_cors {
+    header -Access-Control-Allow-Origin
+    copy_response
+  }
+}
+
+http://api.{$UMI_DOMAIN:umiconsulting.co}:8080 {
+  bind 127.0.0.1
+  encode zstd gzip
+  import security_headers
+
+  request_body {
+    max_size 2MB
+  }
+
+  log {
+    output stdout
+    format json
+  }
+
+  # Blue/green active upstream is switched atomically via Caddy Admin API (127.0.0.1:2019).
+  reverse_proxy umi-api-blue:3000 {
+    lb_policy cookie umi_lb
+    health_uri /health/ready
+    health_interval 10s
+    health_timeout 3s
+    transport http {
+      read_timeout 0
+      write_timeout 0
+    }
+    import strip_wildcard_cors
+  }
+}
+
+http://cash.{$UMI_DOMAIN:umiconsulting.co}:8080 {
+  bind 127.0.0.1
+  encode zstd gzip
+  import security_headers
+
+  log {
+    output stdout
+    format json
+  }
+
+  reverse_proxy umi-cash:3000 {
+    transport http {
+      read_timeout 0
+      write_timeout 0
+    }
+    import strip_wildcard_cors
+  }
+}
+
+http://api-staging.{$UMI_DOMAIN:umiconsulting.co}:8080 {
+  bind 127.0.0.1
+  encode zstd gzip
+  import security_headers
+
+  log {
+    output stdout
+    format json
+  }
+
+  reverse_proxy 172.17.0.1:3001 {
+    transport http {
+      read_timeout 0
+      write_timeout 0
+    }
+    import strip_wildcard_cors
+  }
+}
+
+http://plane.{$UMI_DOMAIN:umiconsulting.co}:8080 {
+  bind 127.0.0.1
+  encode zstd gzip
+  import security_headers
+
+  log {
+    output stdout
+    format json
+  }
+
+  # Matches deploy/vps/plane/docker-compose.override.yml (172.17.0.1:8080:80).
+  reverse_proxy 172.17.0.1:8080 {
+    transport http {
+      read_timeout 0
+      write_timeout 0
+    }
+    import strip_wildcard_cors
+  }
+}

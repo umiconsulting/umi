@@ -4,7 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import type { RedisOptions } from 'bullmq';
 import type { AppConfig } from '../shared/config/config.schema';
 import { ALL_QUEUES } from './queues';
-import { JobPriority, toBullPriority } from './job-options';
+import { defaultJobOptions, JobPriority, toBullPriority } from './job-options';
 import { EnqueueService } from './enqueue.service';
 import { QueueRepository } from './queue.repository';
 import { OutboxRouter } from './outbox-relay.service';
@@ -53,7 +53,10 @@ function redisOptionsFromUrl(url: string): RedisOptions {
     ...ALL_QUEUES.map((name) =>
       BullModule.registerQueue({
         name,
-        defaultJobOptions: { priority: toBullPriority(JobPriority.Default) },
+        defaultJobOptions: {
+          ...defaultJobOptions(name),
+          priority: toBullPriority(JobPriority.Default),
+        },
       }),
     ),
   ],

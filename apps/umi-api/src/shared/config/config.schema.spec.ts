@@ -21,6 +21,29 @@ describe('validateConfig', () => {
     expect(cfg.PORT).toBe(3000);
     expect(cfg.NODE_ENV).toBe('test');
     expect(cfg.CASH_WRITE_ENABLED).toBe(false);
+    expect(cfg.CASH_REGISTRATION_REQUIRE_PHONE_PROOF).toBe(false);
+    expect(cfg.EXPECTED_MIGRATION_HEAD).toBeUndefined();
+    expect(cfg.HEALTHCHECKS_PING_URL).toBeUndefined();
+  });
+
+  it('parses optional migration head, healthchecks ping url, and phone proof flag', () => {
+    const cfg = validateConfig({
+      ...base,
+      EXPECTED_MIGRATION_HEAD: '070_runtime_migration_head.sql',
+      HEALTHCHECKS_PING_URL: 'https://hc-ping.com/00000000-0000-0000-0000-000000000000',
+      CASH_REGISTRATION_REQUIRE_PHONE_PROOF: 'true',
+    });
+    expect(cfg.EXPECTED_MIGRATION_HEAD).toBe('070_runtime_migration_head.sql');
+    expect(cfg.HEALTHCHECKS_PING_URL).toBe(
+      'https://hc-ping.com/00000000-0000-0000-0000-000000000000',
+    );
+    expect(cfg.CASH_REGISTRATION_REQUIRE_PHONE_PROOF).toBe(true);
+    expect(() => validateConfig({ ...base, HEALTHCHECKS_PING_URL: 'not-a-url' })).toThrowError(
+      /HEALTHCHECKS_PING_URL/,
+    );
+    expect(() =>
+      validateConfig({ ...base, CASH_REGISTRATION_REQUIRE_PHONE_PROOF: 'maybe' }),
+    ).toThrowError(/CASH_REGISTRATION_REQUIRE_PHONE_PROOF/);
   });
 
   it('parses CASH_WRITE_ENABLED="false" as boolean false (not truthy string)', () => {

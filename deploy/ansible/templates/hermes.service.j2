@@ -1,0 +1,36 @@
+[Unit]
+Description=Hermes restricted agent service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+WorkingDirectory=/home/hermes
+ExecStart={{ hermes_exec_start | default('/usr/bin/env true') }}
+Restart=on-failure
+RestartSec=10s
+
+# Strict resource ceiling (outside prod slices)
+MemoryAccounting=true
+MemoryMax=1.5G
+CPUAccounting=true
+CPUQuota=100%
+
+# Hardening and filesystem isolation from /srv/umi/prod-*
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/home/hermes
+InaccessiblePaths=/srv/umi/prod-data /srv/umi/prod-app /etc/wireguard
+
+[Install]
+WantedBy=multi-user.target

@@ -30,6 +30,11 @@ describe('HealthService', () => {
     const pg = {
       healthCheck: vi.fn().mockResolvedValue(true),
       schemaVersion: vi.fn().mockResolvedValue('build-v3-45'),
+      migrationHead: vi.fn().mockResolvedValue({
+        count: 69,
+        latestFilename: '069_dynamic_single_cycle_thresholds.sql',
+        digest: 'abc123',
+      }),
     };
     const queue = {
       waitUntilReady: vi.fn().mockResolvedValue({ ping: vi.fn().mockResolvedValue('PONG') }),
@@ -48,6 +53,13 @@ describe('HealthService', () => {
       db: true,
       redis: true,
       schema: { current: 'build-v3-45', compatible: true },
+      migrations: {
+        count: 69,
+        latestFilename: '069_dynamic_single_cycle_thresholds.sql',
+        digest: 'abc123',
+        expected: null,
+        compatible: true,
+      },
       release: { version: '6.0.0-pilot.1', apiMajorVersion: API_MAJOR_VERSION },
     });
   });
@@ -75,6 +87,7 @@ describe('HealthService', () => {
     const pg = {
       healthCheck: vi.fn().mockRejectedValue(new Error('private database host')),
       schemaVersion: vi.fn().mockRejectedValue(new Error('private database host')),
+      migrationHead: vi.fn().mockRejectedValue(new Error('private database host')),
     };
     const queue = { waitUntilReady: vi.fn().mockRejectedValue(new Error('redis password')) };
     const service = new HealthService(
@@ -96,6 +109,7 @@ describe('HealthService', () => {
     const pg = {
       healthCheck: vi.fn().mockResolvedValue(true),
       schemaVersion: vi.fn().mockResolvedValue('build-v3-44'),
+      migrationHead: vi.fn().mockResolvedValue(null),
     };
     const queue = {
       waitUntilReady: vi.fn().mockResolvedValue({ ping: vi.fn().mockResolvedValue('PONG') }),
@@ -110,6 +124,89 @@ describe('HealthService', () => {
     await expect(service.check()).resolves.toMatchObject({
       state: 'Unready',
       schema: { current: 'build-v3-44', compatible: false },
+    });
+  });
+
+  it('validates EXPECTED_MIGRATION_HEAD against latestFilename or digest when configured', async () => {
+    const queue = {
+      waitUntilReady: vi.fn().mockResolvedValue({ ping: vi.fn().mockResolvedValue('PONG') }),
+    };
+    const head = {
+      count: 70,
+      latestFilename: '070_runtime_migration_head.sql',
+      digest: 'deadbeef',
+    };
+    const pg = {
+      healthCheck: vi.fn().mockResolvedValue(true),
+      schemaVersion: vi.fn().mockResolvedValue('build-v3-45'),
+      migrationHead: vi.fn().mockResolvedValue(head),
+    };
+    const configWith = (expected: string) =>
+      ({ get: vi.fn().mockReturnValue(expected) }) as unknown as ConfigService<AppConfig, true>;
+
+    const byFilename = new HealthService(
+      pg as unknown as PgService,
+      queue as unknown as Queue,
+      new MetricsService(),
+      release as unknown as ReleaseIdentityService,
+      configWith('070_runtime_migration_head.sql'),
+    );
+    await expect(byFilename.check()).resolves.toMatchObject({
+      status: 'ok',
+      state: 'Healthy',
+      migrations: {
+        ...head,
+        expected: '070_runtime_migration_head.sql',
+        compatible: true,
+      },
+    });
+
+    const byDigest = new HealthService(
+      pg as unknown as PgService,
+      queue as unknown as Queue,
+      new MetricsService(),
+      release as unknown as ReleaseIdentityService,
+      configWith('deadbeef'),
+    );
+    await expect(byDigest.check()).resolves.toMatchObject({
+      status: 'ok',
+      state: 'Healthy',
+      migrations: { ...head, expected: 'deadbeef', compatible: true },
+    });
+
+    const mismatch = new HealthService(
+      pg as unknown as PgService,
+      queue as unknown as Queue,
+      new MetricsService(),
+      release as unknown as ReleaseIdentityService,
+      configWith('071_other.sql'),
+    );
+    await expect(mismatch.check()).resolves.toMatchObject({
+      status: 'degraded',
+      state: 'Unready',
+      migrations: { ...head, expected: '071_other.sql', compatible: false },
+    });
+
+    const missingHead = new HealthService(
+      {
+        ...pg,
+        migrationHead: vi.fn().mockResolvedValue(null),
+      } as unknown as PgService,
+      queue as unknown as Queue,
+      new MetricsService(),
+      release as unknown as ReleaseIdentityService,
+      configWith('070_runtime_migration_head.sql'),
+    );
+    await expect(missingHead.check()).resolves.toMatchObject({
+      status: 'degraded',
+      state: 'Unready',
+      migrations: {
+        count: null,
+        latestFilename: null,
+        digest: null,
+        expected: '070_runtime_migration_head.sql',
+        compatible: false,
+      },
     });
   });
 });

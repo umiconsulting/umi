@@ -1,0 +1,10 @@
+[Unit]
+Description=Run weekly Umi restore drill every Sunday at 04:30
+
+[Timer]
+OnCalendar=Sun *-*-* 04:30:00
+Persistent=true
+Unit=umi-restore-drill.service
+
+[Install]
+WantedBy=timers.target
